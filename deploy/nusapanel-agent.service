@@ -1,0 +1,29 @@
+[Unit]
+Description=NusaPanel privileged hosting agent
+After=network-online.target mariadb.service
+Wants=network-online.target
+Before=nusaweb.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/nusapanel-agent -socket /run/nusapanel-agent/agent.sock -registry /etc/nusapanel/sites.json -web-config /etc/nusapanel/web.json -acme-webroot /var/lib/nusapanel-acme -peer-user nusaweb
+# restic.env holds RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, RESTIC_CACHE_DIR and
+# the S3 credentials; spaces.env is kept for older installations.
+EnvironmentFile=-/etc/nusapanel/backup/spaces.env
+EnvironmentFile=-/etc/nusapanel/backup/restic.env
+Restart=on-failure
+RestartSec=2
+UMask=0022
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

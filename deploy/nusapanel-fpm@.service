@@ -1,0 +1,53 @@
+[Unit]
+Description=NusaPanel PHP-FPM pool for %i
+After=network.target mariadb.service
+ConditionPathExists=/etc/nusapanel-fpm/%i.conf
+
+[Service]
+Type=notify
+User=%i
+Group=%i
+ExecStart=/usr/sbin/php-fpm8.3 --nodaemonize --fpm-config /etc/nusapanel-fpm/%i.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=nusapanel-fpm/%i
+RuntimeDirectoryMode=0711
+UMask=0027
+MemoryMax=512M
+MemoryHigh=448M
+CPUQuota=100%
+TasksMax=64
+LimitNOFILE=4096
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16
+TemporaryFileSystem=/srv:ro
+BindPaths=/srv/nusapanel/sites/managed/%i
+InaccessiblePaths=-/etc/nusapanel -/var/lib/nusapanel -/var/lib/nusapanel-backup -/var/backups -/etc/letsencrypt -/var/lib/mysql -/etc/ssh -/etc/wireguard -/var/log -/usr/local/share/nusapanel -/usr/local/libexec -/usr/local/sbin -/var/lib/nusapanel-acme -/root
+
+[Install]
+WantedBy=multi-user.target

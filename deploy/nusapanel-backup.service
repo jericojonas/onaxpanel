@@ -1,0 +1,23 @@
+[Unit]
+Description=NusaPanel encrypted offsite backup
+Wants=network-online.target
+After=network-online.target mariadb.service
+Requires=mariadb.service
+OnFailure=nusapanel-backup-alert.service
+
+[Service]
+Type=oneshot
+# restic.env holds RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, RESTIC_CACHE_DIR and
+# the S3 credentials; spaces.env is kept for older installations.
+EnvironmentFile=-/etc/nusapanel/backup/spaces.env
+EnvironmentFile=-/etc/nusapanel/backup/restic.env
+ExecStart=/usr/local/sbin/nusapanel-backup
+StateDirectory=nusapanel-backup
+StateDirectoryMode=0700
+CacheDirectory=nusapanel-backup
+CacheDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict

@@ -1,0 +1,114 @@
+package panel
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/pquerna/otp/totp"
+
+	"nusapanel/internal/agentapi"
+)
+
+func TestTeamMemberSeesOnlyAssignedSites(t *testing.T) {
+	handler := newTestHandler(t)
+	root := t.TempDir()
+	handler.config.ManagedRegistry = filepath.Join(root, "sites.json")
+	handler.config.UsersFile = filepath.Join(root, "users.json")
+	handler.config.AuditFile = filepath.Join(root, "audit.log")
+	handler.agent = nil
+	registry := `{"version":1,"sites":[
+	{"name":"nusa-s-aaaaaaaaaa","domain":"a.example","aliases":[],"uid":2001,"php":false,"https_redirect":false,"created_at":"2024-01-01T00:00:00Z"},
+	{"name":"nusa-s-bbbbbbbbbb","domain":"b.example","aliases":[],"uid":2002,"php":true,"https_redirect":false,"created_at":"2024-01-01T00:00:00Z"}]}`
+	if err := os.WriteFile(handler.config.ManagedRegistry, []byte(registry), 0640); err != nil {
+		t.Fatal(err)
+	}
+	owner := login(t, handler, "correct horse battery staple")
+	if code := mfaRequest(handler, owner, "/api/users", `{"action":"create","username":"dev.one"}`).Code; code != http.StatusForbidden {
+		t.Fatalf("user management without owner MFA = %d", code)
+	}
+	handler.mfa.Enabled = true
+
+	response := mfaRequest(handler, owner, "/api/users", `{"action":"create","username":"dev.one","sites":["nusa-s-aaaaaaaaaa"]}`)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("create member = %d: %s", response.Code, response.Body.String())
+	}
+	var credentials credentialResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &credentials); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(handler.config.UsersFile); err != nil || info.Mode().Perm() != 0600 {
+		t.Fatalf("users file mode = %v, %v", info, err)
+	}
+
+	memberLogin := func(code string) *httptest.ResponseRecorder {
+		body, _ := json.Marshal(loginRequest{Username: "dev.one", Password: credentials.Password, MFACode: code})
+		request := newTLSRequest(http.MethodPost, "panel.example", "/api/login", string(body))
+		request.Header.Set("Origin", "https://panel.example")
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, request)
+		return recorder
+	}
+	if code := memberLogin("000000").Code; code != http.StatusUnauthorized {
+		t.Fatalf("member login without valid TOTP = %d", code)
+	}
+	code, _ := totp.GenerateCode(credentials.MFASecret, time.Now())
+	loggedIn := memberLogin(code)
+	if loggedIn.Code != http.StatusOK {
+		t.Fatalf("member login = %d: %s", loggedIn.Code, loggedIn.Body.String())
+	}
+	if replay := memberLogin(code).Code; replay != http.StatusUnauthorized {
+		t.Fatalf("TOTP replay = %d", replay)
+	}
+	member := loggedIn.Result().Cookies()[0]
+
+	get := func(cookie *http.Cookie, path string) *httptest.ResponseRecorder {
+		request := newTLSRequest(http.MethodGet, "panel.example", path, "")
+		request.AddCookie(cookie)
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, request)
+		return recorder
+	}
+	handler.agent = nil
+	if code := get(member, "/api/sites").Code; code != http.StatusServiceUnavailable {
+		t.Fatalf("sites without agent = %d", code)
+	}
+	handler.agent = newUnreachableAgent(root)
+	sites := get(member, "/api/sites")
+	var listed struct {
+		Sites []managedSiteView `json:"sites"`
+	}
+	if err := json.Unmarshal(sites.Body.Bytes(), &listed); err != nil || len(listed.Sites) != 1 || listed.Sites[0].Name != "nusa-s-aaaaaaaaaa" {
+		t.Fatalf("member site list = %s", sites.Body.String())
+	}
+	if code := get(member, "/api/files?site=nusa-s-bbbbbbbbbb&path=public").Code; code != http.StatusNotFound {
+		t.Fatalf("member access to other site = %d", code)
+	}
+	for _, path := range []string{"/api/users", "/api/audit", "/api/backup", "/api/dns/status", "/api/restore/snapshots"} {
+		if code := get(member, path).Code; code != http.StatusForbidden {
+			t.Fatalf("member %s = %d, want 403", path, code)
+		}
+	}
+	if code := mfaRequest(handler, member, "/api/sites", `{"domain":"c.example"}`).Code; code != http.StatusForbidden {
+		t.Fatalf("member site create = %d", code)
+	}
+
+	if response := mfaRequest(handler, owner, "/api/users", `{"action":"update","username":"dev.one","sites":[],"disabled":true}`); response.Code != http.StatusNoContent {
+		t.Fatalf("disable member = %d: %s", response.Code, response.Body.String())
+	}
+	if code := get(member, "/api/session").Code; code != http.StatusUnauthorized {
+		t.Fatalf("disabled member session = %d", code)
+	}
+	entries := get(owner, "/api/audit")
+	if entries.Code != http.StatusOK || !json.Valid(entries.Body.Bytes()) || len(entries.Body.String()) < 50 {
+		t.Fatalf("audit = %d: %s", entries.Code, entries.Body.String())
+	}
+}
+
+func newUnreachableAgent(root string) *agentapi.Client {
+	return &agentapi.Client{Socket: filepath.Join(root, "missing.sock")}
+}

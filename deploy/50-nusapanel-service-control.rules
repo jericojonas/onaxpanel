@@ -1,0 +1,16 @@
+polkit.addRule(function(action, subject) {
+    if (subject.user === "nusaweb" &&
+        action.id === "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("verb") === "restart" &&
+        (action.lookup("unit") === "php8.3-fpm.service" ||
+         action.lookup("unit") === "mariadb.service")) {
+        return polkit.Result.YES;
+    }
+    if (subject.user === "nusaweb" &&
+        action.id === "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("verb") === "start" &&
+        (action.lookup("unit") === "certbot.service" ||
+         action.lookup("unit") === "nusapanel-backup.service")) {
+        return polkit.Result.YES;
+    }
+});

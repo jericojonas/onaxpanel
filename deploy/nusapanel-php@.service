@@ -1,0 +1,34 @@
+[Unit]
+Description=NusaPanel isolated PHP-FPM for %i
+After=network.target mariadb.service
+RequiresMountsFor=/srv/nusapanel/sites/managed
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=%i
+Group=%i
+WorkingDirectory=/
+SetLoginEnvironment=yes
+Environment=XDG_RUNTIME_DIR=/run/nusapanel-runtime/%i
+RuntimeDirectory=nusapanel-runtime/%i
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+Delegate=yes
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=50%
+TasksMax=64
+LimitNOFILE=4096
+ExecStartPre=+/usr/local/libexec/nusapanel-php-prepare %i
+ExecStartPre=/usr/bin/podman --cgroup-manager=cgroupfs system migrate
+ExecStart=/usr/local/libexec/nusapanel-php-run %i
+KillMode=mixed
+SuccessExitStatus=143
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Notify Telegram when NusaPanel health checks fail
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/nusapanel/backup/telegram.env
+ExecStart=/usr/local/sbin/nusapanel-backup-alert --health
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict

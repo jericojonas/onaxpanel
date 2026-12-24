@@ -1,0 +1,9 @@
+/nusaweb
+/nusapanel-agent
+*.test
+*.out
+.DS_Store
+node_modules/
+*.pem
+*.key
+*.env

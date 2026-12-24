@@ -1,0 +1,34 @@
+{
+  "listen": "0.0.0.0:80",
+  "max_request_body_bytes": 67108864,
+  "tls": {
+    "listen": "0.0.0.0:443",
+    "cert_file": "/etc/nusapanel/tls/fullchain.pem",
+    "key_file": "/etc/nusapanel/tls/privkey.pem"
+  },
+  "sites": [
+    {
+      "hosts": ["hosting.zona-amp.com"],
+      "root": "/srv/nusapanel/panel/public",
+      "https_redirect": true
+    },
+    {
+      "hosts": ["*"],
+      "root": "/srv/nusapanel/sites/default/public"
+    }
+  ],
+  "panel": {
+    "host": "hosting.zona-amp.com",
+    "username": "admin",
+    "password_hash_file": "/var/lib/nusapanel/admin.bcrypt",
+    "initial_password_file": "/var/lib/nusapanel/initial-password",
+    "mfa_state_file": "/var/lib/nusapanel/mfa.json",
+    "admin_allowed_ips": ["10.77.0.2/32"],
+    "data_root": "/srv/nusapanel"
+  },
+  "managed": {
+    "registry": "/etc/nusapanel/sites.json",
+    "acme_webroot": "/var/lib/nusapanel-acme",
+    "agent_socket": "/run/nusapanel-agent/agent.sock"
+  }
+}

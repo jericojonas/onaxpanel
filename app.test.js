@@ -1,0 +1,133 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+test('DNS form is initialized without restarting a service and saves credentials', async () => {
+  const elements = new Map();
+  const requests = [];
+  let configured = false;
+  function element(selector) {
+    if (!elements.has(selector)) {
+      const item = {
+        value: '', hidden: false, disabled: false, textContent: '', innerHTML: '',
+        dataset: { title: 'Domain' }, options: [], handlers: {},
+        classList: { add() {}, remove() {}, toggle() {} },
+        addEventListener(name, callback) { this.handlers[name] = callback; },
+        setAttribute() {}, removeAttribute() {}, replaceChildren() { this.options = []; },
+        append(option) { this.options.push(option); },
+        querySelector() { return element(`${selector} button`); },
+        reset() {
+          if (selector === '#dns-token-form') {
+            element('#dns-token').value = '';
+            element('#dns-password').value = '';
+          }
+        },
+      };
+      elements.set(selector, item);
+    }
+    return elements.get(selector);
+  }
+  const document = {
+    querySelector: element,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    createElement: () => ({ value: '', textContent: '' }),
+  };
+  const window = {
+    location: { hash: '#domains' },
+    setInterval() {}, clearInterval() {}, setTimeout() {}, clearTimeout() {},
+    confirm: () => true,
+  };
+  const fetch = async (url, options = {}) => {
+    requests.push({ url, options });
+    const data = {
+      '/api/session': { username: 'admin', mfa_enabled: true, mfa_available: true, service_management: true },
+      '/api/dashboard': {
+        hostname: 'test', cpu_percent: 0, memory: { percent: 0, used_bytes: 0, total_bytes: 1 },
+        disk: { percent: 0, used_bytes: 0, total_bytes: 1 }, sites: [], services: [], updated_at: new Date().toISOString(),
+      },
+      '/api/dns/status': { configured },
+      '/api/dns/zones': { domains: [] },
+    };
+    if (url === '/api/dns/token') {
+      configured = true;
+      return { status: 204, ok: true };
+    }
+    if (!(url in data)) throw new Error(`Unexpected request: ${url}`);
+    return { status: 200, ok: true, json: async () => data[url] };
+  };
+  const context = vm.createContext({ document, window, fetch, Headers, Intl, Date, history: { replaceState() {} } });
+  vm.runInContext(fs.readFileSync(`${__dirname}/app.js`, 'utf8'), context);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(element('#dns-token-status').textContent, 'Token DNS belum dikonfigurasi.');
+  const submit = element('#dns-token-form').handlers.submit;
+  assert.equal(typeof submit, 'function');
+  element('#dns-token').value = 'fake-token-for-testing';
+  element('#dns-password').value = 'fake-password-for-testing';
+  await submit({ preventDefault() {}, currentTarget: element('#dns-token-form') });
+  const request = requests.find((entry) => entry.url === '/api/dns/token');
+  assert.equal(request?.options.method, 'POST');
+  assert.deepEqual(JSON.parse(request.options.body), {
+    token: 'fake-token-for-testing', password: 'fake-password-for-testing',
+  });
+  assert.equal(element('#dns-token-status').textContent, 'Token DNS sudah tersimpan. Isi formulir untuk menggantinya.');
+  assert.equal(element('#dns-token').value, '');
+  assert.equal(element('#dns-password').value, '');
+});
+
+test('backup request shows acceptance rather than claiming success', async () => {
+  const elements = new Map();
+  const requests = [];
+  let backupState = 'inactive';
+  function element(selector) {
+    if (!elements.has(selector)) {
+      elements.set(selector, {
+        hidden: false, disabled: false, textContent: '', innerHTML: '', value: '',
+        dataset: { title: 'Layanan' }, handlers: {},
+        classList: { add() {}, remove() {}, toggle() {} },
+        addEventListener(name, callback) { this.handlers[name] = callback; },
+        setAttribute() {}, removeAttribute() {}, reset() {}, replaceChildren() {},
+      });
+    }
+    return elements.get(selector);
+  }
+  const document = { querySelector: element, querySelectorAll: () => [], addEventListener() {} };
+  const window = {
+    location: { hash: '#services' },
+    setInterval() {}, clearInterval() {}, setTimeout() {}, clearTimeout() {},
+    confirm: () => true,
+  };
+  const fetch = async (url, options = {}) => {
+    requests.push({ url, options });
+    if (url === '/api/backup' && options.method === 'POST') {
+      return { status: 202, ok: true, json: async () => ({ status: 'requested' }) };
+    }
+    const data = {
+      '/api/session': { username: 'admin', mfa_enabled: true, mfa_available: true, service_management: true },
+      '/api/backup': { active_state: backupState, result: 'success', last_exit: 'earlier' },
+      '/api/dashboard': {
+        hostname: 'test', cpu_percent: 0, memory: { percent: 0, used_bytes: 0, total_bytes: 1 },
+        disk: { percent: 0, used_bytes: 0, total_bytes: 1 }, sites: [], services: [], updated_at: new Date().toISOString(),
+      },
+    };
+    if (!(url in data)) throw new Error(`Unexpected request: ${url}`);
+    return { status: 200, ok: true, json: async () => data[url] };
+  };
+  const context = vm.createContext({ document, window, fetch, Headers, Intl, Date, history: { replaceState() {} } });
+  vm.runInContext(fs.readFileSync(`${__dirname}/app.js`, 'utf8'), context);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const button = element('#backup-start');
+  assert.equal(button.disabled, false);
+  await button.handlers.click({ currentTarget: button });
+  assert.equal(requests.filter((entry) => entry.url === '/api/backup' && entry.options.method === 'POST').length, 1);
+  assert.match(element('#backup-status').textContent, /Permintaan dikirim/);
+  assert.equal(button.disabled, true);
+  backupState = 'activating';
+  await vm.runInContext('refreshBackup()', context);
+  assert.match(element('#backup-status').textContent, /activating/);
+  assert.doesNotMatch(element('#backup-status').textContent, /success/);
+  assert.equal(button.disabled, true);
+});
