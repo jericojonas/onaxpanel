@@ -619,7 +619,11 @@ configure_telegram() {
 
 verify() {
   step "Verifikasi"
-  local code
+  local code i
+  for i in $(seq 1 20); do
+    ss -ltn 'sport = :443' | grep -q LISTEN && break
+    sleep 1
+  done
   code=$(curl -sk -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" || true)
   [ "$code" = 403 ] && ok "panel menolak akses dari luar IP admin (HTTP 403)" ||
     warn "panel dari localhost mengembalikan HTTP $code (diharapkan 403)"
