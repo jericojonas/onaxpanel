@@ -18,7 +18,26 @@
   root.lang = lang;
   if (lang === 'en') {
     // Markup is Indonesian; keep it hidden until i18n.js has translated it.
+    // i18n.js (deferred) reveals the page once translation is done. Deferred
+    // scripts run before DOMContentLoaded, so if the class is still present
+    // here, translation failed: switch to Indonesian openly instead of showing
+    // Indonesian text under an "EN" toggle.
     root.classList.add('i18n-pending');
-    setTimeout(() => root.classList.remove('i18n-pending'), 2000);
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!root.classList.contains('i18n-pending')) return;
+      root.lang = 'id';
+      window.NUSA_LANG = 'id';
+      document.querySelectorAll('[data-lang-set]').forEach((button) => {
+        const active = button.dataset.langSet === 'id';
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.addEventListener('click', () => {
+          if (active) return;
+          try { localStorage.setItem('nusa-lang', button.dataset.langSet); } catch (_) { /* ignore */ }
+          window.location.reload();
+        });
+      });
+      root.classList.remove('i18n-pending');
+    });
   }
 })();
