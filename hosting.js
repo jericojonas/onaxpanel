@@ -340,7 +340,7 @@
 
   function onNavigate(page) {
     if (!state.session) return;
-    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit'].includes(page)) {
+    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips'].includes(page)) {
       navigate('websites');
       return;
     }
@@ -350,10 +350,10 @@
     if (page === 'restore') loadSites().then(loadSnapshots);
     if (page === 'team') loadSites().then(loadTeam);
     if (page === 'audit') loadAudit();
-    if (page === 'settings' && isOwner()) loadAdminIPs();
+    if (page === 'admin-ips') loadAdminIPs();
   }
 
-  window.nusaHosting = { onSession, onNavigate, state };
+  window.nusaHosting = { onSession, onNavigate, state, openCreate: () => toggleCreate(true) };
 
   $('#managed-refresh').addEventListener('click', loadSites);
   $('#site-create-form').addEventListener('submit', async (event) => {

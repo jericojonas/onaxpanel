@@ -321,3 +321,34 @@ code { padding: 1px 4px; border-radius: 4px; background: #f1f3f7; font-size: 10p
 .system-sites .panel-heading { min-height: 0; border-top: 1px solid var(--line); }
 #site-create-panel .button-row .button { margin-top: 0; }
 #site-create-panel .button-row { margin-top: 12px; }
+
+/* Grouped sidebar navigation */
+.side-nav { flex: 1 1 auto; min-height: 0; margin-top: 6px; overflow-y: auto; gap: 2px; }
+.nav-group summary { display: flex; min-height: 39px; align-items: center; gap: 11px; padding: 0 10px; border-radius: 7px; color: #aab5c5; font-size: 12px; cursor: pointer; list-style: none; transition: .16s ease; }
+.nav-group summary::-webkit-details-marker { display: none; }
+.nav-group summary::after { content: '›'; margin-left: auto; color: #6c7a90; font-size: 15px; transition: transform .16s ease; }
+.nav-group summary .nav-count { margin-left: auto; margin-right: 4px; }
+.nav-group summary:has(.nav-count)::after { margin-left: 0; }
+.nav-group[open] summary::after { transform: rotate(90deg); }
+.nav-group summary:hover { color: #fff; background: #1a2638; }
+.nav-group.has-active summary { color: #fff; }
+.nav-group.has-active summary .nav-icon { color: #98a6ff; }
+.nav-sub { min-height: 33px; margin: 1px 0 1px 28px; padding-left: 12px; font-size: 11.5px; }
+.nav-group[open] { padding-bottom: 4px; }
+.sidebar-bottom { padding-top: 10px; }
+
+/* DNS zone bar */
+.zone-bar { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; }
+.zone-bar { padding: 0 22px; }
+.zone-bar:last-child { margin-bottom: 22px; }
+.zone-bar .field-label { margin: 0; }
+.zone-bar .field-input { margin: 0; }
+#dns-token-details form { padding: 0 18px 18px; }
+
+@media (max-width: 700px) {
+  .side-nav { overflow-x: auto; overflow-y: visible; }
+  .nav-group { display: contents; }
+  .nav-group summary { display: none; }
+  .nav-sub { margin: 0; padding: 0 9px; }
+  .zone-bar { grid-template-columns: 1fr; }
+}

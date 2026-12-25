@@ -337,8 +337,8 @@ func (h *Handler) setDNSToken(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) dnsZones(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet && r.Method != http.MethodPost {
-		h.methodNotAllowed(w, "GET, POST")
+	if r.Method != http.MethodGet && r.Method != http.MethodPost && r.Method != http.MethodDelete {
+		h.methodNotAllowed(w, "GET, POST, DELETE")
 		return
 	}
 	token, err := h.dns.token()
@@ -359,10 +359,15 @@ func (h *Handler) dnsZones(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var input struct {
-		Name string `json:"name"`
+		Name    string `json:"name"`
+		Confirm string `json:"confirm,omitempty"`
 	}
 	if !decodeJSON(w, r, &input) || !validDNSZone(input.Name) {
 		h.writeError(w, http.StatusBadRequest, "Nama domain tidak valid.")
+		return
+	}
+	if r.Method == http.MethodDelete {
+		h.deleteDNSZone(w, r, token, input.Name, input.Confirm)
 		return
 	}
 	if err := h.dns.call(r.Context(), token, http.MethodPost, "/v2/domains", input, nil); err != nil {
@@ -370,6 +375,26 @@ func (h *Handler) dnsZones(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.logger.Printf("panel DNS zone created: user=%q remote=%q domain=%q", h.config.Username, clientIP(r.RemoteAddr), input.Name)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) deleteDNSZone(w http.ResponseWriter, r *http.Request, token, name, confirm string) {
+	if confirm != name {
+		h.writeError(w, http.StatusBadRequest, "Ketik ulang nama domain untuk konfirmasi.")
+		return
+	}
+	panelHost := strings.ToLower(strings.TrimSuffix(h.config.Host, "."))
+	if panelHost == name || strings.HasSuffix(panelHost, "."+name) {
+		h.writeError(w, http.StatusConflict, "Zona ini dipakai oleh alamat panel dan tidak dapat dihapus dari panel.")
+		return
+	}
+	err := h.dns.call(r.Context(), token, http.MethodDelete, "/v2/domains/"+url.PathEscape(name), nil, nil)
+	h.audit(r, principal{}, "dns.zone.delete", name, outcomeOf(err))
+	if err != nil {
+		h.dnsFailure(w, err)
+		return
+	}
+	h.logger.Printf("panel DNS zone deleted: user=%q remote=%q domain=%q", h.config.Username, clientIP(r.RemoteAddr), name)
 	w.WriteHeader(http.StatusNoContent)
 }
 

@@ -48,6 +48,19 @@ python3 -m http.server 8000
 
 Lalu buka `http://localhost:8000`.
 
+Struktur menu panel (grup yang dapat dibuka-tutup, mirip cPanel/CyberPanel):
+
+| Grup | Sub-menu |
+| --- | --- |
+| Dashboard | — |
+| Website | Daftar website, Tambah website |
+| File | Manajer file, Backup & pemulihan |
+| Database | Database MariaDB |
+| Domain & DNS | Zona & record DNS |
+| Keamanan | SSL / TLS, IP akses panel, Log audit |
+| Server | Status layanan |
+| Akun | Akun tim, Profil & 2FA |
+
 ## Engine web Go
 
 Jalankan tes:
@@ -57,7 +70,7 @@ go test ./...
 node --test app.test.js
 ```
 
-Contoh konfigurasi server ada di `deploy/web.json`. Server membaca daftar host, root website, socket PHP-FPM per website, pengaturan panel, serta konfigurasi TLS dari konfigurasi tersebut. Jika `php_fpm_socket` tidak diisi, file PHP akan ditolak dengan status 503; jangan gunakan satu pool bersama untuk beberapa website. `panel.admin_allowed_ips` wajib berisi CIDR yang dapat membuka seluruh host panel; tantangan ACME HTTP tetap dikecualikan agar pembaruan sertifikat berfungsi. Daftar ini adalah daftar dasar yang tidak dapat dihapus dari panel; IP tambahan dikelola owner di menu **Pengaturan → IP yang boleh membuka panel** (wajib 2FA), disimpan di `/var/lib/nusapanel/admin-ips.json`, dan langsung berlaku tanpa restart. Perubahan yang akan memblokir IP owner sendiri ditolak. Rentang lebih luas dari /16 (IPv4) atau /48 (IPv6) ditolak. Unit systemd berjalan sebagai `nusaweb` tanpa keanggotaan grup `www-data`; direktori `/etc/nusapanel` dan `web.json` harus dapat diakses oleh grup `nusaweb` (mode `0750` dan `0640`). Panel admin menggunakan `https://hosting.zona-amp.com`; kredensial disimpan sebagai hash bcrypt dalam file mode `0600` yang hanya dapat dibaca akun service `nusaweb`. Hook pembaruan Certbot dapat memakai `deploy/nusapanel-cert-deploy.sh` untuk menyalin sertifikat dan kunci dengan izin terbatas, lalu memulai ulang engine.
+Contoh konfigurasi server ada di `deploy/web.json`. Server membaca daftar host, root website, socket PHP-FPM per website, pengaturan panel, serta konfigurasi TLS dari konfigurasi tersebut. Jika `php_fpm_socket` tidak diisi, file PHP akan ditolak dengan status 503; jangan gunakan satu pool bersama untuk beberapa website. `panel.admin_allowed_ips` wajib berisi CIDR yang dapat membuka seluruh host panel; tantangan ACME HTTP tetap dikecualikan agar pembaruan sertifikat berfungsi. Daftar ini adalah daftar dasar yang tidak dapat dihapus dari panel; IP tambahan dikelola owner di menu **Keamanan → IP akses panel** (wajib 2FA), disimpan di `/var/lib/nusapanel/admin-ips.json`, dan langsung berlaku tanpa restart. Perubahan yang akan memblokir IP owner sendiri ditolak. Rentang lebih luas dari /16 (IPv4) atau /48 (IPv6) ditolak. Unit systemd berjalan sebagai `nusaweb` tanpa keanggotaan grup `www-data`; direktori `/etc/nusapanel` dan `web.json` harus dapat diakses oleh grup `nusaweb` (mode `0750` dan `0640`). Panel admin menggunakan `https://hosting.zona-amp.com`; kredensial disimpan sebagai hash bcrypt dalam file mode `0600` yang hanya dapat dibaca akun service `nusaweb`. Hook pembaruan Certbot dapat memakai `deploy/nusapanel-cert-deploy.sh` untuk menyalin sertifikat dan kunci dengan izin terbatas, lalu memulai ulang engine.
 
 Opsi `confined_files: true` pada suatu website menggunakan `openat2` dan `/proc/self/fd` di Linux untuk menolak symlink dan mount di bawah root website. File dengan ekstensi PHP alternatif, `.inc`, atau ekstensi PHP yang diikuti akhiran lain seperti `.php.bak` juga ditolak; nama lain yang berisi kode sumber tetap harus dilindungi oleh pengelola. Direktori induk root website harus dilindungi agar tidak dapat diganti oleh pemilik konten. PHP dalam mode ini memerlukan `php_fpm_peer_uid` dan `php_fpm_root`, yaitu path absolut root website yang terlihat dari PHP-FPM. Pengelola wajib memastikan PHP-FPM benar-benar berjalan dalam isolasi per website: pemeriksaan file dan UID saja bukan isolasi kontainer. Website terkelola memakai mode ini secara otomatis (lihat bagian Hosting terkelola).
 
@@ -91,7 +104,7 @@ Kontrol mulai ulang PHP-FPM/MariaDB dan permintaan pemeriksaan perpanjangan Cert
 
 Menu SSL/TLS menampilkan tanggal sertifikat dari file yang dikonfigurasi dan dapat meminta Certbot memeriksa serta memperpanjang sertifikat yang jatuh tempo. Penerimaan permintaan bukan bukti perpanjangan berhasil: periksa hasil `certbot.service` dan `journalctl -u certbot.service`. Sertifikat baru untuk website terkelola diterbitkan dari menu Website/SSL.
 
-Integrasi DNS DigitalOcean opsional diaktifkan dengan `panel.dns_credentials_dir` yang menunjuk direktori privat absolut, misalnya `/var/lib/nusapanel/dns-credentials`. Setelah masuk dengan 2FA, pemilik memasukkan token khusus dan kata sandi panel melalui menu Domain. Token harus memiliki scope `domain:read`, `domain:create`, `domain:update`, dan `domain:delete`; gunakan masa berlaku terbatas dan jangan kirim token ke chat. Scope tersebut dapat memengaruhi **semua** zona pada akun DigitalOcean, termasuk menghapus zona jika token dicuri, meskipun panel tidak menyediakan penghapusan zona. Token disimpan dengan mode `0600`, tidak ditampilkan kembali, dan dikecualikan dari backup; buat ulang jika VPS perlu dipulihkan.
+Integrasi DNS DigitalOcean opsional diaktifkan dengan `panel.dns_credentials_dir` yang menunjuk direktori privat absolut, misalnya `/var/lib/nusapanel/dns-credentials`. Setelah masuk dengan 2FA, pemilik memasukkan token khusus dan kata sandi panel melalui menu **Domain & DNS → Zona & record DNS**. Token harus memiliki scope `domain:read`, `domain:create`, `domain:update`, dan `domain:delete`; gunakan masa berlaku terbatas dan jangan kirim token ke chat. Scope tersebut dapat memengaruhi **semua** zona pada akun DigitalOcean, termasuk menghapus zona jika token dicuri. Panel dapat menghapus zona (pemilik, 2FA, wajib mengetik ulang nama domain, tercatat di audit `dns.zone.delete`); zona yang memuat host panel ditolak. Token disimpan dengan mode `0600`, tidak ditampilkan kembali, dan dikecualikan dari backup; buat ulang jika VPS perlu dipulihkan.
 
 Panel dapat membuat zona dan melihat semua record DigitalOcean, serta membuat, mengubah, dan menghapus record A, AAAA, CNAME, MX, dan TXT. Record NS, SOA, CAA, dan SRV hanya ditampilkan. Penambahan zona tidak mengubah nameserver registrar atau konfigurasi website, dan perubahan DNS bisa membutuhkan waktu propagasi. Domain yang tetap memakai Cloudflare atau penyedia DNS lain dikelola di penyedia tersebut, bukan otomatis melalui integrasi ini.
 
@@ -107,9 +120,9 @@ Website baru dibuat dari menu **Website** oleh pemilik (2FA wajib). Panel tidak 
 - **SFTP:** kunci SSH per website (`/etc/ssh/nusapanel-sftp/<akun>`), chroot ke home situs, tanpa shell/forwarding. Port 22 hanya terbuka lewat WireGuard.
 - **Database:** satu database per website (`n` + hex nama akun), akun MariaDB `unix_socket` dengan hak terbatas pada database itu; impor/ekspor `.sql` lewat folder `private`. Kuota disk MariaDB tidak dibatasi per website.
 - **SSL:** Let's Encrypt HTTP-01 melalui webroot `/var/lib/nusapanel-acme`; domain harus sudah mengarah ke VPS. Hook `deploy/nusapanel-cert-deploy.sh` menyalin sertifikat ke `/etc/nusapanel/tls/managed/<akun>` lalu memuat ulang engine saat perpanjangan otomatis.
-- **Restore per website:** menu Pemulihan (pemilik) memulihkan file `public`/`private` dan/atau dump database situs dari snapshot restic. Kondisi sebelum restore diarsipkan di `/var/backups/nusapanel/pre-restore` (30 hari). Snapshot sebelum v0.3 tidak memiliki dump per database.
+- **Restore per website:** menu **File → Backup & pemulihan** (pemilik) memulihkan file `public`/`private` dan/atau dump database situs dari snapshot restic. Kondisi sebelum restore diarsipkan di `/var/backups/nusapanel/pre-restore` (30 hari). Snapshot sebelum v0.3 tidak memiliki dump per database.
 - **Hapus website:** memerlukan ketik ulang domain; file dan database diarsipkan ke `/var/backups/nusapanel/deleted` (30 hari).
-- **Akun tim:** pemilik membuat anggota di menu Tim (2FA pemilik wajib). Anggota wajib TOTP, hanya melihat website yang ditugaskan, dan tidak dapat membuka Domain, Layanan, Pemulihan, Tim, Audit, atau membuat/menghapus website. Semua tindakan tercatat di menu Audit (`/var/lib/nusapanel/audit.log`). Anggota tim juga memerlukan peer WireGuard; IP-nya (atau IP keluar hub WireGuard bila lalu lintas diarahkan lewat hub) harus ada di daftar IP panel.
+- **Akun tim:** pemilik membuat anggota di menu **Akun → Akun tim** (2FA pemilik wajib). Anggota wajib TOTP, hanya melihat website yang ditugaskan, dan tidak dapat membuka Domain & DNS, Server, Backup & pemulihan, Akun tim, IP akses panel, Log audit, atau membuat/menghapus website. Semua tindakan tercatat di menu **Keamanan → Log audit** (`/var/lib/nusapanel/audit.log`). Anggota tim juga memerlukan peer WireGuard; IP-nya (atau IP keluar hub WireGuard bila lalu lintas diarahkan lewat hub) harus ada di daftar IP panel.
 
 File deploy terkait: `deploy/nusapanel-agent.service`, `deploy/nusapanel-fpm@.service`, `deploy/sshd-nusapanel-sftp.conf` (ke `/etc/ssh/sshd_config.d/`), `deploy/nusapanel-tmpfiles.conf` (ke `/etc/tmpfiles.d/nusapanel.conf`), dan bagian `managed` pada `deploy/web.json`.
 

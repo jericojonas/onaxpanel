@@ -103,6 +103,19 @@ func TestDNSManagementAuthorizationAndRecords(t *testing.T) {
 	if got := request("POST", "/api/dns/zones", `{"name":"new.example"}`, "https://panel.example", true).Code; got != http.StatusNoContent {
 		t.Fatalf("create zone status = %d", got)
 	}
+	before = len(calls)
+	if got := request("DELETE", "/api/dns/zones", `{"name":"example.com","confirm":"other.com"}`, "https://panel.example", true).Code; got != http.StatusBadRequest || len(calls) != before {
+		t.Fatalf("unconfirmed zone deletion status = %d; upstream calls = %d", got, len(calls)-before)
+	}
+	if got := request("DELETE", "/api/dns/zones", `{"name":"example","confirm":"example"}`, "https://panel.example", true).Code; got != http.StatusBadRequest {
+		t.Fatalf("invalid zone deletion status = %d", got)
+	}
+	if got := request("DELETE", "/api/dns/zones", `{"name":"panel.example","confirm":"panel.example"}`, "https://panel.example", true).Code; got != http.StatusConflict || len(calls) != before {
+		t.Fatalf("panel zone deletion status = %d; upstream calls = %d", got, len(calls)-before)
+	}
+	if got := request("DELETE", "/api/dns/zones", `{"name":"example.com","confirm":"example.com"}`, "https://panel.example", true).Code; got != http.StatusNoContent || calls[len(calls)-1] != "DELETE /v2/domains/example.com" {
+		t.Fatalf("delete zone status = %d; last call = %q", got, calls[len(calls)-1])
+	}
 	bad := fmt.Sprintf(`{"token":%q,"password":"wrong password"}`, token)
 	if got := request("POST", "/api/dns/token", bad, "https://panel.example", true).Code; got != http.StatusUnauthorized {
 		t.Fatalf("wrong password status = %d", got)

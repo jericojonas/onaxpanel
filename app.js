@@ -100,17 +100,24 @@ function navigate(page) {
   const target = document.querySelector(`#page-${page}`);
   if (!target) return;
   pageViews.forEach((view) => view.classList.toggle('active', view === target));
+  let activeLink = null;
   document.querySelectorAll('.nav-link[data-page]').forEach((link) => {
-    const active = link.dataset.page === page;
+    const active = link.dataset.page === page && !link.dataset.intent;
     link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+    if (active) {
+      link.setAttribute('aria-current', 'page');
+      activeLink = link;
+    } else link.removeAttribute('aria-current');
   });
+  const group = activeLink?.closest('.nav-group');
+  document.querySelectorAll('.nav-group').forEach((item) => item.classList.toggle('has-active', item === group));
+  if (group) group.open = true;
+  document.querySelector('#breadcrumb-group').textContent = group?.dataset.group || 'NusaPanel';
   document.querySelector('#breadcrumb-current').textContent = target.dataset.title;
   if (window.location.hash !== `#${page}`) history.replaceState(null, '', `#${page}`);
   if (page === 'domains') refreshDNS();
   if (page === 'ssl' && ownerSession) refreshTLS();
-  if (page === 'services') refreshBackup();
+  if (page === 'restore' && ownerSession) refreshBackup();
   window.nusaHosting?.onNavigate(page);
 }
 
@@ -434,7 +441,11 @@ async function refreshDNS() {
     if (sequence !== dnsLoadSequence) return;
     status.textContent = state.configured ? 'Token DNS sudah tersimpan. Isi formulir untuk menggantinya.' : 'Token DNS belum dikonfigurasi.';
     document.querySelector('#dns-manager').hidden = !state.configured;
-    if (!state.configured) return;
+    document.querySelector('#dns-token-summary').textContent = state.configured ? 'Terhubung. Buka untuk mengganti token.' : 'Belum terhubung. Isi token untuk mulai.';
+    if (!state.configured) {
+      document.querySelector('#dns-token-details').open = true;
+      return;
+    }
     const response = await api('/api/dns/zones');
     if (sequence !== dnsLoadSequence) return;
     const select = document.querySelector('#dns-zone-select');
@@ -496,6 +507,31 @@ document.querySelector('#dns-zone-form').addEventListener('submit', async (event
       select.value = name;
       await loadDNSRecords();
     }
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.querySelector('#dns-zone-delete').addEventListener('click', async (event) => {
+  const name = document.querySelector('#dns-zone-select').value;
+  if (!name) {
+    showToast('Pilih zona DNS terlebih dahulu.');
+    return;
+  }
+  const confirmName = window.prompt(`Hapus zona ${name} beserta SEMUA record DNS-nya dari DigitalOcean?\nWebsite dan email yang memakai DNS ini akan berhenti bisa diakses bila nameserver domain masih mengarah ke DigitalOcean.\n\nKetik ulang nama domain untuk konfirmasi:`);
+  if (confirmName === null) return;
+  if (confirmName.trim().toLowerCase() !== name) {
+    showToast('Nama domain tidak cocok. Zona tidak dihapus.');
+    return;
+  }
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await api('/api/dns/zones', { method: 'DELETE', body: JSON.stringify({ name, confirm: name }) });
+    showToast(`Zona ${name} dihapus.`);
+    await refreshDNS();
   } catch (error) {
     showToast(error.message);
   } finally {
@@ -624,6 +660,7 @@ document.addEventListener('click', (event) => {
   if (!pageLink) return;
   event.preventDefault();
   navigate(pageLink.dataset.page);
+  if (pageLink.dataset.intent === 'create') window.nusaHosting?.openCreate();
 });
 
 async function initialize() {

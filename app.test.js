@@ -85,7 +85,7 @@ test('backup request shows acceptance rather than claiming success', async () =>
     if (!elements.has(selector)) {
       elements.set(selector, {
         hidden: false, disabled: false, textContent: '', innerHTML: '', value: '',
-        dataset: { title: 'Layanan' }, handlers: {},
+        dataset: { title: 'Backup & pemulihan' }, handlers: {},
         classList: { add() {}, remove() {}, toggle() {} },
         addEventListener(name, callback) { this.handlers[name] = callback; },
         setAttribute() {}, removeAttribute() {}, reset() {}, replaceChildren() {},
@@ -95,7 +95,7 @@ test('backup request shows acceptance rather than claiming success', async () =>
   }
   const document = { querySelector: element, querySelectorAll: () => [], addEventListener() {} };
   const window = {
-    location: { hash: '#services' },
+    location: { hash: '#restore' },
     setInterval() {}, clearInterval() {}, setTimeout() {}, clearTimeout() {},
     confirm: () => true,
   };
