@@ -342,6 +342,8 @@
     'Gunakan Pindah untuk memindahkan ke folder lain.': 'Use Move to move items to another folder.',
     'Perbaiki izin folder public agar dapat dibaca web server?': 'Fix permissions of the public folder so the web server can read it?',
     'Gagal memuat': 'Failed to load',
+    'Skema warna': 'Color scheme', 'Pilih skema warna': 'Choose a color scheme', 'Tersimpan di browser ini.': 'Saved in this browser.',
+    'Indigo (bawaan)': 'Indigo (default)',
     'AKSES PANEL': 'PANEL ACCESS', 'AKSES': 'ACCESS', 'DISIMPAN': 'SAVED', 'OTOMATIS': 'AUTOMATIC', 'Pengguna': 'User', 'Akun': 'Account',
     'Tangguhkan': 'Suspend', 'Ekspor': 'Export', 'HTTP server Go': 'Go HTTP server', 'bawaan': 'built-in', 'Ubah': 'Edit',
     'Jalankan': 'Run', 'Jadwal & pulihkan': 'Schedule & restore', 'Terpasang': 'Installed', ', pengguna': ', user',

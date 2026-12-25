@@ -32,6 +32,43 @@
     applyTheme(next);
   });
 
+  // ---- Color scheme ------------------------------------------------------
+  const SCHEMES = ['indigo', 'evergreen', 'ocean', 'cloud', 'violet', 'slate'];
+  function applyScheme(scheme) {
+    const value = SCHEMES.includes(scheme) ? scheme : 'indigo';
+    if (value === 'indigo') document.documentElement.removeAttribute('data-scheme');
+    else document.documentElement.dataset.scheme = value;
+    document.querySelectorAll('[data-scheme-set]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.schemeSet === value));
+    });
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    if (accent) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', accent);
+  }
+  applyScheme(localStorage.getItem('nusa-scheme'));
+  const schemeToggle = $('#scheme-toggle');
+  const schemePanel = $('#scheme-panel');
+  function setSchemePanel(open) {
+    if (!schemePanel) return;
+    schemePanel.hidden = !open;
+    schemeToggle?.setAttribute('aria-expanded', String(open));
+  }
+  schemeToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setSchemePanel(schemePanel.hidden);
+  });
+  schemePanel?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-scheme-set]');
+    if (!button) return;
+    localStorage.setItem('nusa-scheme', button.dataset.schemeSet);
+    applyScheme(button.dataset.schemeSet);
+  });
+  document.addEventListener('click', (event) => {
+    if (schemePanel && !schemePanel.hidden && !event.target.closest('.scheme-menu')) setSchemePanel(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && schemePanel && !schemePanel.hidden) { setSchemePanel(false); schemeToggle?.focus(); }
+  });
+
   // ---- Sidebar rail toggle -------------------------------------------------
   function applySidebar(collapsed) {
     document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
