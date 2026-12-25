@@ -702,3 +702,14 @@ html.dark .icon-blue, html.dark .icon-purple { color: var(--accent-light); backg
 .breadcrumbs { color: var(--muted); }
 .breadcrumbs strong { color: var(--heading); }
 html.dark #breadcrumb-group[data-page] { color: var(--accent-light); }
+
+/* Hub pages: groups sit side by side, sized by tile count, so short groups don't waste a full row */
+.hub-groups { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; margin-bottom: 16px; }
+.hub-groups > .hub-group { display: flex; flex: 1 1 222px; flex-direction: column; min-width: 0; margin: 0; padding: 14px 16px 16px; }
+.hub-groups > .hub-group:has(.tile:not([hidden]) ~ .tile:not([hidden])) { flex: 2 1 432px; }
+.hub-groups > .hub-group:has(.tile:not([hidden]) ~ .tile:not([hidden]) ~ .tile:not([hidden])) { flex: 3 1 642px; }
+.hub-groups .tile-grid { flex: 1; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 4px 0 0; }
+.hub-groups .tile { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-content: center; gap: 1px 12px; padding: 11px 13px; }
+.hub-groups .tile-icon { grid-row: span 2; align-self: center; margin: 0; }
+.hub-groups .tile strong { align-self: end; }
+.hub-groups .tile small { align-self: start; }
