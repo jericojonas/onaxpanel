@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101827">
     <title>NusaPanel — Hosting Control Panel</title>
-    <link rel="stylesheet" href="styles.css?v=0.8.0">
-    <script src="app.js?v=0.8.0" defer></script>
-    <script src="hosting.js?v=0.8.0" defer></script>
-    <script src="features.js?v=0.8.0" defer></script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='nusa-logo-bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236a7bff'/%3E%3Cstop offset='.55' stop-color='%234255e6'/%3E%3Cstop offset='1' stop-color='%232b37b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='nusa-logo-accent' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237ef0ff'/%3E%3Cstop offset='1' stop-color='%23ffffff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url%28%23nusa-logo-bg%29'/%3E%3Cpath d='M0 26c8-4 16 4 24 0s12-4 16-2v5c0 6-5 11-11 11H11C5 40 0 35 0 29z' fill='%23ffffff' fill-opacity='.09'/%3E%3Cpath d='M13 28V12.5l14 15V12' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M13 12.5l14 15' fill='none' stroke='url%28%23nusa-logo-accent%29' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='12' r='2.6' fill='%237ef0ff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css?v=0.8.1">
+    <script src="app.js?v=0.8.1" defer></script>
+    <script src="hosting.js?v=0.8.1" defer></script>
+    <script src="features.js?v=0.8.1" defer></script>
   </head>
   <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nusa-logo-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7bff"/><stop offset=".55" stop-color="#4255e6"/><stop offset="1" stop-color="#2b37b8"/></linearGradient><linearGradient id="nusa-logo-accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef0ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><symbol id="nusa-logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#nusa-logo-bg)"/><path d="M0 26c8-4 16 4 24 0s12-4 16-2v5c0 6-5 11-11 11H11C5 40 0 35 0 29z" fill="#ffffff" fill-opacity=".09"/><path d="M13 28V12.5l14 15V12" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12.5l14 15" fill="none" stroke="url(#nusa-logo-accent)" stroke-width="4.2" stroke-linecap="round"/><circle cx="27" cy="12" r="2.6" fill="#7ef0ff"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol><symbol id="i-globe-plus" viewBox="0 0 24 24"><path d="M21.5 11A10 10 0 1 0 11 21.5"/><path d="M2 12h12"/><path d="M12 2a15.3 15.3 0 0 1 4 9M12 2a15.3 15.3 0 0 0-4 10 15.3 15.3 0 0 0 4 10"/><path d="M19 15v6M16 18h6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 5h7M14 9h4M14 16h7M14 20h4"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></symbol><symbol id="i-database-plus" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3"/><path d="M21 5v7"/><path d="M3 12c0 1.66 4 3 9 3"/><path d="M18 15v6M15 18h6"/></symbol><symbol id="i-database-import" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3"/><path d="M21 5v6"/><path d="M3 12c0 1.66 4 3 9 3"/><path d="M18 14v7M15 18l3 3 3-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 18h.01M10 18h.01"/></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="17" cy="17" r="5"/><path d="M17 15v2.2l1.5 1"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol><symbol id="i-user-shield" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9"/><path d="M18 13.5 14 15v2.6c0 2.3 4 3.9 4 3.9s4-1.6 4-3.9V15z"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12M7.5 4.3l9 5.2"/></symbol><symbol id="i-package-plus" viewBox="0 0 24 24"><path d="M21 11V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l1.5-.86"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/><path d="M19 15v6M16 18h6"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01M10 6h8M10 18h8"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-pause-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 9v6M14 9v6"/></symbol><symbol id="i-play-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6M9 13h6"/></symbol><symbol id="i-folder-move" viewBox="0 0 24 24"><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/><path d="M2 13h10M9 16l3-3-3-3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10"/><path d="m3 6 1.5 1.5 3-3M3 12l1.5 1.5 3-3M3 18l1.5 1.5 3-3"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4M15 8h-5M15 12h-5"/></symbol><symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-git-branch" viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M16 13H8M16 17H8M10 9H8"/><path d="M14 2v6h6"/></symbol><symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15h6"/></symbol><symbol id="i-file-archive" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 6h2M8 8h2M10 10h2M8 12h2"/><rect x="8" y="14" width="4" height="4" rx="1"/></symbol><symbol id="i-unarchive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M12 18v-6M9 15l3-3 3 3"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-rename" viewBox="0 0 24 24"><path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7M9 7v10"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-memory" viewBox="0 0 24 24"><path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M16 11V9M12 11V9"/><path d="M2 15h20"/><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.8V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.8Z"/></symbol><symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></symbol></svg>
     <section class="login-screen" id="login-screen" aria-labelledby="login-title">
       <form class="login-card" id="login-form">
-        <span class="brand-mark">N</span>
+        <div class="login-brand"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#nusa-logo"/></svg></span><strong>Nusa<span>Panel</span></strong></div>
         <p class="eyebrow">AKSES ADMINISTRATOR</p>
         <h1 id="login-title">Masuk ke NusaPanel</h1>
         <p class="subtitle">Gunakan akun administrator VPS Anda.</p>
@@ -33,8 +35,8 @@
     <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar" id="app-sidebar" aria-label="Navigasi utama">
         <a class="brand" href="#" aria-label="NusaPanel beranda">
-          <span class="brand-mark">N</span>
-          <span><strong>NusaPanel</strong><small>HOSTING CONTROL</small></span>
+          <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#nusa-logo"/></svg></span>
+          <span><strong>Nusa<em>Panel</em></strong><small>HOSTING CONTROL</small></span>
         </a>
 
         <div class="server-picker server-card">
@@ -45,17 +47,17 @@
 
         <nav class="main-nav side-nav" aria-label="Menu utama">
           <p class="nav-heading">HOSTING</p>
-          <a class="nav-link nav-top" href="#dashboard" data-page="dashboard"><span class="nav-icon">◫</span>Dashboard</a>
-          <a class="nav-link nav-top" href="#hub-websites" data-page="hub-websites"><span class="nav-icon">▤</span>Websites <span class="nav-count" id="website-count">0</span></a>
-          <a class="nav-link nav-top" href="#hub-databases" data-page="hub-databases"><span class="nav-icon">▦</span>Database &amp; SFTP</a>
-          <a class="nav-link nav-top" href="#hub-backups" data-page="hub-backups" data-owner-only><span class="nav-icon">⟲</span>Backup</a>
+          <a class="nav-link nav-top" href="#dashboard" data-page="dashboard"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg></span>Dashboard</a>
+          <a class="nav-link nav-top" href="#hub-websites" data-page="hub-websites"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span>Websites <span class="nav-count" id="website-count">0</span></a>
+          <a class="nav-link nav-top" href="#hub-databases" data-page="hub-databases"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></span>Database &amp; SFTP</a>
+          <a class="nav-link nav-top" href="#hub-backups" data-page="hub-backups" data-owner-only><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-backup"/></svg></span>Backup</a>
 
           <p class="nav-heading nav-heading-spaced">AKUN</p>
-          <a class="nav-link nav-top" href="#hub-users" data-page="hub-users"><span class="nav-icon">☺</span>Pengguna &amp; Paket</a>
+          <a class="nav-link nav-top" href="#hub-users" data-page="hub-users"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>Pengguna &amp; Paket</a>
 
           <p class="nav-heading nav-heading-spaced">ADMINISTRASI</p>
-          <a class="nav-link nav-top" href="#hub-server" data-page="hub-server" data-owner-only><span class="nav-icon">⌘</span>Server</a>
-          <a class="nav-link nav-top" href="#hub-security" data-page="hub-security"><span class="nav-icon">⛨</span>Keamanan &amp; SSL</a>
+          <a class="nav-link nav-top" href="#hub-server" data-page="hub-server" data-owner-only><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>Server</a>
+          <a class="nav-link nav-top" href="#hub-security" data-page="hub-security"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></span>Keamanan &amp; SSL</a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -69,13 +71,13 @@
 
       <main class="main-content">
         <header class="topbar">
-          <div class="topbar-left"><button class="icon-button sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan / tampilkan sidebar">☰</button><div class="breadcrumbs"><span id="breadcrumb-group">NusaPanel</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Dashboard</strong></div></div>
+          <div class="topbar-left"><button class="icon-button sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan / tampilkan sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel-left"/></svg></button><div class="breadcrumbs"><span id="breadcrumb-group">NusaPanel</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Dashboard</strong></div></div>
           <div class="topbar-actions">
             <div class="global-search">
-              <label class="search-box"><span>⌕</span><input id="global-search" type="search" placeholder="Cari menu atau website…  Ctrl K" aria-label="Cari menu atau website" autocomplete="off"></label>
+              <label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="Cari menu atau website…  Ctrl K" aria-label="Cari menu atau website" autocomplete="off"></label>
               <div class="search-results" id="global-search-results" role="listbox" hidden></div>
             </div>
-            <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Ganti mode gelap/terang" title="Mode gelap/terang">◐</button>
+            <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Ganti mode gelap/terang" title="Mode gelap/terang"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
             <span class="demo-badge connected-badge"><span></span>VPS TERHUBUNG</span>
             <button class="button button-secondary" id="logout-button" type="button">Keluar</button>
           </div>
@@ -89,7 +91,7 @@
         <section class="page-view active" id="page-dashboard" data-title="Dashboard">
           <div class="page-heading">
             <div><p class="eyebrow" id="server-date">STATUS VPS</p><h1 id="dashboard-greeting">Selamat datang, Administrator</h1><p class="subtitle">Ringkasan aktual server dan layanan hosting Anda.</p></div>
-            <div class="button-row"><button class="button button-primary" type="button" data-page="site-create" data-owner-only>+ Buat website</button><button class="button button-secondary" type="button" data-page="hub-backups" data-owner-only>Backup</button><button class="button button-secondary" type="button" data-page="websites">Lihat website</button></div>
+            <div class="button-row"><button class="button button-primary" type="button" data-page="site-create" data-owner-only><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Buat website</button><button class="button button-secondary" type="button" data-page="hub-backups" data-owner-only>Backup</button><button class="button button-secondary" type="button" data-page="websites">Lihat website</button></div>
           </div>
           <div class="stat-row count-row">
             <a class="stat" href="#websites" data-page="websites"><span>Website</span><strong id="count-sites">—</strong></a>
@@ -100,24 +102,24 @@
 
           <div class="metric-grid">
             <article class="metric-card">
-              <div class="metric-top"><span>Total website</span><span class="metric-icon icon-blue">▤</span></div>
+              <div class="metric-top"><span>Total website</span><span class="metric-icon icon-blue"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span></div>
               <div class="metric-value" id="metric-websites">0 <small>website</small></div>
               <div class="metric-foot" id="website-health">Menunggu data VPS</div>
             </article>
             <article class="metric-card" data-owner-only>
-              <div class="metric-top"><span>Penggunaan CPU</span><span class="metric-icon icon-purple">⌁</span></div>
+              <div class="metric-top"><span>Penggunaan CPU</span><span class="metric-icon icon-purple"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg></span></div>
               <div class="metric-value" id="cpu-value">—<small>%</small></div>
               <progress class="usage-progress" id="cpu-progress" max="100" value="0">0%</progress>
               <div class="metric-foot" id="cpu-detail">CPU aktual</div>
             </article>
             <article class="metric-card" data-owner-only>
-              <div class="metric-top"><span>Penggunaan memori</span><span class="metric-icon icon-orange">▥</span></div>
+              <div class="metric-top"><span>Penggunaan memori</span><span class="metric-icon icon-orange"><svg class="icon" aria-hidden="true"><use href="#i-memory"/></svg></span></div>
               <div class="metric-value" id="memory-value">—<small>%</small></div>
               <progress class="usage-progress orange-progress" id="memory-progress" max="100" value="0">0%</progress>
               <div class="metric-foot" id="memory-detail">Memori aktual</div>
             </article>
             <article class="metric-card" data-owner-only>
-              <div class="metric-top"><span>Penyimpanan</span><span class="metric-icon icon-green">▣</span></div>
+              <div class="metric-top"><span>Penyimpanan</span><span class="metric-icon icon-green"><svg class="icon" aria-hidden="true"><use href="#i-hard-drive"/></svg></span></div>
               <div class="metric-value" id="disk-value">—<small>%</small></div>
               <progress class="usage-progress green-progress" id="disk-progress" max="100" value="0">0%</progress>
               <div class="metric-foot" id="disk-detail">Penyimpanan aktual</div>
@@ -140,7 +142,7 @@
             <div class="panel-heading"><div><h2>Aktivitas terbaru</h2><p>Peristiwa pada panel</p></div><button class="quiet-button" type="button">7 hari terakhir <span>⌄</span></button></div>
             <div class="activity-empty"><span class="activity-mark">↗</span><div><strong>Riwayat tindakan</strong><p>Semua tindakan pengguna dicatat. Buka Keamanan &amp; SSL → Log audit untuk melihat riwayat.</p></div></div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-websites" data-title="Websites">
@@ -148,20 +150,20 @@
           <section class="panel hub-group">
             <h2 class="hub-title">KELOLA WEBSITE</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#websites" data-page="websites"><span class="tile-icon">▤</span><strong>Daftar website</strong><small>Kelola, kunjungi, hapus</small></a>
-              <a class="tile hub-tile" href="#site-create" data-page="site-create" data-owner-only><span class="tile-icon">＋</span><strong>Buat website</strong><small>Domain, PHP, paket</small></a>
-              <a class="tile hub-tile" href="#site-state" data-page="site-state" data-owner-only><span class="tile-icon">⏸</span><strong>Tangguhkan / aktifkan</strong><small>Matikan sementara website</small></a>
+              <a class="tile hub-tile" href="#websites" data-page="websites"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span><strong>Daftar website</strong><small>Kelola, kunjungi, hapus</small></a>
+              <a class="tile hub-tile" href="#site-create" data-page="site-create" data-owner-only><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe-plus"/></svg></span><strong>Buat website</strong><small>Domain, PHP, paket</small></a>
+              <a class="tile hub-tile" href="#site-state" data-page="site-state" data-owner-only><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-pause-circle"/></svg></span><strong>Tangguhkan / aktifkan</strong><small>Matikan sementara website</small></a>
             </div>
           </section>
           <section class="panel hub-group">
             <h2 class="hub-title">DOMAIN, FILE &amp; SSL</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#domains" data-page="domains" data-owner-only><span class="tile-icon">◎</span><strong>Zona DNS</strong><small>Record DigitalOcean</small></a>
-              <a class="tile hub-tile" href="#files" data-page="files"><span class="tile-icon">▢</span><strong>Manajer file</strong><small>Unggah, ekstrak, ubah</small></a>
-              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon">◇</span><strong>Kelola SSL</strong><small>Let's Encrypt</small></a>
+              <a class="tile hub-tile" href="#domains" data-page="domains" data-owner-only><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg></span><strong>Zona DNS</strong><small>Record DigitalOcean</small></a>
+              <a class="tile hub-tile" href="#files" data-page="files"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span><strong>Manajer file</strong><small>Unggah, ekstrak, ubah</small></a>
+              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span><strong>Kelola SSL</strong><small>Let's Encrypt</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-databases" data-title="Database &amp; SFTP">
@@ -169,17 +171,17 @@
           <section class="panel hub-group">
             <h2 class="hub-title">DATABASE</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#databases" data-page="databases"><span class="tile-icon">▦</span><strong>Daftar database</strong><small>Ekspor dan impor</small></a>
-              <a class="tile hub-tile" href="#databases" data-page="databases" data-intent="db-create"><span class="tile-icon">＋</span><strong>Buat database</strong><small>Satu per website</small></a>
+              <a class="tile hub-tile" href="#databases" data-page="databases"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></span><strong>Daftar database</strong><small>Ekspor dan impor</small></a>
+              <a class="tile hub-tile" href="#databases" data-page="databases" data-intent="db-create"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-database-plus"/></svg></span><strong>Buat database</strong><small>Satu per website</small></a>
             </div>
           </section>
           <section class="panel hub-group">
             <h2 class="hub-title">SFTP</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#sftp-accounts" data-page="sftp-accounts"><span class="tile-icon">⇅</span><strong>Akun SFTP</strong><small>Pengguna dan kunci SSH</small></a>
+              <a class="tile hub-tile" href="#sftp-accounts" data-page="sftp-accounts"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span><strong>Akun SFTP</strong><small>Pengguna dan kunci SSH</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-backups" data-title="Backup" data-owner-only>
@@ -187,18 +189,18 @@
           <section class="panel hub-group">
             <h2 class="hub-title">BACKUP WEBSITE</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">⟲</span><strong>Buat backup</strong><small>Backup sekarang</small></a>
-              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">⏱</span><strong>Jadwal backup</strong><small>Harian / mingguan</small></a>
-              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">↺</span><strong>Pulihkan backup</strong><small>Dari tab Backup website</small></a>
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-backup"/></svg></span><strong>Buat backup</strong><small>Backup sekarang</small></a>
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar-clock"/></svg></span><strong>Jadwal backup</strong><small>Harian / mingguan</small></a>
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></span><strong>Pulihkan backup</strong><small>Dari tab Backup website</small></a>
             </div>
           </section>
           <section class="panel hub-group">
             <h2 class="hub-title">BACKUP SERVER</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#restore" data-page="restore"><span class="tile-icon">⛁</span><strong>Snapshot &amp; pemulihan</strong><small>Restic terenkripsi</small></a>
+              <a class="tile hub-tile" href="#restore" data-page="restore"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span><strong>Snapshot &amp; pemulihan</strong><small>Restic terenkripsi</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-users" data-title="Pengguna &amp; Paket">
@@ -206,24 +208,24 @@
           <section class="panel hub-group">
             <h2 class="hub-title">PROFIL</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#settings" data-page="settings"><span class="tile-icon">⚙</span><strong>Profil &amp; 2FA</strong><small>Kata sandi, autentikator</small></a>
+              <a class="tile hub-tile" href="#settings" data-page="settings"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-user-shield"/></svg></span><strong>Profil &amp; 2FA</strong><small>Kata sandi, autentikator</small></a>
             </div>
           </section>
           <section class="panel hub-group" data-owner-only>
             <h2 class="hub-title">PENGGUNA</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#team" data-page="team"><span class="tile-icon">☺</span><strong>Daftar pengguna</strong><small>Ubah akses, nonaktifkan</small></a>
-              <a class="tile hub-tile" href="#team" data-page="team" data-intent="team-create"><span class="tile-icon">＋</span><strong>Buat pengguna</strong><small>Akun tim + TOTP</small></a>
+              <a class="tile hub-tile" href="#team" data-page="team"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><strong>Daftar pengguna</strong><small>Ubah akses, nonaktifkan</small></a>
+              <a class="tile hub-tile" href="#team" data-page="team" data-intent="team-create"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span><strong>Buat pengguna</strong><small>Akun tim + TOTP</small></a>
             </div>
           </section>
           <section class="panel hub-group" data-owner-only>
             <h2 class="hub-title">PAKET</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#packages" data-page="packages"><span class="tile-icon">▧</span><strong>Daftar paket</strong><small>Ubah dan hapus</small></a>
-              <a class="tile hub-tile" href="#packages" data-page="packages" data-intent="package-create"><span class="tile-icon">＋</span><strong>Buat paket</strong><small>Kuota dan batas PHP</small></a>
+              <a class="tile hub-tile" href="#packages" data-page="packages"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span><strong>Daftar paket</strong><small>Ubah dan hapus</small></a>
+              <a class="tile hub-tile" href="#packages" data-page="packages" data-intent="package-create"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-package-plus"/></svg></span><strong>Buat paket</strong><small>Kuota dan batas PHP</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-server" data-title="Server" data-owner-only>
@@ -231,17 +233,17 @@
           <section class="panel hub-group">
             <h2 class="hub-title">LAYANAN</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#services" data-page="services"><span class="tile-icon">◉</span><strong>Status layanan</strong><small>Mulai, hentikan, restart</small></a>
-              <a class="tile hub-tile" href="#processes" data-page="processes"><span class="tile-icon">⌁</span><strong>Proses (top)</strong><small>CPU dan memori</small></a>
+              <a class="tile hub-tile" href="#services" data-page="services"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></span><strong>Status layanan</strong><small>Mulai, hentikan, restart</small></a>
+              <a class="tile hub-tile" href="#processes" data-page="processes"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg></span><strong>Proses (top)</strong><small>CPU dan memori</small></a>
             </div>
           </section>
           <section class="panel hub-group">
             <h2 class="hub-title">PHP</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#php" data-page="php"><span class="tile-icon">php</span><strong>Versi PHP</strong><small>Terpasang dan dipakai</small></a>
+              <a class="tile hub-tile" href="#php" data-page="php"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span><strong>Versi PHP</strong><small>Terpasang dan dipakai</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-security" data-title="Keamanan &amp; SSL">
@@ -249,43 +251,43 @@
           <section class="panel hub-group">
             <h2 class="hub-title">SSL</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon">◇</span><strong>Kelola SSL</strong><small>Sertifikat website</small></a>
-              <a class="tile hub-tile" href="#ssl" data-page="ssl" data-intent="tls-host" data-owner-only><span class="tile-icon">◈</span><strong>SSL hostname panel</strong><small>Sertifikat server</small></a>
+              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span><strong>Kelola SSL</strong><small>Sertifikat website</small></a>
+              <a class="tile hub-tile" href="#ssl" data-page="ssl" data-intent="tls-host" data-owner-only><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg></span><strong>SSL hostname panel</strong><small>Sertifikat server</small></a>
             </div>
           </section>
           <section class="panel hub-group" data-owner-only>
             <h2 class="hub-title">AKSES PANEL</h2>
             <div class="tile-grid">
-              <a class="tile hub-tile" href="#admin-ips" data-page="admin-ips"><span class="tile-icon">⛨</span><strong>IP akses panel</strong><small>Whitelist IP</small></a>
-              <a class="tile hub-tile" href="#audit" data-page="audit"><span class="tile-icon">☰</span><strong>Log audit</strong><small>200 tindakan terakhir</small></a>
+              <a class="tile hub-tile" href="#admin-ips" data-page="admin-ips"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg></span><strong>IP akses panel</strong><small>Whitelist IP</small></a>
+              <a class="tile hub-tile" href="#audit" data-page="audit"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg></span><strong>Log audit</strong><small>200 tindakan terakhir</small></a>
             </div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-sftp-accounts" data-hub="hub-databases" data-title="Akun SFTP">
           <div class="page-heading"><div><p class="eyebrow">DATABASE &amp; SFTP</p><h1>Akun SFTP</h1><p class="subtitle">Setiap website punya satu akun SFTP. Masuk lewat IP WireGuard VPS, port 22, hanya dengan kunci SSH.</p></div></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>PENGGUNA SFTP</th><th>KUNCI SSH</th><th>AKSI</th></tr></thead><tbody id="sftp-account-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-backups" data-hub="hub-backups" data-title="Backup website" data-owner-only>
           <div class="page-heading"><div><p class="eyebrow">BACKUP</p><h1>Backup website</h1><p class="subtitle">Backup file dan database per website. Pulihkan, unduh, dan hapus backup dari tombol Kelola.</p></div></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>JADWAL</th><th>DISIMPAN</th><th>AKSI</th></tr></thead><tbody id="site-backup-overview"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-websites" data-hub="hub-websites" data-title="Daftar website">
           <div id="site-list-view">
-            <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Website</h1><p class="subtitle" id="managed-subtitle">Memuat…</p></div><div class="button-row"><button class="button button-secondary" id="managed-refresh" type="button">Perbarui</button><button class="button button-primary" type="button" data-page="site-create" data-owner-only>+ Buat website</button></div></div>
+            <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Website</h1><p class="subtitle" id="managed-subtitle">Memuat…</p></div><div class="button-row"><button class="button button-secondary" id="managed-refresh" type="button">Perbarui</button><button class="button button-primary" type="button" data-page="site-create" data-owner-only><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Buat website</button></div></div>
 
 
-            <div class="site-list-tools"><label class="search-box"><span>⌕</span><input id="managed-search" type="search" placeholder="Cari domain…" aria-label="Cari website" autocomplete="off"></label></div>
+            <div class="site-list-tools"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="managed-search" type="search" placeholder="Cari domain…" aria-label="Cari website" autocomplete="off"></label></div>
             <div class="site-cards" id="managed-sites"></div>
 
             <details class="panel full-panel system-sites" data-owner-only>
               <summary><span><strong>Website sistem</strong><small id="website-subtitle">Memuat data VPS…</small></span></summary>
-              <div class="panel-heading"><p>Panel dan website yang diatur langsung di konfigurasi server (bukan dari menu ini).</p><label class="search-box"><span>⌕</span><input id="site-search" type="search" placeholder="Cari website..." aria-label="Cari website"></label></div>
+              <div class="panel-heading"><p>Panel dan website yang diatur langsung di konfigurasi server (bukan dari menu ini).</p><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="site-search" type="search" placeholder="Cari website..." aria-label="Cari website"></label></div>
               <div class="table-wrap"><table><thead><tr><th>NAMA WEBSITE</th><th>PHP</th><th>STATUS</th></tr></thead><tbody id="all-sites"></tbody></table></div>
             </details>
           </div>
@@ -431,7 +433,7 @@
             </section>
             <p class="form-error" id="site-detail-error" role="alert" hidden></p>
           </div>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-create" data-hub="hub-websites" data-title="Buat website" data-owner-only>
@@ -453,7 +455,7 @@
             <div class="button-row"><button class="button button-primary" type="submit">Buat website</button><button class="button button-secondary" type="button" data-page="websites">Batal</button></div>
           </form>
         </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-state" data-hub="hub-websites" data-title="Tangguhkan / aktifkan" data-owner-only>
@@ -469,7 +471,7 @@
             </div>
           </section>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Apa yang terjadi saat ditangguhkan?</strong><p>Pengunjung melihat halaman “Website sedang ditangguhkan”, PHP dan cron website itu dihentikan. File, database, SSL, dan pengaturan tetap tersimpan. Aktifkan kembali kapan saja.</p></div></div>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-domains" data-hub="hub-websites" data-title="Zona &amp; record DNS">
@@ -516,13 +518,13 @@
               <button class="button button-primary" type="submit">Simpan token DNS</button>
             </form>
           </details>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-databases" data-hub="hub-databases" data-title="Database MariaDB">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Database</h1><p class="subtitle">Satu database per website. Aplikasi terhubung lewat socket lokal tanpa kata sandi (autentikasi unix_socket).</p></div></div>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Database per website</h2><p>Host: <code>localhost</code> · Socket: <code>/run/mysqld/mysqld.sock</code> · Pengguna = akun website</p></div></div><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>DATABASE</th><th>PENGGUNA</th><th>AKSI</th></tr></thead><tbody id="database-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-ssl" data-hub="hub-security" data-title="SSL / TLS">
@@ -538,14 +540,14 @@
             <button class="button button-primary" id="tls-renew" type="button">Periksa dan perpanjang jika perlu</button>
           </section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Sertifikat website terkelola</h2><p>Diterbitkan lewat Let's Encrypt (HTTP-01) dan diperpanjang otomatis oleh certbot.timer.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>STATUS</th><th>KEDALUWARSA</th><th>AKSI</th></tr></thead><tbody id="ssl-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-services" data-hub="hub-server" data-title="Status layanan">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Layanan server</h1><p class="subtitle">Status komponen diperiksa langsung dari VPS.</p></div><button class="button button-secondary" id="refresh-button" type="button"><span>↻</span> Perbarui status</button></div>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Komponen</h2><p>NusaPanel Engine dan layanan pendukung</p></div><span class="live-label"><span></span>LIVE</span></div><div class="service-list service-list-large" id="service-list-large"></div></section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Kontrol layanan</h2><p>Hanya layanan dalam daftar aman yang dapat dijalankan, dihentikan, atau dimulai ulang. Wajib 2FA.</p></div></div><div class="table-wrap"><table><thead><tr><th>LAYANAN</th><th>STATUS</th><th>OTOMATIS</th><th>AKSI</th></tr></thead><tbody id="service-control-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-settings" data-hub="hub-users" data-title="Profil &amp; 2FA">
@@ -571,7 +573,7 @@
             </form>
             <p class="form-error" id="mfa-error" role="alert" hidden></p>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-files" data-hub="hub-websites" data-title="Manajer file">
@@ -581,21 +583,21 @@
             <div class="site-pick-grid" id="files-picker-list"></div>
           </section>
           <section class="panel full-panel fm" id="files-manager" hidden>
-            <div class="fm-header"><span class="fm-header-icon" aria-hidden="true">▤</span><div class="fm-header-title"><small>MANAJER FILE · WEBSITE</small><h2 id="files-domain">—</h2></div><button class="button button-secondary" type="button" id="files-change-site">⇄ Ganti website</button></div>
+            <div class="fm-header"><span class="fm-header-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span><div class="fm-header-title"><small>MANAJER FILE · WEBSITE</small><h2 id="files-domain">—</h2></div><button class="button button-secondary" type="button" id="files-change-site"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg> Ganti website</button></div>
             <div class="fm-toolbar" role="toolbar" aria-label="Aksi file">
-              <label class="fm-tool fm-tool-upload"><span aria-hidden="true">⇪</span> Unggah<input type="file" id="files-upload" multiple hidden></label>
-              <button class="fm-tool" type="button" data-fm="newfile"><span aria-hidden="true">＋</span> File baru</button>
-              <button class="fm-tool" type="button" data-fm="mkdir"><span aria-hidden="true">＋</span> Folder baru</button>
-              <button class="fm-tool fm-tool-danger" type="button" data-fm="delete" data-needs="many"><span aria-hidden="true">✕</span> Hapus</button>
-              <button class="fm-tool" type="button" data-fm="copy" data-needs="one"><span aria-hidden="true">⧉</span> Salin</button>
-              <button class="fm-tool" type="button" data-fm="move" data-needs="many"><span aria-hidden="true">➜</span> Pindah</button>
-              <button class="fm-tool" type="button" data-fm="rename" data-needs="one"><span aria-hidden="true">✎</span> Ganti nama</button>
-              <button class="fm-tool" type="button" data-fm="edit" data-needs="file"><span aria-hidden="true">✍</span> Edit</button>
-              <button class="fm-tool" type="button" data-fm="compress" data-needs="many"><span aria-hidden="true">▣</span> Kompres</button>
-              <button class="fm-tool" type="button" data-fm="extract" data-needs="zip"><span aria-hidden="true">⇲</span> Ekstrak</button>
-              <button class="fm-tool" type="button" data-fm="download" data-needs="file"><span aria-hidden="true">⇩</span> Unduh</button>
-              <button class="fm-tool" type="button" data-fm="import" data-needs="sql"><span aria-hidden="true">⛁</span> Impor DB</button>
-              <button class="fm-tool" type="button" data-fm="repair"><span aria-hidden="true">⚙</span> Perbaiki izin</button>
+              <label class="fm-tool fm-tool-upload"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Unggah<input type="file" id="files-upload" multiple hidden></label>
+              <button class="fm-tool" type="button" data-fm="newfile"><svg class="icon" aria-hidden="true"><use href="#i-file-plus"/></svg> File baru</button>
+              <button class="fm-tool" type="button" data-fm="mkdir"><svg class="icon" aria-hidden="true"><use href="#i-folder-plus"/></svg> Folder baru</button>
+              <button class="fm-tool fm-tool-danger" type="button" data-fm="delete" data-needs="many"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Hapus</button>
+              <button class="fm-tool" type="button" data-fm="copy" data-needs="one"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Salin</button>
+              <button class="fm-tool" type="button" data-fm="move" data-needs="many"><svg class="icon" aria-hidden="true"><use href="#i-folder-move"/></svg> Pindah</button>
+              <button class="fm-tool" type="button" data-fm="rename" data-needs="one"><svg class="icon" aria-hidden="true"><use href="#i-rename"/></svg> Ganti nama</button>
+              <button class="fm-tool" type="button" data-fm="edit" data-needs="file"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg> Edit</button>
+              <button class="fm-tool" type="button" data-fm="compress" data-needs="many"><svg class="icon" aria-hidden="true"><use href="#i-file-archive"/></svg> Kompres</button>
+              <button class="fm-tool" type="button" data-fm="extract" data-needs="zip"><svg class="icon" aria-hidden="true"><use href="#i-unarchive"/></svg> Ekstrak</button>
+              <button class="fm-tool" type="button" data-fm="download" data-needs="file"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Unduh</button>
+              <button class="fm-tool" type="button" data-fm="import" data-needs="sql"><svg class="icon" aria-hidden="true"><use href="#i-database-import"/></svg> Impor DB</button>
+              <button class="fm-tool" type="button" data-fm="repair"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg> Perbaiki izin</button>
             </div>
             <div class="fm-body">
               <aside class="fm-side">
@@ -625,7 +627,7 @@
               <div class="modal-actions"><span class="fm-editor-status" id="files-editor-status"></span><button class="button button-secondary" type="button" id="files-editor-cancel">Batal</button><button class="button button-primary" type="submit" id="files-editor-save">Simpan (Ctrl+S)</button></div>
             </form>
           </dialog>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-restore" data-hub="hub-backups" data-title="Backup &amp; pemulihan">
@@ -637,7 +639,7 @@
             <button class="button button-primary" id="backup-start" type="button" disabled>Jalankan backup</button>
           </section>
           <section class="panel password-panel"><form id="restore-form"><h2>Pulihkan website</h2><label class="field-label" for="restore-site">Website</label><select class="field-input" id="restore-site" name="site" required></select><label class="field-label" for="restore-snapshot">Snapshot</label><select class="field-input" id="restore-snapshot" name="snapshot" required></select><label class="check-label"><input type="checkbox" name="files" checked> File (public dan private)</label><label class="check-label"><input type="checkbox" name="database" checked> Database</label><p class="field-hint">Kondisi saat ini diarsipkan dulu ke /var/backups/nusapanel/pre-restore sebelum ditimpa.</p><p class="form-error" id="restore-error" role="alert" hidden></p><button class="button button-danger" type="submit">Pulihkan</button></form></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-team" data-hub="hub-users" data-title="Akun tim">
@@ -646,7 +648,7 @@
           <section class="panel password-panel" id="team-credentials" hidden><h2>Kredensial baru — hanya ditampilkan sekali</h2><p class="field-hint">Berikan kepada anggota melalui saluran aman. Anggota memindai kode QR di aplikasi autentikator.</p><div class="settings-values"><div><span>Pengguna</span><strong id="cred-username"></strong></div><div><span>Kata sandi</span><code id="cred-password"></code></div><div><span>Kunci TOTP</span><code id="cred-secret"></code></div></div><img id="cred-qr" alt="Kode QR autentikator" width="200" height="200"><button class="button button-secondary" type="button" id="cred-close">Saya sudah menyimpannya</button></section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Anggota</h2><p>Mengubah akses atau menonaktifkan akun langsung mengakhiri sesi anggota tersebut.</p></div></div><div class="table-wrap"><table><thead><tr><th>PENGGUNA</th><th>WEBSITE</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="team-rows"></tbody></table></div></section>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Akses jaringan anggota</strong><p>Panel dan SFTP hanya dapat dijangkau melalui WireGuard. Setiap anggota memerlukan peer WireGuard yang ditambahkan oleh owner.</p></div></div>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-admin-ips" data-hub="hub-security" data-title="IP akses panel">
@@ -664,13 +666,13 @@
               <button class="button button-primary" type="submit">Tambah IP</button>
             </form>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-audit" data-hub="hub-security" data-title="Log audit">
           <div class="page-heading"><div><p class="eyebrow">KEAMANAN</p><h1>Log audit</h1><p class="subtitle">200 tindakan terakhir: login, perubahan website, file, database, SSL, SFTP, pemulihan, dan akun tim.</p></div><button class="button button-secondary" id="audit-refresh" type="button">Perbarui</button></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WAKTU</th><th>PENGGUNA</th><th>IP</th><th>AKSI</th><th>TARGET</th><th>HASIL</th></tr></thead><tbody id="audit-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.8.1 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-packages" data-hub="hub-users" data-title="Daftar paket">

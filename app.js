@@ -19,6 +19,10 @@ let dnsRecords = [];
 let editingDNSRecord = null;
 let dnsLoadSequence = 0;
 
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',

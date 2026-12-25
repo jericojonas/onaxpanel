@@ -177,14 +177,14 @@
     $('#state-card').hidden = !site;
     if (!site) return;
     $('#state-domain').textContent = site.domain;
-    $('#state-pill').innerHTML = site.suspended ? '<span class="badge badge-danger">⏸ Ditangguhkan</span>' : '<span class="badge badge-ok">● Aktif</span>';
+    $('#state-pill').innerHTML = site.suspended ? `<span class="badge badge-danger">${icon('pause-circle')} Ditangguhkan</span>` : '<span class="badge badge-ok">● Aktif</span>';
     $('#state-explain').textContent = site.suspended
       ? 'Website ini sedang ditangguhkan: pengunjung melihat halaman pemberitahuan, PHP dan cron berhenti. Klik Aktifkan untuk menyalakannya kembali.'
       : 'Website ini aktif dan dapat diakses pengunjung. Klik Tangguhkan untuk mematikannya sementara.';
     const action = $('#state-action');
     action.dataset.suspend = site.name;
     action.className = `button ${site.suspended ? 'button-success' : 'button-danger'}`;
-    action.textContent = site.suspended ? '▶ Aktifkan website' : '⏸ Tangguhkan website';
+    action.innerHTML = site.suspended ? `${icon('play-circle')} Aktifkan website` : `${icon('pause-circle')} Tangguhkan website`;
   }
   $('#state-site')?.addEventListener('change', renderStatePage);
   document.addEventListener('nusa:sites', () => { if ($('#page-site-state.active')) renderStatePage(); });
@@ -199,19 +199,19 @@
   // ---- Detail: overview ----------------------------------------------------
   function renderOverview(site) {
     const tiles = [
-      ['domains', '◎', 'Domain', `${site.aliases.length} alias · ${site.subdomains.length} subdomain`],
-      ['config', '⚙', 'Konfigurasi', site.php ? `PHP ${site.php_version} · ${site.package}` : `Statis · ${site.package}`],
-      ['ssl', '◇', 'SSL', hosting.sslText(site)],
-      ['db', '▦', 'Database', site.database || 'Belum ada'],
-      ['sftp', '⇅', 'SFTP', site.sftp_key_fingerprint ? 'Kunci aktif' : 'Belum ada kunci'],
-      ['logs', '☰', 'Log', 'Akses, error, PHP, cron'],
-      ['cron', '⏱', 'Cron', `${site.cron.length} job`],
-      ['git', '⎇', 'Git', site.git ? `${site.git.branch}` : 'Belum terhubung'],
-      ['backup', '⟲', 'Backup', site.backup ? (site.backup.schedule === 'daily' ? 'Harian' : 'Mingguan') : 'Manual'],
+      ['domains', 'globe', 'Domain', `${site.aliases.length} alias · ${site.subdomains.length} subdomain`],
+      ['config', 'sliders', 'Konfigurasi', site.php ? `PHP ${site.php_version} · ${site.package}` : `Statis · ${site.package}`],
+      ['ssl', 'lock', 'SSL', hosting.sslText(site)],
+      ['db', 'database', 'Database', site.database || 'Belum ada'],
+      ['sftp', 'key', 'SFTP', site.sftp_key_fingerprint ? 'Kunci aktif' : 'Belum ada kunci'],
+      ['logs', 'file-text', 'Log', 'Akses, error, PHP, cron'],
+      ['cron', 'clock', 'Cron', `${site.cron.length} job`],
+      ['git', 'git-branch', 'Git', site.git ? `${site.git.branch}` : 'Belum terhubung'],
+      ['backup', 'backup', 'Backup', site.backup ? (site.backup.schedule === 'daily' ? 'Harian' : 'Mingguan') : 'Manual'],
     ];
-    $('#overview-tiles').innerHTML = tiles.map(([tab, icon, title, text]) =>
-      `<button type="button" class="tile" data-goto-tab="${tab}"><span class="tile-icon">${icon}</span><strong>${title}</strong><small>${escapeHtml(text)}</small></button>`).join('')
-      + `<button type="button" class="tile" id="overview-files"><span class="tile-icon">▢</span><strong>Manajer file</strong><small>public/ dan private/</small></button>`;
+    $('#overview-tiles').innerHTML = tiles.map(([tab, name, title, text]) =>
+      `<button type="button" class="tile" data-goto-tab="${tab}"><span class="tile-icon">${icon(name)}</span><strong>${title}</strong><small>${escapeHtml(text)}</small></button>`).join('')
+      + `<button type="button" class="tile" id="overview-files"><span class="tile-icon">${icon('folder')}</span><strong>Manajer file</strong><small>public/ dan private/</small></button>`;
     $('#overview-files').addEventListener('click', () => $('#site-detail-files').click());
     $('#overview-values').innerHTML = `<div><span>Status</span><strong>${site.suspended ? 'Ditangguhkan' : 'Aktif'}</strong></div>
       <div><span>Akun Linux / SFTP</span><strong><code>${escapeHtml(site.name)}</code></strong></div>

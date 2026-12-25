@@ -69,7 +69,7 @@
     if (days === null) return '<span class="badge badge-muted">Belum ada SSL</span>';
     if (days < 0) return '<span class="badge badge-danger">SSL kedaluwarsa</span>';
     if (days < 14) return `<span class="badge badge-warn">SSL habis ${days} hari lagi</span>`;
-    return '<span class="badge badge-ok">🔒 Aman</span>';
+    return `<span class="badge badge-ok">${icon('lock')} Aman</span>`;
   }
 
   function renderManagedSites() {
@@ -86,17 +86,17 @@
         <div class="site-card-main">
           <span class="site-avatar" aria-hidden="true">${escapeHtml(site.domain.charAt(0).toUpperCase())}</span>
           <div class="site-card-title">
-            <div class="site-card-name"><button class="site-domain-link" type="button" data-manage="${name}" title="Kelola ${domain}">${domain}</button>${sslBadge(site)}${site.suspended ? '<span class="badge badge-danger">⏸ Ditangguhkan</span>' : '<span class="badge badge-ok">● Aktif</span>'}</div>
+            <div class="site-card-name"><button class="site-domain-link" type="button" data-manage="${name}" title="Kelola ${domain}">${domain}</button>${sslBadge(site)}${site.suspended ? `<span class="badge badge-danger">${icon('pause-circle')} Ditangguhkan</span>` : '<span class="badge badge-ok">● Aktif</span>'}</div>
             <div class="site-card-meta"><span>${site.php ? `PHP ${escapeHtml(site.php_version || '')}` : 'HTML statis'}</span><span>Paket ${escapeHtml(site.package || 'default')}</span><span>Akun <code>${name}</code></span>${site.database ? '<span>Database ✓</span>' : ''}${extra.length ? `<span title="${escapeHtml(extra.join(', '))}">+${extra.length} alias/subdomain</span>` : ''}</div>
           </div>
-          <a class="button button-secondary site-visit" href="${site.has_certificate ? 'https' : 'http'}://${domain}/" target="_blank" rel="noopener noreferrer">Kunjungi ↗</a>
+          <a class="button button-secondary site-visit" href="${site.has_certificate ? 'https' : 'http'}://${domain}/" target="_blank" rel="noopener noreferrer">Kunjungi ${icon('external')}</a>
         </div>
         <div class="site-card-actions">
-          <button class="button button-primary" type="button" data-manage="${name}">⚙ Kelola</button>
-          <button class="button button-secondary" type="button" data-browse="${name}">▤ Manajer file</button>
-          <button class="button button-secondary" type="button" data-manage="${name}" data-open-tab="ssl">🔒 SSL</button>
-          ${isOwner() ? `<button class="button ${site.suspended ? 'button-success' : 'button-secondary'}" type="button" data-suspend="${name}">${site.suspended ? '▶ Aktifkan' : '⏸ Tangguhkan'}</button>
-          <button class="button button-danger" type="button" data-manage="${name}" data-open-tab="delete">🗑 Hapus</button>` : ''}
+          <button class="button button-primary" type="button" data-manage="${name}">${icon('settings')} Kelola</button>
+          <button class="button button-secondary" type="button" data-browse="${name}">${icon('folder')} Manajer file</button>
+          <button class="button button-secondary" type="button" data-manage="${name}" data-open-tab="ssl">${icon('lock')} SSL</button>
+          ${isOwner() ? `<button class="button ${site.suspended ? 'button-success' : 'button-secondary'}" type="button" data-suspend="${name}">${site.suspended ? `${icon('play-circle')} Aktifkan` : `${icon('pause-circle')} Tangguhkan`}</button>
+          <button class="button button-danger" type="button" data-manage="${name}" data-open-tab="delete">${icon('trash')} Hapus</button>` : ''}
         </div>
       </article>`;
     }).join('') : `<p class="empty-row site-cards-empty">${empty}</p>`;
