@@ -654,8 +654,9 @@ html.dark .site-favicon.orangeish { color: #fbbf72; background: #3a2e1d; }
 .lang-switch { display: inline-flex; flex: none; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
 .lang-switch button { min-width: 32px; padding: 5px 8px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .04em; cursor: pointer; }
 .lang-switch button:hover { color: var(--heading); }
-.lang-switch button.active { color: #fff; background: var(--accent); }
-html.dark .lang-switch button.active { background: var(--accent-bright); }
+.lang-switch button.active, html[lang="en"] .lang-switch [data-lang-set="en"], html[lang="id"] .lang-switch [data-lang-set="id"] { color: #fff; background: var(--accent); }
+html.dark .lang-switch button.active, html.dark[lang="en"] .lang-switch [data-lang-set="en"], html.dark[lang="id"] .lang-switch [data-lang-set="id"] { background: var(--accent-bright); }
+html.i18n-pending body { visibility: hidden; }
 .login-lang { float: right; }
 .connected-badge { white-space: nowrap; }
 

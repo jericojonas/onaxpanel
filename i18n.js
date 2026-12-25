@@ -495,6 +495,7 @@
 
   document.title = t(document.title);
   translateTree(document.body);
+  document.documentElement.classList.remove('i18n-pending');
   new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       if (mutation.type === 'characterData') translateTextNode(mutation.target);
