@@ -90,6 +90,7 @@ type Handler struct {
 	startCertbot  func() error
 	backupStatus  func() (unitStatus, error)
 	startBackup   func() error
+	release       *githubRelease
 }
 
 type loginLimit struct {
@@ -235,6 +236,7 @@ func NewHandler(config Config) (*Handler, error) {
 		startCertbot:  startCertbotRenewal,
 		backupStatus:  readBackupStatus,
 		startBackup:   startBackup,
+		release:       newGitHubRelease(filepath.Join(stateDir, "github-token")),
 	}, nil
 }
 
@@ -270,7 +272,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"/api/users", "/api/audit", "/api/admin-ips",
 		"/api/site/config", "/api/site/logs", "/api/site/backups", "/api/site/backups/download",
 		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages",
-		"/api/server/health", "/api/server/logs", "/api/site/php", "/api/version":
+		"/api/server/health", "/api/server/logs", "/api/site/php", "/api/version",
+		"/api/version/latest", "/api/version/token":
 		actor, ok := h.authorize(w, r)
 		if !ok {
 			return
@@ -286,7 +289,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.handleUsers(w, r, actor)
 		case r.URL.Path == "/api/audit":
 			h.handleAudit(w, r)
-		case r.URL.Path == "/api/version":
+		case strings.HasPrefix(r.URL.Path, "/api/version"):
 			h.handleVersion(w, r)
 		case r.URL.Path == "/api/admin-ips":
 			h.handleAdminIPs(w, r, actor)

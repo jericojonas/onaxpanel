@@ -537,7 +537,8 @@ func isOwnerOnlyPath(p string) bool {
 		return true
 	}
 	switch p {
-	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/admin-ips", "/api/sites/delete", "/api/version":
+	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/admin-ips", "/api/sites/delete", "/api/version",
+		"/api/version/latest", "/api/version/token":
 		return true
 	}
 	return false

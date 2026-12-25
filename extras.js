@@ -218,9 +218,62 @@
   $('#ssh-refresh').addEventListener('click', () => loadSSH(true));
 
   // ---- Version -------------------------------------------------------------
+  function versionLabel(commit) {
+    if (!commit) return '—';
+    const sha = commit.sha ? commit.sha.slice(0, 7) : '';
+    return commit.version ? `v${commit.version} · ${sha}` : sha;
+  }
+
+  const VERSION_STATES = {
+    current: ['badge-ok', 'Terbaru', 'Panel sudah memakai versi terbaru.'],
+    update: ['badge-warn', 'Ada pembaruan', 'Versi yang lebih baru tersedia di GitHub. Pasang dengan salah satu cara di bawah.'],
+    ahead: ['badge-muted', 'Lebih baru dari GitHub', 'Versi yang berjalan lebih baru dari GitHub (belum di-push).'],
+    diverged: ['badge-warn', 'Berbeda', 'Versi yang berjalan dan GitHub punya perubahan masing-masing.'],
+    unknown: ['badge-muted', 'Tidak dapat dibandingkan', ''],
+    private: ['badge-warn', 'Perlu token', ''],
+    error: ['badge-danger', 'Gagal memeriksa', ''],
+  };
+
+  function renderLatest(info) {
+    const box = $('#version-latest');
+    const [badge, label, text] = VERSION_STATES[info.state] || VERSION_STATES.error;
+    const message = info.message || text;
+    let html = `<div class="version-status"><span class="badge ${badge}">${escapeHtml(label)}</span><span>${escapeHtml(message)}</span></div>`;
+    if (info.state === 'update') html += `<p class="version-count">${info.behind} pembaruan belum terpasang</p>`;
+    if (info.modified) html += '<p class="field-hint">Biner dibuat dari kode yang belum di-commit, jadi perbandingan bisa kurang tepat.</p>';
+    if (info.latest) {
+      html += `<div class="settings-values"><div><span>Terpasang</span><strong>${escapeHtml(versionLabel(info.running))}</strong></div>
+        <div><span>Terbaru di GitHub</span><strong>${escapeHtml(versionLabel(info.latest))}</strong></div>
+        <div><span>Tanggal versi terbaru</span><strong>${formatDate(info.latest.date)}</strong></div>
+        <div><span>Diperiksa</span><strong>${formatDate(info.checked_at)}</strong></div></div>`;
+    }
+    if (info.commits?.length) {
+      html += '<h3 class="version-commits-title">Perubahan yang belum terpasang</h3><ul class="version-commits">'
+        + info.commits.map((commit) => `<li><code>${escapeHtml(commit.sha.slice(0, 7))}</code><span>${escapeHtml(commit.title)}</span><small>${formatDate(commit.date)}</small></li>`).join('')
+        + '</ul>';
+    }
+    if (info.state === 'private') html += '<button class="button button-primary" type="button" data-open-token>Tambahkan token</button>';
+    box.innerHTML = html;
+    $('#version-token-summary').textContent = info.token ? 'Token tersimpan. Buka untuk mengganti atau menghapus.' : 'Diperlukan karena repositori privat';
+    $('#version-token-delete').hidden = !info.token;
+  }
+
+  async function loadLatest(refresh = false) {
+    const button = $('#version-check');
+    await withBusy(button, async () => {
+      if (refresh) $('#version-latest').innerHTML = '<p class="field-hint">Memeriksa…</p>';
+      try {
+        renderLatest(await api(`/api/version/latest${refresh ? '?refresh=1' : ''}`));
+      } catch (error) {
+        renderLatest({ state: 'error', message: error.message });
+      }
+    });
+  }
+
   async function loadVersion() {
     const values = $('#version-values');
     const shown = document.querySelector('.footer-version')?.textContent.split(' ')[0] || '—';
+    loadLatest();
     try {
       const info = await api('/api/version');
       const commit = info.commit ? info.commit.slice(0, 12) : 'tidak diketahui';
@@ -233,6 +286,50 @@
       values.innerHTML = `<div><span>Status</span><strong>${escapeHtml(error.message)}</strong></div>`;
     }
   }
+
+  $('#version-check').addEventListener('click', () => loadLatest(true));
+  $('#version-latest').addEventListener('click', (event) => {
+    if (!event.target.closest('[data-open-token]')) return;
+    const details = $('#version-token-details');
+    details.open = true;
+    details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#version-token').focus({ preventScroll: true });
+  });
+  $('#version-token-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    await withBusy(form.querySelector('button[type="submit"]'), async () => {
+      try {
+        await post('/api/version/token', { token: $('#version-token').value.trim(), password: $('#version-token-password').value });
+        form.reset();
+        $('#version-token-details').open = false;
+        showToast('Token GitHub tersimpan.');
+        await loadLatest();
+      } catch (error) {
+        $('#version-token-password').value = '';
+        showToast(error.message);
+      }
+    });
+  });
+  $('#version-token-delete').addEventListener('click', async (event) => {
+    const password = $('#version-token-password').value;
+    if (!password) {
+      showToast('Isi kata sandi panel untuk menghapus token.');
+      $('#version-token-password').focus();
+      return;
+    }
+    if (!window.confirm('Hapus token GitHub dari VPS? Panel tidak akan bisa memeriksa versi terbaru.')) return;
+    await withBusy(event.currentTarget, async () => {
+      try {
+        await api('/api/version/token', { method: 'DELETE', body: JSON.stringify({ password }) });
+        $('#version-token-form').reset();
+        showToast('Token GitHub dihapus.');
+        await loadLatest();
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+  });
 
   document.addEventListener('nusa:page', (event) => {
     if (!isOwner()) return;

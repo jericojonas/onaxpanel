@@ -331,7 +331,7 @@ code { padding: 1px 4px; border-radius: 4px; background: #f1f3f7; font-size: 10p
 .zone-bar:last-child { margin-bottom: 22px; }
 .zone-bar .field-label { margin: 0; }
 .zone-bar .field-input { margin: 0; }
-#dns-token-details form { padding: 0 18px 18px; }
+#dns-token-details form, #version-token-details form { padding: 0 18px 18px; }
 
 @media (max-width: 700px) {
   .side-nav { overflow-x: auto; overflow-y: visible; }
@@ -807,12 +807,28 @@ html.dark .field-label { color: #b4bdcb; }
 html.dark .danger-zone { border-color: #5a2427; background: #24161a; }
 .steps-list { margin: 8px 0 12px; padding-left: 20px; color: var(--ink); font-size: 11.5px; line-height: 1.7; }
 .log-view-tall { max-height: 560px; min-height: 240px; }
+.version-latest { padding: 0 16px 16px; }
+.version-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; color: var(--ink); font-size: 11.5px; }
+.version-count { margin: -4px 0 12px; color: var(--ink); font: 700 13px Manrope, sans-serif; }
+.version-latest .settings-values { margin-bottom: 14px; }
+.version-commits-title { margin: 4px 0 6px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+.version-commits { display: grid; gap: 1px; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); list-style: none; }
+.version-commits li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 8px 10px; color: var(--ink); background: #fff; font-size: 11px; }
+html.dark .version-commits li { background: #1d1f26; }
+.version-commits small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+#version-token-form .button-row { margin-top: 4px; }
+#version-token-details { margin-bottom: 15px; }
+.version-latest .steps-list { margin-top: 0; }
+.steps-list a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html.dark .steps-list a { color: var(--accent-bright); }
 .feature-checks { margin-top: 10px; }
 button.text-link { padding: 0; border: 0; background: none; font: inherit; font-size: 11px; cursor: pointer; }
 
 @media (max-width: 700px) {
   .form-pair.form-trio { grid-template-columns: 1fr; }
   .danger-zone { flex-direction: column; align-items: stretch; }
+  .version-commits li { grid-template-columns: auto 1fr; }
+  .version-commits small { grid-column: 2; }
   .bell-panel { position: fixed; top: 56px; right: 10px; left: 10px; width: auto; }
 }
 .mono-cell { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 0.85rem; }

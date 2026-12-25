@@ -87,7 +87,7 @@ async function api(path, options = {}) {
   } catch {
     throw new Error('Balasan dari VPS tidak valid.');
   }
-  if (response.status === 401 && !['/api/login', '/api/mfa/setup', '/api/mfa/confirm', '/api/dns/token'].includes(path)) {
+  if (response.status === 401 && !['/api/login', '/api/mfa/setup', '/api/mfa/confirm', '/api/dns/token', '/api/version/token'].includes(path)) {
     showLogin('Sesi berakhir. Silakan masuk kembali.');
   }
   if (!response.ok) throw new Error(result.error || 'Permintaan ke VPS gagal.');
