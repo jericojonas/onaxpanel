@@ -169,6 +169,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.panelAPI.ServeHTTP(w, r)
 		return
 	}
+	if isPanelHost {
+		// Revalidate panel assets on every load so UI updates appear without a hard refresh.
+		w.Header().Set("Cache-Control", "no-cache")
+	}
 
 	if site.ConfinedFiles {
 		s.serveConfinedSite(w, r, site)

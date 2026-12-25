@@ -203,6 +203,22 @@ func TestPanelAPIIsRoutedOnlyOnConfiguredPanelHost(t *testing.T) {
 		t.Fatalf("panel API body = %q, want authenticated API", response.Body.String())
 	}
 
+	request = httptest.NewRequest(http.MethodGet, "https://panel.example/", nil)
+	request.RemoteAddr = "10.77.0.2:4567"
+	request.TLS = &tls.ConnectionState{HandshakeComplete: true}
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-cache" {
+		t.Fatalf("panel page = %d Cache-Control %q, want 200 no-cache", response.Code, response.Header().Get("Cache-Control"))
+	}
+
+	request = httptest.NewRequest(http.MethodGet, "http://other.example/", nil)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Header().Get("Cache-Control") != "" {
+		t.Fatalf("non-panel host Cache-Control = %q, want none", response.Header().Get("Cache-Control"))
+	}
+
 	request = httptest.NewRequest(http.MethodGet, "http://other.example/api/dashboard", nil)
 	response = httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
