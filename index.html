@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101827">
     <title>NusaPanel — Hosting Control Panel</title>
-    <link rel="stylesheet" href="styles.css?v=0.3.1">
-    <script src="app.js?v=0.3.2" defer></script>
-    <script src="hosting.js?v=0.3.2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=0.3.5">
+    <script src="app.js?v=0.3.3" defer></script>
+    <script src="hosting.js?v=0.3.3" defer></script>
   </head>
   <body>
     <section class="login-screen" id="login-screen" aria-labelledby="login-title">
@@ -142,21 +142,80 @@
         </section>
 
         <section class="page-view" id="page-websites" data-title="Website">
-          <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Website</h1><p class="subtitle">Website terkelola: setiap website memiliki akun Linux, PHP-FPM, kuota, dan database sendiri.</p></div><button class="button button-secondary" id="managed-refresh" type="button">Perbarui</button></div>
-          <section class="panel password-panel" id="site-create-panel" data-owner-only><form id="site-create-form"><h2>Tambah website</h2><label class="field-label" for="site-domain">Domain utama</label><input class="field-input" id="site-domain" name="domain" placeholder="contoh.com" required maxlength="253" autocomplete="off"><label class="field-label" for="site-aliases">Alias (opsional, pisahkan dengan spasi)</label><input class="field-input" id="site-aliases" name="aliases" placeholder="www.contoh.com" autocomplete="off"><label class="check-label"><input type="checkbox" id="site-php" name="php" checked> Aktifkan PHP 8.3 (pool PHP-FPM terisolasi)</label><p class="field-hint">Arahkan DNS domain ke IP VPS sebelum menerbitkan SSL. Kuota awal 512 MB / 50.000 file.</p><p class="form-error" id="site-create-error" role="alert" hidden></p><button class="button button-primary" type="submit">Buat website</button></form></section>
-          <section class="panel full-panel"><div class="panel-heading"><div><h2>Website terkelola</h2><p id="managed-subtitle">Memuat…</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>JENIS</th><th>SSL</th><th>DATABASE</th><th>AKSI</th></tr></thead><tbody id="managed-sites"></tbody></table></div></section>
-          <section class="panel full-panel" id="site-detail" hidden><div class="panel-heading"><div><h2 id="site-detail-title">Detail website</h2><p id="site-detail-subtitle"></p></div><button class="button button-secondary" id="site-detail-close" type="button">Tutup</button></div>
-            <div class="settings-values" id="site-detail-values"></div>
-            <div class="detail-grid">
-              <form id="ssl-issue-form" class="detail-card"><h3>SSL Let's Encrypt</h3><p class="field-hint">Domain harus sudah mengarah ke VPS. Uji coba (dry-run) tidak menerbitkan sertifikat.</p><label class="check-label"><input type="checkbox" name="dry_run"> Uji coba saja (dry-run)</label><label class="check-label"><input type="checkbox" name="https_redirect" checked> Alihkan HTTP ke HTTPS</label><button class="button button-primary" type="submit">Terbitkan SSL</button></form>
-              <div class="detail-card"><h3>Database MariaDB</h3><p class="field-hint" id="db-detail">—</p><div class="button-row"><button class="button button-secondary" type="button" id="db-create">Buat database</button><button class="button button-secondary" type="button" id="db-export">Ekspor ke private/</button></div><p class="field-hint">Impor: unggah file .sql ke folder private lalu pilih “Impor DB” di File.</p></div>
-              <form id="sftp-key-form" class="detail-card"><h3>Akses SFTP</h3><p class="field-hint" id="sftp-detail">—</p><textarea class="field-input" name="public_key" rows="3" placeholder="ssh-ed25519 AAAA… (kosongkan untuk mencabut)"></textarea><button class="button button-secondary" type="submit">Simpan kunci SFTP</button></form>
-              <div class="detail-card" data-owner-only><h3>Hapus website</h3><p class="field-hint">File dan database diarsipkan ke /var/backups/nusapanel/deleted selama 30 hari sebelum dihapus.</p><button class="button button-danger" type="button" id="site-delete">Hapus website</button></div>
+          <div id="site-list-view">
+            <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Website</h1><p class="subtitle" id="managed-subtitle">Memuat…</p></div><div class="button-row"><button class="button button-secondary" id="managed-refresh" type="button">Perbarui</button><button class="button button-primary" id="site-create-toggle" type="button" data-owner-only>+ Tambah website</button></div></div>
+
+            <section class="panel password-panel" id="site-create-panel" hidden>
+              <form id="site-create-form">
+                <h2>Tambah website baru</h2>
+                <label class="field-label" for="site-domain">Domain</label>
+                <input class="field-input" id="site-domain" name="domain" placeholder="contoh.com" required maxlength="253" autocomplete="off">
+                <label class="field-label" for="site-aliases">Domain tambahan <span class="label-optional">(opsional)</span></label>
+                <input class="field-input" id="site-aliases" name="aliases" placeholder="www.contoh.com" autocomplete="off">
+                <label class="check-label"><input type="checkbox" id="site-php" name="php" checked> Website memakai PHP (WordPress, Laravel, dll.)</label>
+                <p class="field-hint">Kosongkan centang untuk website HTML biasa. Kuota awal 512 MB.</p>
+                <p class="form-error" id="site-create-error" role="alert" hidden></p>
+                <div class="button-row"><button class="button button-primary" type="submit">Buat website</button><button class="button button-secondary" type="button" id="site-create-cancel">Batal</button></div>
+              </form>
+            </section>
+
+            <section class="panel full-panel">
+              <div class="table-wrap"><table class="site-table"><thead><tr><th>DOMAIN</th><th>JENIS</th><th>SSL</th><th>DATABASE</th><th></th></tr></thead><tbody id="managed-sites"></tbody></table></div>
+            </section>
+
+            <details class="panel full-panel system-sites" data-owner-only>
+              <summary><span><strong>Website sistem</strong><small id="website-subtitle">Memuat data VPS…</small></span></summary>
+              <div class="panel-heading"><p>Panel dan website yang diatur langsung di konfigurasi server (bukan dari menu ini).</p><label class="search-box"><span>⌕</span><input id="site-search" type="search" placeholder="Cari website..." aria-label="Cari website"></label></div>
+              <div class="table-wrap"><table><thead><tr><th>NAMA WEBSITE</th><th>PHP</th><th>STATUS</th></tr></thead><tbody id="all-sites"></tbody></table></div>
+            </details>
+          </div>
+
+          <div id="site-detail" hidden>
+            <button class="back-link" id="site-detail-close" type="button">← Semua website</button>
+            <div class="page-heading"><div><p class="eyebrow">WEBSITE</p><h1 id="site-detail-title">—</h1><p class="subtitle" id="site-detail-subtitle"></p></div><div class="button-row"><button class="button button-secondary" type="button" id="site-detail-files">Buka File</button></div></div>
+            <div class="stat-row" id="site-detail-values"></div>
+
+            <div class="tabs" role="tablist">
+              <button class="tab active" type="button" role="tab" data-tab="ssl">SSL</button>
+              <button class="tab" type="button" role="tab" data-tab="db">Database</button>
+              <button class="tab" type="button" role="tab" data-tab="sftp">SFTP</button>
+              <button class="tab tab-danger" type="button" role="tab" data-tab="delete" data-owner-only>Hapus</button>
             </div>
+
+            <section class="panel tab-panel" data-tab-panel="ssl">
+              <form id="ssl-issue-form">
+                <h2>Sertifikat SSL (HTTPS)</h2>
+                <p class="field-hint">Pastikan DNS domain sudah mengarah ke IP VPS, lalu klik Terbitkan. Sertifikat diperpanjang otomatis.</p>
+                <label class="check-label"><input type="checkbox" name="https_redirect" checked> Alihkan pengunjung HTTP ke HTTPS</label>
+                <label class="check-label"><input type="checkbox" name="dry_run"> Uji coba saja, tanpa menerbitkan</label>
+                <button class="button button-primary" type="submit">Terbitkan SSL</button>
+              </form>
+            </section>
+
+            <section class="panel tab-panel" data-tab-panel="db" hidden>
+              <h2>Database MariaDB</h2>
+              <p class="field-hint" id="db-detail">—</p>
+              <div class="button-row"><button class="button button-primary" type="button" id="db-create">Buat database</button><button class="button button-secondary" type="button" id="db-export">Ekspor ke folder private</button></div>
+              <p class="field-hint">Impor: unggah file .sql ke folder <strong>private</strong> di menu File, lalu pilih “Impor DB”.</p>
+            </section>
+
+            <section class="panel tab-panel" data-tab-panel="sftp" hidden>
+              <form id="sftp-key-form">
+                <h2>Akses SFTP</h2>
+                <p class="field-hint" id="sftp-detail">—</p>
+                <label class="field-label" for="sftp-public-key">Kunci publik SSH</label>
+                <textarea class="field-input" id="sftp-public-key" name="public_key" rows="3" placeholder="ssh-ed25519 AAAA… (kosongkan untuk mencabut akses)"></textarea>
+                <button class="button button-primary" type="submit">Simpan kunci</button>
+              </form>
+            </section>
+
+            <section class="panel tab-panel" data-tab-panel="delete" hidden>
+              <h2>Hapus website</h2>
+              <p class="field-hint">File dan database diarsipkan ke /var/backups/nusapanel/deleted selama 30 hari sebelum dihapus permanen.</p>
+              <button class="button button-danger" type="button" id="site-delete">Hapus website ini</button>
+            </section>
             <p class="form-error" id="site-detail-error" role="alert" hidden></p>
-          </section>
-          <h2 class="section-title" data-owner-only>Website statis dari konfigurasi server</h2>
-          <section class="panel full-panel" data-owner-only><div class="panel-heading"><div><h2>Semua website</h2><p id="website-subtitle">Memuat data VPS…</p></div><label class="search-box"><span>⌕</span><input id="site-search" type="search" placeholder="Cari website..." aria-label="Cari website"></label></div><div class="table-wrap"><table><thead><tr><th>NAMA WEBSITE</th><th>PHP</th><th>STATUS</th></tr></thead><tbody id="all-sites"></tbody></table></div></section>
+          </div>
           <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.3.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
