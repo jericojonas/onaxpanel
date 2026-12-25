@@ -32,6 +32,23 @@
     applyTheme(next);
   });
 
+  // ---- Sidebar rail toggle -------------------------------------------------
+  function applySidebar(collapsed) {
+    document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+    const toggle = $('#sidebar-toggle');
+    toggle?.setAttribute('aria-expanded', String(!collapsed));
+    toggle?.setAttribute('aria-label', collapsed ? 'Tampilkan sidebar' : 'Ciutkan sidebar');
+  }
+  document.querySelectorAll('.side-nav .nav-link').forEach((link) => {
+    if (!link.title) link.title = [...link.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim();
+  });
+  applySidebar(localStorage.getItem('nusa-sidebar') === 'collapsed');
+  $('#sidebar-toggle')?.addEventListener('click', () => {
+    const collapsed = !document.documentElement.classList.contains('sidebar-collapsed');
+    localStorage.setItem('nusa-sidebar', collapsed ? 'collapsed' : 'expanded');
+    applySidebar(collapsed);
+  });
+
   // ---- Global search (Ctrl+K) ---------------------------------------------
   const searchInput = $('#global-search');
   const searchResults = $('#global-search-results');
@@ -68,8 +85,7 @@
       return;
     }
     navigate(item.page);
-    if (item.intent === 'create') hosting.openCreate();
-    else if (item.intent) document.dispatchEvent(new CustomEvent('nusa:intent', { detail: item.intent }));
+    if (item.intent) document.dispatchEvent(new CustomEvent('nusa:intent', { detail: item.intent }));
   }
   searchInput?.addEventListener('focus', () => {
     if (!local.sitesRequested && !hosting.state.sites.length) {
@@ -138,7 +154,10 @@
     const site = siteByName(name);
     if (!site) return;
     const suspend = !site.suspended;
-    if (suspend && !window.confirm(`Tangguhkan ${site.domain}? Pengunjung akan melihat halaman “ditangguhkan”, PHP dan cron dihentikan.`)) return;
+    const question = suspend
+      ? `Tangguhkan ${site.domain}?\n\nPengunjung akan melihat halaman “Website sedang ditangguhkan”, PHP dan cron dihentikan. File dan database tetap aman.`
+      : `Aktifkan kembali ${site.domain}?`;
+    if (!window.confirm(question)) return;
     try {
       await withBusy(button, () => post('/api/site/config', { site: name, action: 'suspend', payload: { suspended: suspend } }));
       showToast(suspend ? `${site.domain} ditangguhkan.` : `${site.domain} diaktifkan kembali.`);
@@ -147,6 +166,28 @@
       showToast(error.message);
     }
   }
+
+  // ---- Suspend / activate page --------------------------------------------
+  function renderStatePage() {
+    const select = $('#state-site');
+    const chosen = select.value;
+    select.innerHTML = '<option value="">— Pilih website —</option>' + hosting.state.sites.map((site) =>
+      `<option value="${escapeHtml(site.name)}"${site.name === chosen ? ' selected' : ''}>${escapeHtml(site.domain)}${site.suspended ? ' (ditangguhkan)' : ''}</option>`).join('');
+    const site = siteByName(select.value);
+    $('#state-card').hidden = !site;
+    if (!site) return;
+    $('#state-domain').textContent = site.domain;
+    $('#state-pill').innerHTML = site.suspended ? '<span class="badge badge-danger">⏸ Ditangguhkan</span>' : '<span class="badge badge-ok">● Aktif</span>';
+    $('#state-explain').textContent = site.suspended
+      ? 'Website ini sedang ditangguhkan: pengunjung melihat halaman pemberitahuan, PHP dan cron berhenti. Klik Aktifkan untuk menyalakannya kembali.'
+      : 'Website ini aktif dan dapat diakses pengunjung. Klik Tangguhkan untuk mematikannya sementara.';
+    const action = $('#state-action');
+    action.dataset.suspend = site.name;
+    action.className = `button ${site.suspended ? 'button-success' : 'button-danger'}`;
+    action.textContent = site.suspended ? '▶ Aktifkan website' : '⏸ Tangguhkan website';
+  }
+  $('#state-site')?.addEventListener('change', renderStatePage);
+  document.addEventListener('nusa:sites', () => { if ($('#page-site-state.active')) renderStatePage(); });
   document.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-suspend]');
     if (button) toggleSuspend(button.dataset.suspend, button);
@@ -559,7 +600,6 @@
   }
   document.addEventListener('nusa:intent', (event) => {
     const intent = event.detail;
-    if (intent === 'suspend') showToast('Klik Tangguhkan / Aktifkan pada baris website.');
     if (intent === 'db-create') showToast('Klik “Buat database” pada baris website yang belum punya database.');
     if (intent === 'team-create') focusLater('#team-username');
     if (intent === 'package-create') {
@@ -626,6 +666,8 @@
     if (page === 'packages') loadPackages();
     if (page === 'dashboard') loadOwnerCounts();
     if (page === 'site-backups') renderBackupOverview();
+    if (page === 'site-state') loadSites().then(renderStatePage);
+    if (page === 'site-create') loadOwnerOptions();
     if (page === 'php') loadPHPPage();
     if (page === 'services') loadServiceControls();
     if (page === 'websites') loadOwnerOptions();
