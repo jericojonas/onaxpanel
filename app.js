@@ -449,6 +449,12 @@ async function loadDNSRecords() {
   }
 }
 
+function setDNSBadge(kind, text) {
+  const badge = document.querySelector('#dns-conn-badge');
+  badge.className = `badge badge-${kind} dns-conn`;
+  badge.textContent = text;
+}
+
 async function refreshDNS() {
   const sequence = ++dnsLoadSequence;
   const status = document.querySelector('#dns-token-status');
@@ -457,7 +463,9 @@ async function refreshDNS() {
     if (sequence !== dnsLoadSequence) return;
     status.textContent = state.configured ? 'Token DNS sudah tersimpan. Isi formulir untuk menggantinya.' : 'Token DNS belum dikonfigurasi.';
     document.querySelector('#dns-manager').hidden = !state.configured;
-    document.querySelector('#dns-token-summary').textContent = state.configured ? 'Terhubung. Buka untuk mengganti token.' : 'Belum terhubung. Isi token untuk mulai.';
+    document.querySelector('#dns-token-summary').textContent = state.configured ? 'Token tersimpan. Buka untuk mengganti token.' : 'Belum terhubung. Isi token untuk mulai.';
+    if (state.configured) setDNSBadge('muted', 'Memeriksa koneksi…');
+    else setDNSBadge('warn', 'Belum terhubung');
     if (!state.configured) {
       document.querySelector('#dns-token-details').open = true;
       return;
@@ -474,10 +482,12 @@ async function refreshDNS() {
       select.append(option);
     });
     if (response.domains.some((zone) => zone.name === previous)) select.value = previous;
+    setDNSBadge('ok', `● Terhubung ke DigitalOcean · ${response.domains.length} zona`);
     await loadDNSRecords();
   } catch (error) {
     if (sequence !== dnsLoadSequence) return;
     status.textContent = 'Konfigurasi DNS tidak dapat diperiksa.';
+    setDNSBadge('danger', 'Gagal terhubung ke DigitalOcean');
     document.querySelector('#dns-manager').hidden = true;
     showToast(error.message);
   }

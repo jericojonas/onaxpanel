@@ -201,6 +201,7 @@
     const tiles = [
       ['domains', 'globe', 'Domain', `${site.aliases.length} alias · ${site.subdomains.length} subdomain`],
       ['config', 'sliders', 'Konfigurasi', site.php ? `PHP ${site.php_version} · ${site.package}` : `Statis · ${site.package}`],
+      ['rewrite', 'route', 'Rewrite', `${site.redirects.length} redirect · front controller ${site.front_controller ? 'aktif' : 'mati'}`],
       ['ssl', 'lock', 'SSL', hosting.sslText(site)],
       ['db', 'database', 'Database', site.database || 'Belum ada'],
       ['sftp', 'key', 'SFTP', site.sftp_key_fingerprint ? 'Kunci aktif' : 'Belum ada kunci'],

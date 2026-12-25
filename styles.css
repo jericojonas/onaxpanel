@@ -447,7 +447,17 @@ html.dark .count-row .stat strong { color: var(--ink); }
 .fm-side-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
 .fm-path { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .fm-tree { margin-top: 12px; max-height: 520px; overflow: auto; }
-.fm-node { display: flex; align-items: center; padding-left: calc(var(--depth) * 14px); border-radius: 5px; }
+.fm-node { display: flex; align-items: center; border-radius: 5px; }
+.fm-node[data-depth="1"] { padding-left: 14px; }
+.fm-node[data-depth="2"] { padding-left: 28px; }
+.fm-node[data-depth="3"] { padding-left: 42px; }
+.fm-node[data-depth="4"] { padding-left: 56px; }
+.fm-node[data-depth="5"] { padding-left: 70px; }
+.fm-node[data-depth="6"] { padding-left: 84px; }
+.fm-node[data-depth="7"] { padding-left: 98px; }
+.fm-node[data-depth="8"] { padding-left: 112px; }
+.fm-node[data-depth="9"] { padding-left: 126px; }
+.fm-node[data-depth="10"] { padding-left: 140px; }
 .fm-node.active { background: #eeeefb; }
 .fm-node.active .fm-node-name { color: var(--blue); font-weight: 700; }
 .fm-caret { width: 18px; height: 26px; flex: 0 0 auto; padding: 0; border: 0; color: var(--muted); background: none; font-size: 10px; }
@@ -639,3 +649,5 @@ html.dark .site-favicon { border-color: #2c2f39; color: #a5a3f0; background: #2a
 html.dark .site-favicon.pink { color: #f0a3b8; background: #3a2530; }
 html.dark .site-favicon.greenish { color: #6ee7b7; background: #1d3a30; }
 html.dark .site-favicon.orangeish { color: #fbbf72; background: #3a2e1d; }
+.page-heading .button-row { align-items: center; }
+.dns-conn { padding: 7px 12px; font-size: 11px; }

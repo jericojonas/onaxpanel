@@ -282,7 +282,7 @@
       const open = fm.expanded.has(path);
       const children = fm.tree.get(path);
       const leaf = Array.isArray(children) && children.length === 0;
-      let html = `<div class="fm-node${path === state.filesPath ? ' active' : ''}" role="treeitem" aria-expanded="${open}" style="--depth:${depth}">
+      let html = `<div class="fm-node${path === state.filesPath ? ' active' : ''}" role="treeitem" aria-expanded="${open}" data-depth="${Math.min(depth, 10)}">
         <button class="fm-caret" type="button" data-tree-toggle="${escapeHtml(path)}" aria-label="${open ? 'Tutup' : 'Buka'} ${escapeHtml(name)}"${leaf ? ' hidden' : ''}>${open ? '▾' : '▸'}</button>
         <button class="fm-node-name" type="button" data-tree-open="${escapeHtml(path)}"><span class="fm-icon fm-icon-dir" aria-hidden="true"></span>${escapeHtml(name)}</button></div>`;
       if (open && children) html += children.map((child) => node(joinPath(path, child), child, depth + 1)).join('');
