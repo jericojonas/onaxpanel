@@ -45,6 +45,8 @@ SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16
+# systemd-resolved stub; without it PHP cannot resolve hostnames.
+IPAddressAllow=127.0.0.53/32
 TemporaryFileSystem=/srv:ro
 BindPaths=/srv/nusapanel/sites/managed/%i
 InaccessiblePaths=-/etc/nusapanel -/var/lib/nusapanel -/var/lib/nusapanel-backup -/var/backups -/etc/letsencrypt -/var/lib/mysql -/etc/ssh -/etc/wireguard -/var/log -/usr/local/share/nusapanel -/usr/local/libexec -/usr/local/sbin -/var/lib/nusapanel-acme -/root

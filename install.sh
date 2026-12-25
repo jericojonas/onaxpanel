@@ -239,6 +239,8 @@ install_extra_php() {
   fi
   apt-get update -q
   apt-get install -y -q --no-install-recommends "${pkgs[@]}"
+  # Newer packages grab /usr/bin/php; keep the default CLI on 8.3.
+  update-alternatives --set php /usr/bin/php8.3 >/dev/null 2>&1 || true
   # Websites run their own nusapanel-fpm@ pools; the distro-wide pools stay off.
   for v in $versions; do
     [ "$v" = 8.3 ] && continue
