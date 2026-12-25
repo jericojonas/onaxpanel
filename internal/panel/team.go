@@ -39,8 +39,32 @@ type teamUser struct {
 	MFASecret    string    `json:"mfa_secret"`
 	LastStep     int64     `json:"last_step"`
 	Sites        []string  `json:"sites"`
+	Denied       []string  `json:"denied,omitempty"`
 	Disabled     bool      `json:"disabled"`
 	CreatedAt    time.Time `json:"created_at"`
+}
+
+// memberFeatures are the per-site features that can be withheld from a member.
+var memberFeatures = []string{"files", "database", "ssl", "backup", "settings", "logs"}
+
+func validFeatures(list []string) ([]string, bool) {
+	seen := map[string]bool{}
+	out := []string{}
+	for _, feature := range list {
+		known := false
+		for _, candidate := range memberFeatures {
+			known = known || candidate == feature
+		}
+		if !known {
+			return nil, false
+		}
+		if !seen[feature] {
+			seen[feature] = true
+			out = append(out, feature)
+		}
+	}
+	sort.Strings(out)
+	return out, true
 }
 
 type teamFile struct {
@@ -51,6 +75,7 @@ type teamFile struct {
 type teamUserView struct {
 	Username  string    `json:"username"`
 	Sites     []string  `json:"sites"`
+	Denied    []string  `json:"denied"`
 	Disabled  bool      `json:"disabled"`
 	CreatedAt time.Time `json:"created_at"`
 }
@@ -60,6 +85,17 @@ type teamUserView struct {
 type principal struct {
 	Member string
 	Sites  []string
+	Denied []string
+}
+
+// can reports whether the principal may use a per-site feature.
+func (p principal) can(feature string) bool {
+	for _, denied := range p.Denied {
+		if denied == feature {
+			return false
+		}
+	}
+	return true
 }
 
 func (p principal) owner() bool { return p.Member == "" }
@@ -148,7 +184,7 @@ func (h *Handler) principalFor(r *http.Request) principal {
 	if index < 0 || team.Users[index].Disabled {
 		return principal{Member: "\x00invalid"}
 	}
-	return principal{Member: member, Sites: append([]string(nil), team.Users[index].Sites...)}
+	return principal{Member: member, Sites: append([]string(nil), team.Users[index].Sites...), Denied: append([]string(nil), team.Users[index].Denied...)}
 }
 
 // hasMemberSession reports whether the request carries a live member session.
@@ -293,9 +329,9 @@ func (h *Handler) handleUsers(w http.ResponseWriter, r *http.Request, actor prin
 	if r.Method == http.MethodGet {
 		views := make([]teamUserView, 0, len(team.Users))
 		for _, user := range team.Users {
-			views = append(views, teamUserView{Username: user.Username, Sites: append([]string{}, user.Sites...), Disabled: user.Disabled, CreatedAt: user.CreatedAt})
+			views = append(views, teamUserView{Username: user.Username, Sites: append([]string{}, user.Sites...), Denied: append([]string{}, user.Denied...), Disabled: user.Disabled, CreatedAt: user.CreatedAt})
 		}
-		h.writeJSON(w, http.StatusOK, map[string]any{"users": views})
+		h.writeJSON(w, http.StatusOK, map[string]any{"users": views, "features": memberFeatures})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -309,10 +345,16 @@ func (h *Handler) handleUsers(w http.ResponseWriter, r *http.Request, actor prin
 		Action   string   `json:"action"`
 		Username string   `json:"username"`
 		Sites    []string `json:"sites"`
+		Denied   []string `json:"denied"`
 		Disabled bool     `json:"disabled"`
 	}
 	if !decodeJSON(w, r, &input) {
 		h.writeError(w, http.StatusBadRequest, "Format permintaan tidak valid.")
+		return
+	}
+	denied, ok := validFeatures(input.Denied)
+	if !ok {
+		h.writeError(w, http.StatusBadRequest, "Izin fitur tidak dikenal.")
 		return
 	}
 	if !teamUsernamePattern.MatchString(input.Username) || input.Username == h.config.Username {
@@ -347,6 +389,7 @@ func (h *Handler) handleUsers(w http.ResponseWriter, r *http.Request, actor prin
 			return
 		}
 		user.Sites = sites
+		user.Denied = denied
 		user.CreatedAt = h.now().UTC()
 		team.Users = append(team.Users, user)
 		if err := writeTeam(h.config.UsersFile, team); err != nil {
@@ -368,6 +411,7 @@ func (h *Handler) handleUsers(w http.ResponseWriter, r *http.Request, actor prin
 			return
 		}
 		team.Users[index].Sites = sites
+		team.Users[index].Denied = denied
 		team.Users[index].Disabled = input.Disabled
 		if err := writeTeam(h.config.UsersFile, team); err != nil {
 			outcome = "error"

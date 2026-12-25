@@ -110,6 +110,7 @@ type sessionResponse struct {
 	ServiceManagement bool     `json:"service_management"`
 	Role              string   `json:"role"`
 	Sites             []string `json:"sites,omitempty"`
+	Denied            []string `json:"denied,omitempty"`
 	Hosting           bool     `json:"hosting"`
 }
 
@@ -268,7 +269,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"/api/databases", "/api/ssl/issue", "/api/sftp/key", "/api/restore", "/api/restore/snapshots",
 		"/api/users", "/api/audit", "/api/admin-ips",
 		"/api/site/config", "/api/site/logs", "/api/site/backups", "/api/site/backups/download",
-		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages":
+		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages",
+		"/api/server/health", "/api/server/logs", "/api/site/php", "/api/version":
 		actor, ok := h.authorize(w, r)
 		if !ok {
 			return
@@ -284,6 +286,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.handleUsers(w, r, actor)
 		case r.URL.Path == "/api/audit":
 			h.handleAudit(w, r)
+		case r.URL.Path == "/api/version":
+			h.handleVersion(w, r)
 		case r.URL.Path == "/api/admin-ips":
 			h.handleAdminIPs(w, r, actor)
 		default:
@@ -583,7 +587,7 @@ func (h *Handler) sessionInfoFor(actor principal) sessionResponse {
 		info.Hosting = h.agent != nil
 		return info
 	}
-	return sessionResponse{Username: actor.Member, MFAEnabled: true, Role: "member", Sites: actor.Sites, Hosting: h.agent != nil}
+	return sessionResponse{Username: actor.Member, MFAEnabled: true, Role: "member", Sites: actor.Sites, Denied: actor.Denied, Hosting: h.agent != nil}
 }
 
 func (h *Handler) memberDashboard(actor principal) dashboardResponse {

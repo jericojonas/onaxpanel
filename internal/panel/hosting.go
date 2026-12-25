@@ -248,7 +248,7 @@ func outcomeOf(err error) string {
 }
 
 func (h *Handler) handleFiles(w http.ResponseWriter, r *http.Request, actor principal) {
-	if !h.hostingEnabled(w) {
+	if !h.hostingEnabled(w) || !h.permit(w, actor, "files") {
 		return
 	}
 	query := r.URL.Query()
@@ -432,9 +432,14 @@ func (h *Handler) handleHostingAction(w http.ResponseWriter, r *http.Request, ac
 		Snapshot      string `json:"snapshot"`
 		Files         bool   `json:"files"`
 		Database      bool   `json:"database"`
+		Domain        string `json:"domain"`
 	}
 	if !decodeJSON(w, r, &input) {
 		h.writeError(w, http.StatusBadRequest, "Format permintaan tidak valid.")
+		return
+	}
+	feature := map[string]string{"/api/databases": "database", "/api/ssl/issue": "ssl", "/api/sftp/key": "files"}[r.URL.Path]
+	if feature != "" && !h.permit(w, actor, feature) {
 		return
 	}
 	if !h.requireMFA(w, actor) {
@@ -448,13 +453,18 @@ func (h *Handler) handleHostingAction(w http.ResponseWriter, r *http.Request, ac
 	reload := false
 	switch r.URL.Path {
 	case "/api/databases":
-		ops := map[string]string{"create": "db.create", "import": "db.import", "export": "db.export"}
+		ops := map[string]string{"create": "db.create", "import": "db.import", "export": "db.export", "delete": "db.delete"}
 		op, known := ops[input.Action]
 		if !known {
 			h.writeError(w, http.StatusBadRequest, "Aksi tidak dikenal.")
 			return
 		}
+		if op == "db.delete" && !actor.owner() {
+			h.writeError(w, http.StatusForbidden, "Hanya pemilik yang dapat menghapus database.")
+			return
+		}
 		request.Op = op
+		request.Domain = input.Domain
 	case "/api/ssl/issue":
 		request.Op = "ssl.issue"
 		request.DryRun = input.DryRun
@@ -527,7 +537,7 @@ func isOwnerOnlyPath(p string) bool {
 		return true
 	}
 	switch p {
-	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/admin-ips", "/api/sites/delete":
+	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/admin-ips", "/api/sites/delete", "/api/version":
 		return true
 	}
 	return false

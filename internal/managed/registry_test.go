@@ -54,3 +54,19 @@ func TestRegistryRejectsDuplicateHostsAndUnknownPackages(t *testing.T) {
 		t.Fatal("reserved package name must be rejected")
 	}
 }
+
+func TestPHPSettingsCappedByPackage(t *testing.T) {
+	plan := Package{Name: "small", PHPMemoryMB: 128, UploadMB: 16}
+	got := PHPSettings{MemoryMB: 512, UploadMB: 8, MaxExecution: 30, DisplayErrors: true}.Effective(plan)
+	if got != (PHPSettings{MemoryMB: 128, UploadMB: 8, MaxExecution: 30, DisplayErrors: true}) {
+		t.Fatalf("Effective = %+v", got)
+	}
+	if got := (PHPSettings{}).Effective(plan); got.MemoryMB != 128 || got.UploadMB != 16 || got.MaxExecution != DefaultMaxExecution {
+		t.Fatalf("defaults = %+v", got)
+	}
+	site := testSite("nusa-s-aaaaaaaaaa", "a.example", 2001)
+	site.PHPSettings = &PHPSettings{MaxExecution: 600}
+	if (Registry{Version: 1, Sites: []Site{site}}).Validate() == nil {
+		t.Fatal("max_execution above the FastCGI deadline must be rejected")
+	}
+}

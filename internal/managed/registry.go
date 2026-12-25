@@ -52,6 +52,54 @@ type Site struct {
 	Cron            []CronJob     `json:"cron,omitempty"`
 	Backup          *BackupPolicy `json:"backup,omitempty"`
 	Git             *GitSource    `json:"git,omitempty"`
+	PHPSettings     *PHPSettings  `json:"php_settings,omitempty"`
+}
+
+// PHPSettings are per-site php.ini overrides. Zero values mean "use the
+// package default"; memory and upload are additionally capped by the package.
+type PHPSettings struct {
+	MemoryMB      int  `json:"memory_mb,omitempty"`
+	UploadMB      int  `json:"upload_mb,omitempty"`
+	MaxExecution  int  `json:"max_execution,omitempty"`
+	DisplayErrors bool `json:"display_errors,omitempty"`
+}
+
+// DefaultMaxExecution matches the web server FastCGI deadline (65s).
+const DefaultMaxExecution = 60
+
+func (p PHPSettings) Validate() error {
+	switch {
+	case p.MemoryMB != 0 && (p.MemoryMB < 32 || p.MemoryMB > 2048):
+		return errors.New("memory_limit harus 32 - 2048 MB")
+	case p.UploadMB != 0 && (p.UploadMB < 1 || p.UploadMB > 64):
+		return errors.New("batas unggah harus 1 - 64 MB")
+	case p.MaxExecution != 0 && (p.MaxExecution < 10 || p.MaxExecution > DefaultMaxExecution):
+		return errors.New("max_execution_time harus 10 - 60 detik")
+	}
+	return nil
+}
+
+// Effective returns the values applied to the pool for plan.
+func (p PHPSettings) Effective(plan Package) PHPSettings {
+	out := PHPSettings{MemoryMB: plan.PHPMemoryMB, UploadMB: plan.UploadMB, MaxExecution: DefaultMaxExecution, DisplayErrors: p.DisplayErrors}
+	if p.MemoryMB > 0 && p.MemoryMB < out.MemoryMB {
+		out.MemoryMB = p.MemoryMB
+	}
+	if p.UploadMB > 0 && p.UploadMB < out.UploadMB {
+		out.UploadMB = p.UploadMB
+	}
+	if p.MaxExecution > 0 {
+		out.MaxExecution = p.MaxExecution
+	}
+	return out
+}
+
+// PHPConfig returns the site's overrides (never nil).
+func (s Site) PHPConfig() PHPSettings {
+	if s.PHPSettings == nil {
+		return PHPSettings{}
+	}
+	return *s.PHPSettings
 }
 
 // Subdomain serves Host from a first-level directory inside public.
@@ -429,6 +477,11 @@ func (s Site) validateFeatures(packages map[string]bool) error {
 	}
 	if s.Git != nil && !ValidGitSource(*s.Git) {
 		return errors.New("invalid git source")
+	}
+	if s.PHPSettings != nil {
+		if err := s.PHPSettings.Validate(); err != nil {
+			return err
+		}
 	}
 	return nil
 }

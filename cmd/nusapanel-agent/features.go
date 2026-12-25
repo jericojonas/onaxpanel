@@ -280,7 +280,7 @@ func (a *agent) applyPHPRuntime(site managed.Site, plan managed.Package) error {
 	if _, err := os.Stat(binary); err != nil {
 		return userError("PHP %s belum terpasang di server.", version)
 	}
-	if err := writeFPMConfig(site.Name, plan); err != nil {
+	if err := writeFPMConfig(site.Name, site.PHPConfig().Effective(plan), plan.Workers); err != nil {
 		return err
 	}
 	memory := plan.PHPMemoryMB * 2

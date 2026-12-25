@@ -169,7 +169,8 @@ func (a *agent) handle(conn *net.UnixConn) {
 		outcome = "error: " + err.Error()
 	}
 	switch request.Op {
-	case "files.list", "site.status", "restore.snapshots", "site.logs", "backup.list", "server.processes", "server.services", "php.versions":
+	case "files.list", "site.status", "restore.snapshots", "site.logs", "backup.list", "server.processes", "server.services", "php.versions",
+		"server.health", "server.journal", "site.phpinfo":
 	default:
 		a.logger.Printf("op=%s actor=%q site=%q path=%q outcome=%q duration=%s", request.Op, request.Actor, request.Site, request.Path, outcome, time.Since(started).Round(time.Millisecond))
 	}
@@ -285,6 +286,18 @@ func (a *agent) dispatch(request agentapi.Request, body io.Reader) (any, *sizedS
 		return data, nil, err
 	case "server.services", "server.service":
 		data, err := a.services(request)
+		return data, nil, err
+	case "server.health":
+		data, err := a.serverHealth(request)
+		return data, nil, err
+	case "server.journal":
+		data, err := a.serverJournal(request)
+		return data, nil, err
+	case "site.phpinfo", "site.phpini":
+		data, err := a.phpSettings(request)
+		return data, nil, err
+	case "db.delete":
+		data, err := a.deleteDatabase(request)
 		return data, nil, err
 	default:
 		return nil, nil, userError("Operasi tidak dikenal.")

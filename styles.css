@@ -755,3 +755,64 @@ html.dark .field-label { color: #b4bdcb; }
   .topbar .icon-button { width: 30px; height: 30px; }
   #logout-button { min-height: 30px; padding: 0 10px; }
 }
+
+/* Notification bell */
+.bell-toggle { position: relative; }
+.bell-count { position: absolute; top: -4px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; color: #fff; background: #d97706; font-size: 9px; font-weight: 800; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--canvas, #fff); }
+.bell-count.is-danger { background: #dc2626; }
+.bell-panel { width: 320px; padding: 12px; }
+.bell-list { display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+.bell-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.bell-item:hover { background: var(--soft); }
+.bell-item strong { display: block; color: var(--heading); font-size: 11px; }
+.bell-item small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.bell-dot { flex: none; width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; background: #d97706; }
+.bell-item.is-danger .bell-dot { background: #dc2626; }
+.bell-empty { margin: 4px 0; color: var(--muted); font-size: 11px; }
+
+/* Off-VPS backup card */
+.offsite-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.offsite-head > div { flex: 1; min-width: 0; }
+.offsite-head h2 { margin: 0; }
+.offsite-head .field-hint { margin: 2px 0 0; }
+.offsite-card .settings-values { margin-bottom: 10px; }
+
+/* Disk usage on website cards */
+.site-card-usage { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 8px; }
+.usage-label { color: var(--muted); font-size: 10px; }
+.usage-bar { width: 160px; max-width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 5px; appearance: none; background: var(--soft); }
+.usage-bar::-webkit-progress-bar { border-radius: 5px; background: var(--soft); }
+.usage-bar::-webkit-progress-value { border-radius: 5px; background: var(--accent); }
+.usage-bar::-moz-progress-bar { border-radius: 5px; background: var(--accent); }
+.usage-bar.is-warn::-webkit-progress-value { background: #d97706; }
+.usage-bar.is-warn::-moz-progress-bar { background: #d97706; }
+.usage-bar.is-danger::-webkit-progress-value { background: #dc2626; }
+.usage-bar.is-danger::-moz-progress-bar { background: #dc2626; }
+
+/* Rewrite editor mode switch */
+.segmented { display: inline-flex; flex: none; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+.segmented button { padding: 5px 12px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.segmented button.active { color: #fff; background: var(--accent); }
+.rewrite-text { min-height: 180px; font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+
+/* PHP settings */
+.form-pair.form-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-trio .field-hint { display: block; margin-top: 4px; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--soft); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Danger zone, version page, logs */
+.danger-zone { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-top: 18px; padding: 14px; border: 1px solid #f3c2c2; border-radius: 9px; background: #fff7f7; }
+.danger-zone p { margin: 3px 0 0; }
+html.dark .danger-zone { border-color: #5a2427; background: #24161a; }
+.steps-list { margin: 8px 0 12px; padding-left: 20px; color: var(--ink); font-size: 11.5px; line-height: 1.7; }
+.log-view-tall { max-height: 560px; min-height: 240px; }
+.feature-checks { margin-top: 10px; }
+button.text-link { padding: 0; border: 0; background: none; font: inherit; font-size: 11px; cursor: pointer; }
+
+@media (max-width: 700px) {
+  .form-pair.form-trio { grid-template-columns: 1fr; }
+  .danger-zone { flex-direction: column; align-items: stretch; }
+  .bell-panel { position: fixed; top: 56px; right: 10px; left: 10px; width: auto; }
+}
+.mono-cell { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 0.85rem; }

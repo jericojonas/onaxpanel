@@ -235,6 +235,7 @@
 
   // ---- Detail: overview ----------------------------------------------------
   function renderOverview(site) {
+    const feature = { config: 'settings', rewrite: 'settings', ssl: 'ssl', db: 'database', sftp: 'files', logs: 'logs', cron: 'settings', git: 'settings', backup: 'backup' };
     const tiles = [
       ['domains', 'globe', 'Domain', `${site.aliases.length} alias · ${site.subdomains.length} subdomain`],
       ['config', 'sliders', 'Konfigurasi', site.php ? `PHP ${site.php_version} · ${site.package}` : `Statis · ${site.package}`],
@@ -247,10 +248,10 @@
       ['git', 'git-branch', 'Git', site.git ? `${site.git.branch}` : 'Belum terhubung'],
       ['backup', 'backup', 'Backup', site.backup ? (site.backup.schedule === 'daily' ? 'Harian' : 'Mingguan') : 'Manual'],
     ];
-    $('#overview-tiles').innerHTML = tiles.map(([tab, name, title, text]) =>
+    $('#overview-tiles').innerHTML = tiles.filter(([tab]) => hosting.can(feature[tab] || '')).map(([tab, name, title, text]) =>
       `<button type="button" class="tile" data-goto-tab="${tab}"><span class="tile-icon">${icon(name)}</span><strong>${title}</strong><small>${escapeHtml(text)}</small></button>`).join('')
-      + `<button type="button" class="tile" id="overview-files"><span class="tile-icon">${icon('folder')}</span><strong>Manajer file</strong><small>public/ dan private/</small></button>`;
-    $('#overview-files').addEventListener('click', () => $('#site-detail-files').click());
+      + (hosting.can('files') ? `<button type="button" class="tile" id="overview-files"><span class="tile-icon">${icon('folder')}</span><strong>Manajer file</strong><small>public/ dan private/</small></button>` : '');
+    $('#overview-files')?.addEventListener('click', () => $('#site-detail-files').click());
     $('#overview-values').innerHTML = `<div><span>Status</span><strong>${site.suspended ? 'Ditangguhkan' : 'Aktif'}</strong></div>
       <div><span>Akun Linux / SFTP</span><strong><code>${escapeHtml(site.name)}</code></strong></div>
       <div><span>Dibuat</span><strong>${formatDate(site.created_at)}</strong></div>
@@ -313,8 +314,84 @@
     local.redirects.splice(Number(button.dataset.removeRedirect), 1);
     renderRedirects();
   });
+  const REDIRECT_CODES = [301, 302, 307, 308];
+  function serializeRewrite(redirects, front) {
+    const lines = [`front-controller ${front ? 'on' : 'off'}`];
+    redirects.forEach((rule) => {
+      const from = rule.prefix ? `${rule.from.replace(/\/+$/, '')}/*` : rule.from;
+      lines.push(`${rule.code} ${from} ${rule.to}`);
+    });
+    return `${lines.join('\n')}\n`;
+  }
+  function parseRewrite(text) {
+    const redirects = [];
+    let front;
+    text.split('\n').forEach((raw, index) => {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) return;
+      const parts = line.split(/\s+/);
+      const fail = (message) => { throw new Error(`Baris ${index + 1}: ${message}`); };
+      if (/^front[-_]controller$/i.test(parts[0])) {
+        if (parts.length !== 2 || !/^(on|off)$/i.test(parts[1])) fail('tulis “front-controller on” atau “front-controller off”.');
+        front = parts[1].toLowerCase() === 'on';
+        return;
+      }
+      let code = 301;
+      if (/^\d+$/.test(parts[0])) {
+        code = Number(parts.shift());
+        if (!REDIRECT_CODES.includes(code)) fail('kode harus 301, 302, 307, atau 308.');
+      }
+      if (parts.length !== 2) fail('format harus “KODE DARI KE”, mis. 301 /lama /baru.');
+      let [from, to] = parts;
+      if (!from.startsWith('/')) fail('DARI harus diawali “/”.');
+      const prefix = from.endsWith('/*');
+      if (prefix) from = from.slice(0, -2) || '/';
+      if (from.includes('*')) fail('tanda * hanya boleh di akhir, mis. /blog/*.');
+      redirects.push({ from, to, code, prefix });
+    });
+    return { redirects, front };
+  }
+  function rewriteMode() {
+    return $('#rewrite-text-view').hidden ? 'form' : 'text';
+  }
+  function applyRewriteText() {
+    const parsed = parseRewrite($('#rewrite-text').value);
+    local.redirects = parsed.redirects;
+    if (parsed.front !== undefined && !$('#rewrite-front').disabled) $('#rewrite-front').checked = parsed.front;
+    renderRedirects();
+  }
+  function setRewriteMode(mode) {
+    setError($('#rewrite-text-error'), '');
+    if (mode === 'text') {
+      $('#rewrite-text').value = serializeRewrite(local.redirects, $('#rewrite-front').checked);
+    } else if (rewriteMode() === 'text') {
+      try {
+        applyRewriteText();
+      } catch (error) {
+        setError($('#rewrite-text-error'), error.message);
+        return;
+      }
+    }
+    $('#rewrite-text-view').hidden = mode !== 'text';
+    $('#rewrite-form-view').hidden = mode === 'text';
+    document.querySelectorAll('[data-rewrite-mode]').forEach((button) => {
+      const active = button.dataset.rewriteMode === mode;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  document.querySelectorAll('[data-rewrite-mode]').forEach((button) => button.addEventListener('click', () => setRewriteMode(button.dataset.rewriteMode)));
   $('#rewrite-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (rewriteMode() === 'text') {
+      try {
+        applyRewriteText();
+        setError($('#rewrite-text-error'), '');
+      } catch (error) {
+        setError($('#rewrite-text-error'), error.message);
+        return;
+      }
+    }
     run(event.target.querySelector('button[type="submit"]'), async () => {
       await configure('rewrite', { redirects: local.redirects, front_controller: $('#rewrite-front').checked });
       await loadSites();
@@ -334,6 +411,71 @@
       await configure('package', { package: name });
       await loadSites();
     }, `Paket ${name} diterapkan.`);
+  });
+
+  // ---- Detail: PHP settings ------------------------------------------------
+  async function loadPHPSettings() {
+    const name = hosting.state.detailSite;
+    const fields = $('#php-settings-fields');
+    const hint = $('#php-settings-hint');
+    if (!hosting.can('settings')) {
+      $('#php-settings-form').hidden = true;
+      return;
+    }
+    $('#php-settings-form').hidden = false;
+    fields.hidden = true;
+    hint.textContent = 'Memuat…';
+    try {
+      const info = await api(`/api/site/php?site=${encodeURIComponent(name)}`);
+      if (name !== hosting.state.detailSite) return;
+      if (!info.php) {
+        hint.textContent = 'Website ini HTML statis, jadi tidak memakai PHP. Ganti versi PHP di atas untuk mengaktifkannya.';
+        return;
+      }
+      local.phpInfo = info;
+      hint.textContent = `PHP ${info.version} · paket ${info.package}. Nilai yang berlaku sekarang: memori ${info.effective.memory_mb} MB, unggah ${info.effective.upload_mb} MB, waktu eksekusi ${info.effective.max_execution} detik.`;
+      const settings = info.settings || {};
+      [['#php-memory', 'memory_mb'], ['#php-upload', 'upload_mb'], ['#php-exec', 'max_execution']].forEach(([selector, key]) => {
+        const input = $(selector);
+        input.value = settings[key] || '';
+        input.placeholder = String(info.limits[key]);
+        input.max = String(info.limits[key]);
+      });
+      $('#php-memory-hint').textContent = `Maks ${info.limits.memory_mb} MB (paket).`;
+      $('#php-upload-hint').textContent = `Maks ${info.limits.upload_mb} MB (paket).`;
+      $('#php-display-errors').checked = Boolean(settings.display_errors);
+      $('#php-extensions').innerHTML = (info.extensions || []).length
+        ? info.extensions.map((ext) => `<span class="chip">${escapeHtml(ext)}</span>`).join('')
+        : '<span class="field-hint">Daftar ekstensi tidak tersedia.</span>';
+      fields.hidden = false;
+    } catch (error) {
+      hint.textContent = error.message;
+    }
+  }
+  $('#php-settings-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const number = (selector) => Number($(selector).value) || 0;
+    const payload = { memory_mb: number('#php-memory'), upload_mb: number('#php-upload'), max_execution: number('#php-exec'), display_errors: $('#php-display-errors').checked };
+    run(event.target.querySelector('button[type="submit"]'), () => configure('php-settings', payload), 'Pengaturan PHP disimpan.').then(loadPHPSettings);
+  });
+  $('#php-settings-reset').addEventListener('click', (event) => {
+    if (!window.confirm('Kembalikan pengaturan PHP website ini ke bawaan paket?')) return;
+    run(event.target, () => configure('php-settings', {}), 'Pengaturan PHP kembali ke bawaan.').then(loadPHPSettings);
+  });
+
+  // ---- Detail: delete database ---------------------------------------------
+  $('#db-delete').addEventListener('click', async (event) => {
+    const site = current();
+    if (!site?.database) return;
+    const answer = window.prompt(`Database ${site.database} akan dihapus permanen (website dibackup dulu).\nKetik domain ${site.domain} untuk konfirmasi:`);
+    if (answer === null) return;
+    if (answer.trim().toLowerCase() !== site.domain) {
+      showToast('Domain tidak cocok. Database tidak dihapus.');
+      return;
+    }
+    const result = await run(event.target, () => post('/api/databases', { action: 'delete', site: site.name, domain: site.domain }),
+      (value) => `Database dihapus. Backup sebelumnya: ${value?.backup || '-'}`);
+    if (result) await loadSites();
   });
 
   // ---- Detail: logs --------------------------------------------------------
@@ -488,6 +630,12 @@
       renderSubdomains();
       renderRedirects();
       renderCron();
+      $('#rewrite-text-view').hidden = true;
+      $('#rewrite-form-view').hidden = false;
+      document.querySelectorAll('[data-rewrite-mode]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.rewriteMode === 'form');
+        button.setAttribute('aria-pressed', String(button.dataset.rewriteMode === 'form'));
+      });
     }
     loadOwnerOptions();
   });
@@ -495,7 +643,10 @@
     const { tab } = event.detail;
     if (tab === 'backup') loadSiteBackups();
     if (tab === 'logs') loadLogs();
-    if (tab === 'config') loadOwnerOptions();
+    if (tab === 'config') {
+      loadOwnerOptions();
+      loadPHPSettings();
+    }
   });
   document.addEventListener('nusa:sites', () => {
     if (!hosting.state.detailSite) local.loadedFor = '';

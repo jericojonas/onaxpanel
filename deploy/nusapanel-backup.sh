@@ -74,6 +74,7 @@ for optional_path in /etc/systemd/system/nusapanel-php@.service \
   /etc/ssh/sshd_config.d \
   /etc/tmpfiles.d/nusapanel.conf \
   /etc/letsencrypt/renewal-hooks \
+  /var/backups/nusapanel \
   /usr/local/sbin/nusapanel-agent; do
   if [ -e "$optional_path" ] || [ -L "$optional_path" ]; then
     set -- "$@" "$optional_path"

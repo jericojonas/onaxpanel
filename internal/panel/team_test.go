@@ -117,6 +117,47 @@ func TestTeamMemberSeesOnlyAssignedSites(t *testing.T) {
 		t.Fatalf("member logs on other site = %d", code)
 	}
 
+	for _, path := range []string{"/api/server/health", "/api/server/logs?kind=web", "/api/version"} {
+		if code := get(member, path).Code; code != http.StatusForbidden {
+			t.Fatalf("member %s = %d, want 403", path, code)
+		}
+	}
+	if code := mfaRequest(handler, member, "/api/databases", `{"site":"nusa-s-aaaaaaaaaa","action":"delete","domain":"a.example"}`).Code; code != http.StatusForbidden {
+		t.Fatalf("member database delete = %d, want 403", code)
+	}
+
+	if code := mfaRequest(handler, owner, "/api/users", `{"action":"create","username":"dev.two","sites":["nusa-s-aaaaaaaaaa"],"denied":["root"]}`).Code; code != http.StatusBadRequest {
+		t.Fatalf("unknown feature = %d, want 400", code)
+	}
+	response = mfaRequest(handler, owner, "/api/users", `{"action":"create","username":"dev.two","sites":["nusa-s-aaaaaaaaaa"],"denied":["files","settings","logs"]}`)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("create limited member = %d: %s", response.Code, response.Body.String())
+	}
+	var limitedCredentials credentialResponse
+	json.Unmarshal(response.Body.Bytes(), &limitedCredentials)
+	limitedCode, _ := totp.GenerateCode(limitedCredentials.MFASecret, time.Now())
+	body, _ := json.Marshal(loginRequest{Username: "dev.two", Password: limitedCredentials.Password, MFACode: limitedCode})
+	request := newTLSRequest(http.MethodPost, "panel.example", "/api/login", string(body))
+	request.Header.Set("Origin", "https://panel.example")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("limited member login = %d", recorder.Code)
+	}
+	limited := recorder.Result().Cookies()[0]
+	if code := get(limited, "/api/files?site=nusa-s-aaaaaaaaaa&path=public").Code; code != http.StatusForbidden {
+		t.Fatalf("denied files = %d, want 403", code)
+	}
+	if code := get(limited, "/api/site/logs?site=nusa-s-aaaaaaaaaa&kind=access").Code; code != http.StatusForbidden {
+		t.Fatalf("denied logs = %d, want 403", code)
+	}
+	if code := mfaRequest(handler, limited, "/api/site/config", `{"site":"nusa-s-aaaaaaaaaa","action":"rewrite","payload":{}}`).Code; code != http.StatusForbidden {
+		t.Fatalf("denied settings = %d, want 403", code)
+	}
+	if code := mfaRequest(handler, limited, "/api/databases", `{"site":"nusa-s-aaaaaaaaaa","action":"export"}`).Code; code != http.StatusBadGateway {
+		t.Fatalf("allowed database should reach agent, got %d", code)
+	}
+
 	if response := mfaRequest(handler, owner, "/api/users", `{"action":"update","username":"dev.one","sites":[],"disabled":true}`); response.Code != http.StatusNoContent {
 		t.Fatalf("disable member = %d: %s", response.Code, response.Body.String())
 	}

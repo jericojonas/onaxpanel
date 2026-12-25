@@ -8,6 +8,8 @@
   };
   const $ = (selector) => document.querySelector(selector);
   const isOwner = () => state.session?.role !== 'member';
+  const can = (feature) => isOwner() || !(state.session?.denied || []).includes(feature);
+  const FEATURE_LABELS = { files: 'File', database: 'Database', ssl: 'SSL', backup: 'Backup', settings: 'Pengaturan', logs: 'Log' };
 
   function formatDate(value) {
     if (!value || value.startsWith('0001-')) return '—';
@@ -54,6 +56,7 @@
       ? `${state.sites.length} website. Klik Kelola untuk SSL, database, dan SFTP.`
       : 'Belum ada website.';
     renderManagedSites();
+    loadSiteUsage();
     renderDatabaseRows();
     renderSSLRows();
     renderSftpAccounts();
@@ -88,18 +91,41 @@
           <div class="site-card-title">
             <div class="site-card-name"><button class="site-domain-link" type="button" data-manage="${name}" title="Kelola ${domain}">${domain}</button>${sslBadge(site)}${site.suspended ? `<span class="badge badge-danger">${icon('pause-circle')} Ditangguhkan</span>` : '<span class="badge badge-ok">● Aktif</span>'}</div>
             <div class="site-card-meta"><span>${site.php ? `PHP ${escapeHtml(site.php_version || '')}` : 'HTML statis'}</span><span>Paket ${escapeHtml(site.package || 'default')}</span><span>Akun <code>${name}</code></span>${site.database ? '<span>Database ✓</span>' : ''}${extra.length ? `<span title="${escapeHtml(extra.join(', '))}">+${extra.length} alias/subdomain</span>` : ''}</div>
+            <div class="site-card-usage" data-usage="${name}">${usageMarkup(state.usage?.[site.name])}</div>
           </div>
           <a class="button button-secondary site-visit" href="${site.has_certificate ? 'https' : 'http'}://${domain}/" target="_blank" rel="noopener noreferrer">Kunjungi ${icon('external')}</a>
         </div>
         <div class="site-card-actions">
           <button class="button button-primary" type="button" data-manage="${name}">${icon('settings')} Kelola</button>
-          <button class="button button-secondary" type="button" data-browse="${name}">${icon('folder')} Manajer file</button>
-          <button class="button button-secondary" type="button" data-manage="${name}" data-open-tab="ssl">${icon('lock')} SSL</button>
+          ${can('files') ? `<button class="button button-secondary" type="button" data-browse="${name}">${icon('folder')} Manajer file</button>` : ''}
+          ${can('ssl') ? `<button class="button button-secondary" type="button" data-manage="${name}" data-open-tab="ssl">${icon('lock')} SSL</button>` : ''}
           ${isOwner() ? `<button class="button ${site.suspended ? 'button-success' : 'button-secondary'}" type="button" data-suspend="${name}">${site.suspended ? `${icon('play-circle')} Aktifkan` : `${icon('pause-circle')} Tangguhkan`}</button>
           <button class="button button-danger" type="button" data-manage="${name}" data-open-tab="delete">${icon('trash')} Hapus</button>` : ''}
         </div>
       </article>`;
     }).join('') : `<p class="empty-row site-cards-empty">${empty}</p>`;
+  }
+
+  function usageMarkup(status) {
+    if (!status) return '<span class="usage-label">Disk: memuat…</span>';
+    if (!status.limit_bytes) return `<span class="usage-label">Disk: ${humanBytes(status.used_bytes)}</span>`;
+    const percent = Math.min(100, Math.round((status.used_bytes / status.limit_bytes) * 100));
+    const level = percent >= 95 ? 'is-danger' : percent >= 85 ? 'is-warn' : '';
+    return `<span class="usage-label">Disk ${humanBytes(status.used_bytes)} / ${humanBytes(status.limit_bytes)} (${percent}%)</span><progress class="usage-bar ${level}" max="100" value="${percent}">${percent}%</progress>`;
+  }
+
+  async function loadSiteUsage() {
+    const names = state.sites.map((site) => site.name);
+    state.usage = state.usage || {};
+    await Promise.all(names.map(async (name) => {
+      try {
+        state.usage[name] = await api(`/api/sites/status?site=${encodeURIComponent(name)}`);
+      } catch {
+        state.usage[name] = { used_bytes: NaN, limit_bytes: 0 };
+      }
+      const slot = document.querySelector(`[data-usage="${CSS.escape(name)}"]`);
+      if (slot) slot.innerHTML = usageMarkup(state.usage[name]);
+    }));
   }
 
   function renderDatabaseRows() {
@@ -164,6 +190,7 @@
       : 'Belum ada database.';
     $('#db-create').disabled = Boolean(site.database);
     $('#db-export').disabled = !site.database;
+    $('#db-danger').hidden = !(isOwner() && site.database);
     $('#sftp-detail').innerHTML = `Host: IP WireGuard VPS · port 22 · pengguna <code>${escapeHtml(site.sftp_user)}</code> · hanya kunci SSH.${site.sftp_key_fingerprint ? `<br>Kunci aktif: <code>${escapeHtml(site.sftp_key_fingerprint)}</code>` : '<br>Belum ada kunci.'}`;
     const values = $('#site-detail-values');
     values.innerHTML = '<div class="stat"><span>Disk</span><strong>Memuat…</strong></div>';
@@ -560,8 +587,8 @@
   }
 
   // Team
-  function renderTeamSites(selected = []) {
-    $('#team-sites').innerHTML = '<legend class="field-label">Website yang boleh dikelola</legend>' + (state.sites.length ? state.sites.map((site) =>
+  function renderTeamSites(selected = [], target = '#team-sites') {
+    $(target).innerHTML = '<legend class="field-label">Website yang boleh dikelola</legend>' + (state.sites.length ? state.sites.map((site) =>
       `<label class="check-label"><input type="checkbox" name="sites" value="${escapeHtml(site.name)}"${selected.includes(site.name) ? ' checked' : ''}> ${escapeHtml(site.domain)}</label>`).join('')
       : '<p class="field-hint">Buat website terlebih dahulu.</p>');
   }
@@ -582,15 +609,16 @@
       $('#team-rows').innerHTML = result.users.length ? result.users.map((user) => `<tr>
         <td><strong>${escapeHtml(user.username)}</strong><small class="cell-sub">dibuat ${formatDate(user.created_at)}</small></td>
         <td>${user.sites.length ? user.sites.map((name) => escapeHtml(domain(name))).join(', ') : '—'}</td>
+        <td>${(user.denied || []).length ? `<span class="status-pill state-offline">Tanpa ${escapeHtml(user.denied.map((feature) => (window.t || String)(FEATURE_LABELS[feature] || feature)).join(', '))}</span>` : '<span class="status-pill">Semua fitur</span>'}</td>
         <td>${user.disabled ? '<span class="status-pill state-offline">Nonaktif</span>' : '<span class="status-pill">Aktif</span>'}</td>
         <td class="row-actions">
-          <button class="button button-secondary" type="button" data-team="access" data-user="${escapeHtml(user.username)}" data-sites="${escapeHtml(user.sites.join(' '))}" data-disabled="${user.disabled}">Ubah akses</button>
-          <button class="button button-secondary" type="button" data-team="toggle" data-user="${escapeHtml(user.username)}" data-sites="${escapeHtml(user.sites.join(' '))}" data-disabled="${user.disabled}">${user.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
+          <button class="button button-secondary" type="button" data-team="access" data-user="${escapeHtml(user.username)}" data-sites="${escapeHtml(user.sites.join(' '))}" data-denied="${escapeHtml((user.denied || []).join(' '))}" data-disabled="${user.disabled}">Ubah akses</button>
+          <button class="button button-secondary" type="button" data-team="toggle" data-user="${escapeHtml(user.username)}" data-sites="${escapeHtml(user.sites.join(' '))}" data-denied="${escapeHtml((user.denied || []).join(' '))}" data-disabled="${user.disabled}">${user.disabled ? 'Aktifkan' : 'Nonaktifkan'}</button>
           <button class="button button-secondary" type="button" data-team="reset" data-user="${escapeHtml(user.username)}">Reset kredensial</button>
           <button class="button button-danger" type="button" data-team="delete" data-user="${escapeHtml(user.username)}">Hapus</button>
-        </td></tr>`).join('') : '<tr><td class="empty-row" colspan="4">Belum ada anggota tim.</td></tr>';
+        </td></tr>`).join('') : '<tr><td class="empty-row" colspan="5">Belum ada anggota tim.</td></tr>';
     } catch (error) {
-      $('#team-rows').innerHTML = `<tr><td class="empty-row" colspan="4">${escapeHtml(error.message)}</td></tr>`;
+      $('#team-rows').innerHTML = `<tr><td class="empty-row" colspan="5">${escapeHtml(error.message)}</td></tr>`;
     }
   }
 
@@ -611,6 +639,7 @@
     state.session = session;
     const owner = session.role !== 'member';
     document.querySelectorAll('[data-owner-only]').forEach((element) => { element.hidden = !owner; });
+    document.querySelectorAll('[data-feature]').forEach((element) => { element.hidden = !can(element.dataset.feature); });
     $('#profile-name').textContent = session.username;
     $('#profile-avatar').textContent = session.username.slice(0, 2).toUpperCase();
     $('#dashboard-greeting').textContent = `Selamat datang, ${owner ? 'Administrator' : session.username}`;
@@ -621,7 +650,11 @@
 
   function onNavigate(page) {
     if (!state.session) return;
-    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips', 'packages', 'processes', 'php', 'hub-backups', 'hub-server', 'site-backups', 'site-create', 'site-state'].includes(page)) {
+    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips', 'packages', 'processes', 'php', 'hub-backups', 'hub-server', 'site-backups', 'site-create', 'site-state', 'server-logs', 'mariadb', 'ssh', 'version'].includes(page)) {
+      navigate('websites');
+      return;
+    }
+    if (page === 'files' && !can('files')) {
       navigate('websites');
       return;
     }
@@ -648,7 +681,7 @@
 
   window.nusaHosting = {
     onSession, onNavigate, state, openCreate: () => navigate('site-create'),
-    loadSites, siteByName, post, withBusy, formatDate, setError, openDetail, isOwner, sslText,
+    loadSites, siteByName, post, withBusy, formatDate, setError, openDetail, isOwner, sslText, can, FEATURE_LABELS,
   };
 
   $('#managed-refresh').addEventListener('click', loadSites);
@@ -844,7 +877,7 @@
     setError($('#team-error'), '');
     try {
       const credentials = await withBusy(event.target.querySelector('button[type="submit"]'), () => post('/api/users', {
-        action: 'create', username: String(form.get('username')).trim(), sites: form.getAll('sites'),
+        action: 'create', username: String(form.get('username')).trim(), sites: form.getAll('sites'), denied: deniedFrom(form.getAll('features')),
       }));
       event.target.reset();
       showCredentials(credentials);
@@ -860,21 +893,46 @@
     $('#cred-qr').removeAttribute('src');
   });
 
+  const deniedFrom = (allowed) => Object.keys(FEATURE_LABELS).filter((feature) => !allowed.includes(feature));
+
+  function openTeamEdit(username, sites, denied, disabled) {
+    state.teamEditing = username;
+    $('#team-edit-user').textContent = username;
+    renderTeamSites(sites, '#team-edit-sites');
+    document.querySelectorAll('#team-edit-features input[name="features"]').forEach((input) => { input.checked = !denied.includes(input.value); });
+    $('#team-edit-disabled').checked = disabled;
+    setError($('#team-edit-error'), '');
+    $('#team-edit').showModal();
+  }
+  $('#team-edit-close').addEventListener('click', () => $('#team-edit').close());
+  $('#team-edit-cancel').addEventListener('click', () => $('#team-edit').close());
+  $('#team-edit-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    setError($('#team-edit-error'), '');
+    try {
+      await withBusy(event.target.querySelector('button[type="submit"]'), () => post('/api/users', {
+        action: 'update', username: state.teamEditing, sites: form.getAll('sites'), denied: deniedFrom(form.getAll('features')), disabled: $('#team-edit-disabled').checked,
+      }));
+      $('#team-edit').close();
+      showToast('Akses diperbarui.');
+      await loadTeam();
+    } catch (error) {
+      setError($('#team-edit-error'), error.message);
+    }
+  });
+
   async function teamAction(button) {
     const username = button.dataset.user;
     const sites = (button.dataset.sites || '').split(' ').filter(Boolean);
+    const denied = (button.dataset.denied || '').split(' ').filter(Boolean);
     const disabled = button.dataset.disabled === 'true';
     try {
       if (button.dataset.team === 'access') {
-        const available = state.sites.map((site) => `${site.domain}`).join(', ');
-        const answer = window.prompt(`Domain yang boleh dikelola ${username} (pisahkan dengan spasi).\nTersedia: ${available}`,
-          sites.map((name) => siteByName(name)?.domain || name).join(' '));
-        if (answer === null) return;
-        const names = answer.split(/[\s,]+/).filter(Boolean).map((domain) => state.sites.find((site) => site.domain === domain || site.aliases.includes(domain))?.name || domain);
-        await withBusy(button, () => post('/api/users', { action: 'update', username, sites: names, disabled }));
-        showToast('Akses diperbarui.');
+        openTeamEdit(username, sites, denied, disabled);
+        return;
       } else if (button.dataset.team === 'toggle') {
-        await withBusy(button, () => post('/api/users', { action: 'update', username, sites, disabled: !disabled }));
+        await withBusy(button, () => post('/api/users', { action: 'update', username, sites, denied, disabled: !disabled }));
         showToast(disabled ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
       } else if (button.dataset.team === 'reset') {
         if (!window.confirm(`Buat kata sandi dan kunci autentikator baru untuk ${username}?`)) return;

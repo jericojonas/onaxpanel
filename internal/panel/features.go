@@ -17,6 +17,7 @@ type siteConfigAction struct {
 	ownerOnly bool
 	reload    bool
 	long      bool
+	feature   string
 }
 
 var siteConfigActions = map[string]siteConfigAction{
@@ -27,18 +28,29 @@ var siteConfigActions = map[string]siteConfigAction{
 	"backup-policy":  {op: "backup.set", ownerOnly: true},
 	"backup-restore": {op: "backup.restore", ownerOnly: true, reload: true, long: true},
 	"backup-delete":  {op: "backup.delete", ownerOnly: true},
-	"rewrite":        {op: "site.rewrite", reload: true},
-	"cron":           {op: "cron.set"},
-	"git":            {op: "git.set"},
-	"git-key":        {op: "git.key"},
-	"git-deploy":     {op: "git.deploy", long: true},
-	"backup-now":     {op: "backup.now", long: true},
+	"rewrite":        {op: "site.rewrite", reload: true, feature: "settings"},
+	"cron":           {op: "cron.set", feature: "settings"},
+	"git":            {op: "git.set", feature: "settings"},
+	"git-key":        {op: "git.key", feature: "settings"},
+	"git-deploy":     {op: "git.deploy", long: true, feature: "settings"},
+	"php-settings":   {op: "site.phpini", feature: "settings"},
+	"backup-now":     {op: "backup.now", long: true, feature: "backup"},
+}
+
+// permit rejects members who were denied a per-site feature.
+func (h *Handler) permit(w http.ResponseWriter, actor principal, feature string) bool {
+	if actor.can(feature) {
+		return true
+	}
+	h.writeError(w, http.StatusForbidden, "Akun Anda tidak diberi izin untuk fitur ini.")
+	return false
 }
 
 func isFeaturePath(p string) bool {
 	switch p {
 	case "/api/site/config", "/api/site/logs", "/api/site/backups", "/api/site/backups/download",
-		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages":
+		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages",
+		"/api/server/health", "/api/server/logs", "/api/site/php":
 		return true
 	}
 	return false
@@ -54,18 +66,44 @@ func (h *Handler) handleFeatures(w http.ResponseWriter, r *http.Request, actor p
 		h.handleSiteConfig(w, r, actor)
 	case r.URL.Path == "/api/site/logs" && r.Method == http.MethodGet:
 		name, kind := query.Get("site"), query.Get("kind")
+		if !h.permit(w, actor, "logs") {
+			return
+		}
 		if _, ok := h.siteFor(w, actor, name); !ok {
 			return
 		}
 		h.agentJSON(w, r, actor, agentapi.Request{Op: "site.logs", Site: name, Action: kind})
+	case r.URL.Path == "/api/site/php" && r.Method == http.MethodGet:
+		name := query.Get("site")
+		if !h.permit(w, actor, "settings") {
+			return
+		}
+		if _, ok := h.siteFor(w, actor, name); !ok {
+			return
+		}
+		h.agentJSON(w, r, actor, agentapi.Request{Op: "site.phpinfo", Site: name})
+	case r.URL.Path == "/api/server/health" && r.Method == http.MethodGet:
+		detail := ""
+		if query.Get("full") == "1" {
+			detail = "full"
+		}
+		h.agentJSON(w, r, actor, agentapi.Request{Op: "server.health", Action: detail})
+	case r.URL.Path == "/api/server/logs" && r.Method == http.MethodGet:
+		h.agentJSON(w, r, actor, agentapi.Request{Op: "server.journal", Action: query.Get("kind")})
 	case r.URL.Path == "/api/site/backups" && r.Method == http.MethodGet:
 		name := query.Get("site")
+		if !h.permit(w, actor, "backup") {
+			return
+		}
 		if _, ok := h.siteFor(w, actor, name); !ok {
 			return
 		}
 		h.agentJSON(w, r, actor, agentapi.Request{Op: "backup.list", Site: name})
 	case r.URL.Path == "/api/site/backups/download" && r.Method == http.MethodGet:
 		name, backup := query.Get("site"), query.Get("name")
+		if !h.permit(w, actor, "backup") {
+			return
+		}
 		if _, ok := h.siteFor(w, actor, name); !ok {
 			return
 		}
@@ -154,6 +192,9 @@ func (h *Handler) handleSiteConfig(w http.ResponseWriter, r *http.Request, actor
 	}
 	if action.ownerOnly && !actor.owner() {
 		h.writeError(w, http.StatusForbidden, "Hanya pemilik yang dapat mengubah pengaturan ini.")
+		return
+	}
+	if action.feature != "" && !h.permit(w, actor, action.feature) {
 		return
 	}
 	if !h.requireMFA(w, actor) {

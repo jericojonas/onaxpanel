@@ -288,7 +288,7 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 	}
 
 	if request.PHP {
-		if err := writeFPMConfig(account, managed.BuiltinPackage); err != nil {
+		if err := writeFPMConfig(account, managed.PHPSettings{}.Effective(managed.BuiltinPackage), managed.BuiltinPackage.Workers); err != nil {
 			return managed.Site{}, err
 		}
 		undo.add(func() { os.Remove(filepath.Join(fpmConfigDir, account+".conf")) })
@@ -345,7 +345,7 @@ func waitForSocket(path string, timeout time.Duration) error {
 	return fmt.Errorf("socket %s did not appear", path)
 }
 
-func writeFPMConfig(account string, plan managed.Package) error {
+func writeFPMConfig(account string, php managed.PHPSettings, workers int) error {
 	if err := os.MkdirAll(fpmConfigDir, 0755); err != nil {
 		return err
 	}
@@ -365,7 +365,7 @@ pm = ondemand
 pm.max_children = %[4]d
 pm.process_idle_timeout = 30s
 pm.max_requests = 500
-request_terminate_timeout = 120s
+request_terminate_timeout = %[8]ds
 catch_workers_output = yes
 decorate_workers_output = no
 clear_env = yes
@@ -382,21 +382,28 @@ php_admin_flag[expose_php] = off
 php_admin_value[memory_limit] = %[5]dM
 php_admin_value[upload_max_filesize] = %[6]dM
 php_admin_value[post_max_size] = %[6]dM
-php_admin_value[max_execution_time] = 120
+php_admin_value[max_execution_time] = %[7]d
 php_admin_value[pcre.jit] = 0
 php_admin_value[opcache.jit] = disable
 php_admin_value[mysqli.default_socket] = /run/mysqld/mysqld.sock
 php_admin_value[pdo_mysql.default_socket] = /run/mysqld/mysqld.sock
 php_admin_value[error_log] = %[3]s/private/php-error.log
 php_admin_flag[log_errors] = on
-php_admin_flag[display_errors] = off
-`, account, managed.FPMSocket(account), home, plan.Workers, plan.PHPMemoryMB, plan.UploadMB)
+php_admin_flag[display_errors] = %[9]s
+`, account, managed.FPMSocket(account), home, workers, php.MemoryMB, php.UploadMB, php.MaxExecution, php.MaxExecution+60, onOff(php.DisplayErrors))
 	path := filepath.Join(fpmConfigDir, account+".conf")
 	temp := path + ".tmp"
 	if err := os.WriteFile(temp, []byte(config), 0644); err != nil {
 		return err
 	}
 	return os.Rename(temp, path)
+}
+
+func onOff(value bool) string {
+	if value {
+		return "on"
+	}
+	return "off"
 }
 
 func clearQuota(uid uint32) {
