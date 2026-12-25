@@ -638,10 +638,7 @@ document.querySelector('#dns-records').addEventListener('click', async (event) =
   }
 });
 async function refreshTLS() {
-  if (!ownerSession) {
-    window.nusaHosting?.onNavigate('ssl');
-    return;
-  }
+  if (!ownerSession) return;
   const table = document.querySelector('#tls-certificates');
   const status = document.querySelector('#tls-renew-status');
   try {
@@ -652,7 +649,7 @@ async function refreshTLS() {
       if (!Number.isFinite(expiry.getTime()) || !Number.isFinite(starts.getTime())) throw new Error('Tanggal sertifikat tidak valid.');
       const remaining = expiry.getTime() - Date.now();
       const label = remaining <= 0 ? 'Kedaluwarsa' : starts.getTime() > Date.now() ? 'Belum berlaku' : remaining <= 21 * 86400 * 1000 ? 'Segera kedaluwarsa' : 'Berlaku';
-      return `<tr><td>${escapeHtml(cert.domains.join(', ') || 'Tidak ada nama DNS')}</td><td>${escapeHtml(expiry.toLocaleString(LOCALE))}</td><td>${label}</td></tr>`;
+      return `<tr><td>${escapeHtml(cert.domains.join(', ') || 'Tidak ada nama DNS')}</td><td>${escapeHtml(new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(expiry))}</td><td>${label}</td></tr>`;
     }).join('') : '<tr><td class="empty-row" colspan="3">Belum ada sertifikat yang dikonfigurasi.</td></tr>';
     status.textContent = `Certbot: ${data.certbot.active_state}; hasil terakhir: ${data.certbot.last_exit ? data.certbot.result : 'belum tersedia'}${data.certbot.last_exit ? ` (${data.certbot.last_exit})` : ''}.`;
   } catch (error) {
@@ -662,7 +659,10 @@ async function refreshTLS() {
   }
 }
 
-document.querySelector('#tls-refresh').addEventListener('click', refreshTLS);
+document.querySelector('#tls-refresh').addEventListener('click', () => {
+  window.nusaHosting?.onNavigate('ssl');
+  refreshTLS();
+});
 document.querySelector('#tls-renew').addEventListener('click', async (event) => {
   if (!window.confirm('Periksa dan perpanjang sertifikat yang jatuh tempo? Website atau panel dapat terputus sesaat.')) return;
   const button = event.currentTarget;

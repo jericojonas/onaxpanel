@@ -116,9 +116,9 @@
   function renderSSLRows() {
     $('#ssl-rows').innerHTML = state.sites.length ? state.sites.map((site) => `<tr>
       <td>${escapeHtml([site.domain, ...site.aliases].join(', '))}</td>
-      <td>${sslPill(site)}${site.has_certificate && site.https_redirect ? '<small class="cell-sub">redirect HTTPS aktif</small>' : ''}</td>
+      <td>${sslPill(site)}${site.has_certificate && site.https_redirect ? '<small class="cell-sub">HTTPS otomatis aktif</small>' : ''}</td>
       <td>${formatDate(site.cert_expires)}</td>
-      <td class="row-actions"><button class="button button-secondary" type="button" data-manage="${escapeHtml(site.name)}">Terbitkan / perbarui</button></td>
+      <td class="row-actions"><button class="button ${site.has_certificate ? 'button-secondary' : 'button-primary'}" type="button" data-manage="${escapeHtml(site.name)}" data-open-tab="ssl">${site.has_certificate ? 'Perbarui SSL' : 'Pasang SSL'}</button></td>
     </tr>`).join('') : '<tr><td class="empty-row" colspan="4">Belum ada website terkelola.</td></tr>';
   }
 

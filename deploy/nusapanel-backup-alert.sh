@@ -16,9 +16,9 @@ if ! printf '%s' "$TELEGRAM_CHAT_ID" | grep -Eq '^-?[0-9]+$'; then
 fi
 
 case "${1:-}" in
-  "") message="NusaPanel: backup gagal. Periksa nusapanel-backup.service di VPS." ;;
-  --test) message="NusaPanel: ini adalah pesan uji notifikasi backup." ;;
-  --health) message="NusaPanel: pemeriksaan kesehatan gagal. Periksa nusapanel-health.service di VPS." ;;
+  "") message="EZPanel: backup gagal. Periksa nusapanel-backup.service di VPS." ;;
+  --test) message="EZPanel: ini adalah pesan uji notifikasi backup." ;;
+  --health) message="EZPanel: pemeriksaan kesehatan gagal. Periksa nusapanel-health.service di VPS." ;;
   *) echo "Invalid alert argument" >&2; exit 1 ;;
 esac
 

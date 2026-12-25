@@ -644,7 +644,11 @@
       resetPackageForm();
       focusLater('#package-name');
     }
-    if (intent === 'tls-host') focusLater('#tls-certificates');
+    if (intent === 'tls-host') {
+      const advanced = $('#ssl-advanced');
+      if (advanced) advanced.open = true;
+      focusLater('#ssl-advanced');
+    }
   });
 
   // ---- Backup overview page ------------------------------------------------
