@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NusaPanel installer for a fresh Ubuntu 24.04 server.
+# EZPanel installer for a fresh Ubuntu 24.04 server.
 #
 #   sudo bash install.sh [install] --domain panel.example.com --email admin@example.com
 #   sudo bash install.sh update        # rebuild and redeploy code, keep data/config
@@ -44,7 +44,7 @@ trap 'die "command failed at line $LINENO: $BASH_COMMAND"' ERR
 
 usage() {
   cat <<'EOF'
-NusaPanel installer (Ubuntu 24.04, run as root)
+EZPanel installer (Ubuntu 24.04, run as root)
 
 Commands:
   install (default)  Full installation; safe to re-run (keeps data and config)
@@ -127,7 +127,7 @@ require_platform() {
   # shellcheck disable=SC1091
   . /etc/os-release
   [ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] ||
-    die "NusaPanel requires Ubuntu 24.04 LTS (found ${PRETTY_NAME:-unknown})"
+    die "EZPanel requires Ubuntu 24.04 LTS (found ${PRETTY_NAME:-unknown})"
   case "$(uname -m)" in x86_64|aarch64) ;; *) die "unsupported CPU architecture $(uname -m)" ;; esac
   [ -d /run/systemd/system ] || die "systemd is required"
 }
@@ -673,7 +673,7 @@ write_summary() {
   [ "$WG_MODE" = join ] && wg_ip=${WG_ADDRESS%/*}
   umask 077
   {
-    echo "NusaPanel — ringkasan instalasi ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+    echo "EZPanel — ringkasan instalasi ($(date -u '+%Y-%m-%d %H:%M UTC'))"
     echo
     echo "Panel           : https://$DOMAIN"
     echo "Username        : admin"
@@ -745,7 +745,7 @@ cmd_install() {
 cmd_update() {
   require_platform
   load_state
-  [ -f /etc/nusapanel/web.json ] || die "NusaPanel is not installed; run install first"
+  [ -f /etc/nusapanel/web.json ] || die "EZPanel is not installed; run install first"
   install_extra_php
   fetch_source
   build

@@ -114,7 +114,7 @@ function navigate(page) {
   });
   const hubView = target.dataset.hub ? document.querySelector(`#page-${target.dataset.hub}`) : null;
   const crumb = document.querySelector('#breadcrumb-group');
-  crumb.textContent = hubView?.dataset.title || 'NusaPanel';
+  crumb.textContent = hubView?.dataset.title || 'EZPanel';
   if (target.dataset.hub) crumb.dataset.page = target.dataset.hub;
   else delete crumb.dataset.page;
   document.querySelector('#breadcrumb-current').textContent = target.dataset.title;
@@ -206,7 +206,6 @@ function renderServices(services) {
 function renderDashboard(data) {
   dashboard = data;
   if (!data.memory) {
-    document.querySelector('#metric-websites').innerHTML = `${String(data.sites.length).padStart(2, '0')} <small>website</small>`;
     if (!window.nusaHosting?.state.sites.length) document.querySelector('#website-count').textContent = String(data.sites.length);
     document.querySelector('#dashboard-sites').innerHTML = renderSiteRows(data.sites.slice(0, 4));
     renderSites();
@@ -219,9 +218,7 @@ function renderDashboard(data) {
   document.querySelector('#cpu-detail').textContent = 'Penggunaan CPU saat ini';
   renderUsage('memory', data.memory);
   renderUsage('disk', data.disk);
-  document.querySelector('#metric-websites').innerHTML = `${String(data.sites.length).padStart(2, '0')} <small>website</small>`;
   if (!window.nusaHosting?.state.sites.length) document.querySelector('#website-count').textContent = String(data.sites.length);
-  document.querySelector('#website-health').textContent = 'Dibaca dari konfigurasi server';
   document.querySelector('#dashboard-sites').innerHTML = renderSiteRows(data.sites.slice(0, 4));
   renderSites();
   renderServices(data.services);

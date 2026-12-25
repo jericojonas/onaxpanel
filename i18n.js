@@ -44,7 +44,7 @@
     'Ciutkan sidebar': 'Collapse sidebar', 'Tampilkan sidebar': 'Show sidebar', 'Ciutkan / tampilkan sidebar': 'Collapse / show sidebar',
     'Cari menu atau website': 'Search menus or websites', 'Cari menu atau website… Ctrl K': 'Search menus or websites…  Ctrl K',
     'Ganti mode gelap/terang': 'Toggle dark/light mode', 'Mode gelap/terang': 'Dark/light mode',
-    'Menu utama': 'Main menu', 'Navigasi utama': 'Main navigation', 'NusaPanel beranda': 'NusaPanel home',
+    'Menu utama': 'Main menu', 'Navigasi utama': 'Main navigation', 'EZPanel beranda': 'EZPanel home',
     'Salin IP server': 'Copy server IP', 'Tidak ada hasil.': 'No results.', 'Tutup': 'Close',
     'Selamat datang, Administrator': 'Welcome, Administrator',
     'Ringkasan aktual server dan layanan hosting Anda.': 'Live overview of your server and hosting services.',
@@ -54,9 +54,16 @@
     'Penggunaan memori': 'Memory usage', 'Penyimpanan': 'Storage',
     'Kelola website pada server Anda': 'Manage websites on your server', 'Lihat semua': 'View all',
     'Status server': 'Server status', 'Komponen utama': 'Core components', 'ONLINE': 'ONLINE',
-    'NusaPanel Engine (Go)': 'NusaPanel Engine (Go)', 'Kelola layanan': 'Manage services',
+    'EZPanel Engine (Go)': 'EZPanel Engine (Go)', 'Kelola layanan': 'Manage services',
     'Aktivitas terbaru': 'Recent activity', 'Peristiwa pada panel': 'Panel events', '7 hari terakhir': 'Last 7 days',
     'Riwayat tindakan': 'Action history',
+    '1 website': '1 website', '1 website terdaftar pada server': '1 website registered on the server',
+    'Kosongkan centang untuk website HTML biasa.': 'Leave unchecked for a plain HTML website.',
+    'Paket menentukan kuota disk, memori PHP, worker, dan batas unggah.': 'The package sets the disk quota, PHP memory, workers and upload limit.',
+    'contoh.com': 'example.com', 'www.contoh.com': 'www.example.com',
+    'Pilih paket': 'Choose a package', 'Pilih versi PHP': 'Choose a PHP version',
+    'Setiap perubahan di panel tercatat di log audit.': 'Every change in the panel is recorded in the audit log.',
+    'Buka log audit →': 'Open audit log →',
     'Semua tindakan pengguna dicatat. Buka Keamanan & SSL → Log audit untuk melihat riwayat.': 'All user actions are recorded. Open Security & SSL → Audit log to view the history.',
     'Pengguna tim': 'Team users', 'Paket': 'Packages',
     'Menunggu data VPS': 'Waiting for VPS data', 'Memuat data VPS…': 'Loading VPS data…', 'Memuat…': 'Loading…',
@@ -94,7 +101,7 @@
 
     // Login
     'AKSES ADMINISTRATOR': 'ADMINISTRATOR ACCESS', 'Language': 'Language',
-    'Masuk ke NusaPanel': 'Sign in to NusaPanel', 'Gunakan akun administrator VPS Anda.': 'Use your VPS administrator account.',
+    'Masuk ke EZPanel': 'Sign in to EZPanel', 'Gunakan akun administrator VPS Anda.': 'Use your VPS administrator account.',
     'Nama pengguna': 'Username', 'Kata sandi': 'Password', 'Kode autentikator': 'Authenticator code',
     'Kode enam digit': 'Six-digit code', 'Isi hanya jika autentikasi dua faktor sudah aktif.': 'Fill in only if two-factor authentication is enabled.',
     'Masuk dengan HTTPS': 'Sign in with HTTPS', 'Sesi aman · HTTPS wajib': 'Secure session · HTTPS required',
@@ -132,7 +139,7 @@
 
     // Website detail
     '← Semua website': '← All websites', 'WEBSITE': 'WEBSITE', 'Buka File': 'Open Files', 'Detail website': 'Website details',
-    'Ringkasan': 'Overview', 'Domain': 'Domains', 'Konfigurasi': 'Configuration', 'Rewrite': 'Rewrite', 'SSL': 'SSL',
+    'Ringkasan': 'Overview', 'Domain': 'Domain', 'Konfigurasi': 'Configuration', 'Rewrite': 'Rewrite', 'SSL': 'SSL',
     'Database': 'Database', 'SFTP': 'SFTP', 'Log': 'Logs', 'Cron': 'Cron', 'Git': 'Git',
     'Ringkasan website': 'Website overview', 'Status': 'Status', 'Akun Linux / SFTP': 'Linux / SFTP account',
     'Dibuat': 'Created', 'Alamat': 'Address', 'Disk': 'Disk', 'File': 'Files', 'PHP': 'PHP', 'Berjalan': 'Running',
@@ -245,7 +252,7 @@
     'Kunci TOTP': 'TOTP key', 'Konfirmasi dan aktifkan': 'Confirm and enable', 'Aktifkan autentikator': 'Enable authenticator',
     'Setelah konfirmasi, semua sesi akan keluar. Gunakan kode berikutnya untuk masuk kembali.': 'After confirming, all sessions are signed out. Use the next code to sign in again.',
     'Autentikasi dua faktor aktif. Tunggu kode berikutnya lalu masuk kembali.': 'Two-factor authentication is enabled. Wait for the next code, then sign in again.',
-    'Kode QR autentikator': 'Authenticator QR code', 'Kode QR autentikator NusaPanel': 'NusaPanel authenticator QR code',
+    'Kode QR autentikator': 'Authenticator QR code', 'Kode QR autentikator EZPanel': 'EZPanel authenticator QR code',
     'Akun tim': 'Team accounts', 'Anggota tim': 'Team members', 'Tambah anggota': 'Add member', 'Nama akun': 'Account name',
     'Website yang boleh dikelola': 'Websites they may manage', 'Buat akun': 'Create account', 'Peran': 'Role',
     'Anggota tim hanya dapat mengelola file, database, SSL, dan SFTP website yang diberikan. Autentikator (TOTP) wajib.': 'Team members can only manage the files, databases, SSL and SFTP of the websites assigned to them. An authenticator (TOTP) is required.',
@@ -273,7 +280,7 @@
     'Hostname': 'Hostname', 'Region': 'Region', 'Sistem operasi': 'Operating system', 'Web server': 'Web server',
     'Ubuntu · Linux': 'Ubuntu · Linux', 'STATUS VPS': 'VPS STATUS', 'LIVE': 'LIVE',
     'CPU aktual': 'Live CPU', 'Memori aktual': 'Live memory', 'Penyimpanan aktual': 'Live storage',
-    'Layanan server': 'Server services', 'NusaPanel Engine dan layanan pendukung': 'NusaPanel Engine and supporting services',
+    'Layanan server': 'Server services', 'EZPanel Engine dan layanan pendukung': 'EZPanel Engine and supporting services',
     'Status komponen diperiksa langsung dari VPS.': 'Component status is checked directly on the VPS.',
     'Komponen': 'Component', 'LAYANAN': 'SERVICE', 'Kontrol layanan': 'Service control',
     'Hanya layanan dalam daftar aman yang dapat dijalankan, dihentikan, atau dimulai ulang. Wajib 2FA.': 'Only services on the safe list can be started, stopped or restarted. 2FA required.',
@@ -367,7 +374,7 @@
     ['PHP {} · akun {} · ditangguhkan', 'PHP {} · account {} · suspended'], ['HTML statis · akun {} · ditangguhkan', 'Static HTML · account {} · suspended'],
     ['Statis · {}', 'Static · {}'], ['dibuat {}', 'created {}'], ['Tersimpan {}', 'Saved {}'],
     ['● Terhubung ke DigitalOcean · {} zona', '● Connected to DigitalOcean · {} zones'],
-    ['NusaPanel v{} · terhubung', 'NusaPanel v{} · connected'], ['v{} · terhubung', 'v{} · connected'],
+    ['EZPanel v{} · terhubung', 'EZPanel v{} · connected'], ['v{} · terhubung', 'v{} · connected'],
     ['Website {} dibuat.', 'Website {} created.'], ['Backup {} dibuat.', 'Backup {} created.'],
     ['Database {} dibuat. Pengguna {}, host localhost.', 'Database {} created. User {}, host localhost.'],
     ['Ekspor tersimpan di {}', 'Export saved to {}'], ['Edit {}', 'Edit {}'], ['Kunjungi {}', 'Visit {}'], ['Kelola {}', 'Manage {}'],
@@ -425,8 +432,12 @@
     return result;
   }
 
+  // Already-English text (e.g. a translated data-title copied into the breadcrumb) must not hit the patterns again.
+  const ENGLISH = new Set(Object.values(EXACT));
+
   function lookup(key) {
     if (Object.prototype.hasOwnProperty.call(EXACT, key)) return EXACT[key];
+    if (ENGLISH.has(key)) return null;
     for (const { regex, target } of PATTERNS) {
       const match = key.match(regex);
       if (!match) continue;
@@ -463,18 +474,24 @@
     if (next !== value) node.nodeValue = next;
   }
 
+  // Remember translated attribute values so the observer does not translate them twice.
+  const doneAttrs = new WeakMap();
+  function translateAttr(element, name) {
+    const value = element.getAttribute(name);
+    if (!value) return;
+    let seen = doneAttrs.get(element);
+    if (seen && seen[name] === value) return;
+    const result = translate(value);
+    if (result === null) return;
+    if (!seen) doneAttrs.set(element, (seen = {}));
+    seen[name] = result;
+    if (result !== value) element.setAttribute(name, result);
+  }
+
   function translateAttrs(element) {
     if (element.closest(SKIP)) return;
-    ATTRS.forEach((name) => {
-      const value = element.getAttribute(name);
-      if (!value) return;
-      const result = translate(value);
-      if (result !== null && result !== value) element.setAttribute(name, result);
-    });
-    if (element.dataset && element.dataset.title) {
-      const result = translate(element.dataset.title);
-      if (result !== null) element.dataset.title = result;
-    }
+    ATTRS.forEach((name) => translateAttr(element, name));
+    translateAttr(element, 'data-title');
   }
 
   function translateTree(root) {

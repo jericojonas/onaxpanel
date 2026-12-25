@@ -133,7 +133,7 @@ func (h *Handler) setupMFA(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusUnauthorized, "Kata sandi salah.")
 		return
 	}
-	key, err := totp.Generate(totp.GenerateOpts{Issuer: "NusaPanel", AccountName: h.config.Username, SecretSize: 20})
+	key, err := totp.Generate(totp.GenerateOpts{Issuer: "EZPanel", AccountName: h.config.Username, SecretSize: 20})
 	if err != nil {
 		h.logger.Printf("generate MFA secret: %v", err)
 		h.writeError(w, http.StatusInternalServerError, "Autentikator tidak dapat disiapkan.")

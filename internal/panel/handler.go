@@ -818,7 +818,7 @@ func (h *Handler) dashboard(r *http.Request) (dashboardResponse, error) {
 		Disk:       disk,
 		Sites:      sites,
 		Services: []serviceStatus{
-			{Name: "NusaPanel Engine", State: "online", Detail: "HTTP server Go"},
+			{Name: "EZPanel Engine", State: "online", Detail: "HTTP server Go"},
 			{Name: "PHP-FPM", State: phpState, Detail: phpDetail},
 			{Name: "MariaDB", State: dbState, Detail: "Database lokal"},
 			{Name: "HTTPS", State: tlsState, Detail: "TLS"},

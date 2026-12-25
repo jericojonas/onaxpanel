@@ -714,3 +714,18 @@ html.dark #breadcrumb-group[data-page] { color: var(--accent-light); }
 .hub-groups .tile-icon { grid-row: span 2; align-self: center; margin: 0; }
 .hub-groups .tile strong { align-self: end; }
 .hub-groups .tile small { align-self: start; }
+
+/* Dashboard: simplified layout */
+.metric-grid.metric-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .metric-grid.metric-grid-3 { grid-template-columns: 1fr; } }
+.activity-link { display: flex; align-items: center; gap: 12px; margin-top: 15px; padding: 14px 18px; color: inherit; text-decoration: none; transition: border-color .15s; }
+.activity-link:hover { border-color: var(--accent, #5a67d8); }
+.activity-link .activity-mark { flex: none; }
+.activity-link .activity-mark .icon { width: 15px; height: 15px; }
+.activity-link > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.activity-link strong { font-size: 11px; }
+.activity-link small { color: var(--muted, #8a94a3); font-size: 10px; }
+.activity-go { color: var(--accent, #5a67d8); font-size: 10px; font-weight: 600; white-space: nowrap; }
+.field-hint.check-hint { margin: 4px 0 0 26px; }
+html.dark .field-label { color: #b4bdcb; }
+.brand small { font-size: 8px; letter-spacing: .6px; white-space: nowrap; }
