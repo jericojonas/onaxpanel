@@ -36,6 +36,21 @@ type Site struct {
 	PHPFpmRoot    string   `json:"php_fpm_root"`
 	HTTPSRedirect bool     `json:"https_redirect"`
 	ConfinedFiles bool     `json:"confined_files"`
+
+	// Runtime-only fields set for panel-managed sites.
+	Name            string     `json:"-"`
+	Suspended       bool       `json:"-"`
+	Redirects       []Redirect `json:"-"`
+	FrontController bool       `json:"-"`
+}
+
+// Redirect sends From (an exact path, or a path prefix when Prefix is set) to
+// To with the given status code.
+type Redirect struct {
+	From   string
+	To     string
+	Code   int
+	Prefix bool
 }
 
 type TLS struct {

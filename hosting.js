@@ -63,17 +63,19 @@
     siteOptions($('#files-site'), state.filesSite);
     siteOptions($('#restore-site'), $('#restore-site').value);
     if (state.detailSite) renderDetail();
+    document.dispatchEvent(new CustomEvent('nusa:sites', { detail: state.sites }));
   }
 
   function renderManagedSites() {
     const empty = isOwner() ? 'Belum ada website. Klik <strong>+ Tambah website</strong> untuk memulai.' : 'Belum ada website yang ditugaskan kepada Anda.';
     $('#managed-sites').innerHTML = state.sites.length ? state.sites.map((site) => `<tr>
-      <td><strong>${escapeHtml(site.domain)}</strong>${site.aliases.length ? `<small class="cell-sub">+ ${escapeHtml(site.aliases.join(', '))}</small>` : ''}</td>
-      <td>${site.php ? 'PHP' : 'HTML statis'}</td>
+      <td><strong>${escapeHtml(site.domain)}</strong>${site.aliases.length || site.subdomains?.length ? `<small class="cell-sub">+ ${escapeHtml([...site.aliases, ...(site.subdomains || []).map((sub) => sub.host)].join(', '))}</small>` : ''}</td>
+      <td>${site.php ? `PHP ${escapeHtml(site.php_version || '')}` : 'HTML statis'}</td>
+      <td>${escapeHtml(site.package || 'default')}</td>
       <td>${site.has_certificate ? '<span class="status-pill">Aktif</span>' : '<span class="status-pill state-offline">Belum</span>'}</td>
-      <td>${site.database ? '<span class="status-pill">Ada</span>' : '<span class="muted-text">—</span>'}</td>
-      <td class="row-actions"><button class="button button-primary" type="button" data-manage="${escapeHtml(site.name)}">Kelola</button><button class="button button-secondary" type="button" data-browse="${escapeHtml(site.name)}">File</button></td>
-    </tr>`).join('') : `<tr><td class="empty-row" colspan="5">${empty}</td></tr>`;
+      <td>${site.suspended ? '<span class="status-pill state-offline">Ditangguhkan</span>' : '<span class="status-pill">Aktif</span>'}</td>
+      <td class="row-actions"><button class="button button-primary" type="button" data-manage="${escapeHtml(site.name)}">Kelola</button><button class="button button-secondary" type="button" data-browse="${escapeHtml(site.name)}">File</button>${isOwner() ? `<button class="button button-secondary" type="button" data-suspend="${escapeHtml(site.name)}">${site.suspended ? 'Aktifkan' : 'Tangguhkan'}</button>` : ''}<a class="button button-secondary" href="${site.has_certificate ? 'https' : 'http'}://${escapeHtml(site.domain)}/" target="_blank" rel="noopener noreferrer" title="Kunjungi website" aria-label="Kunjungi ${escapeHtml(site.domain)}">↗</a></td>
+    </tr>`).join('') : `<tr><td class="empty-row" colspan="6">${empty}</td></tr>`;
   }
 
   function renderDatabaseRows() {
@@ -105,7 +107,8 @@
     $('#site-list-view').hidden = true;
     $('#site-detail').hidden = false;
     $('#site-detail-title').textContent = site.domain;
-    $('#site-detail-subtitle').textContent = `${site.php ? 'PHP' : 'HTML statis'} · akun ${site.name} · dibuat ${formatDate(site.created_at)}`;
+    $('#site-detail-subtitle').textContent = `${site.php ? `PHP ${site.php_version}` : 'HTML statis'} · paket ${site.package} · akun ${site.name}${site.suspended ? ' · DITANGGUHKAN' : ''}`;
+    document.dispatchEvent(new CustomEvent('nusa:detail', { detail: site }));
     $('#db-detail').innerHTML = site.database
       ? `Database <code>${escapeHtml(site.database)}</code>, pengguna <code>${escapeHtml(site.name)}</code>, host <code>localhost</code> (tanpa kata sandi).`
       : 'Belum ada database.';
@@ -131,6 +134,7 @@
     document.querySelectorAll('#site-detail .tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === name));
     document.querySelectorAll('#site-detail [data-tab-panel]').forEach((panel) => { panel.hidden = panel.dataset.tabPanel !== name; });
     setError($('#site-detail-error'), '');
+    document.dispatchEvent(new CustomEvent('nusa:tab', { detail: { tab: name, site: state.detailSite } }));
   }
 
   function openDetail(name) {
@@ -139,7 +143,7 @@
     state.openingDetail = true;
     navigate('websites');
     state.openingDetail = false;
-    showTab('ssl');
+    showTab('overview');
     renderDetail();
     window.scrollTo?.({ top: 0 });
   }
@@ -340,7 +344,7 @@
 
   function onNavigate(page) {
     if (!state.session) return;
-    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips'].includes(page)) {
+    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips', 'packages', 'processes', 'php'].includes(page)) {
       navigate('websites');
       return;
     }
@@ -351,9 +355,13 @@
     if (page === 'team') loadSites().then(loadTeam);
     if (page === 'audit') loadAudit();
     if (page === 'admin-ips') loadAdminIPs();
+    document.dispatchEvent(new CustomEvent('nusa:page', { detail: page }));
   }
 
-  window.nusaHosting = { onSession, onNavigate, state, openCreate: () => toggleCreate(true) };
+  window.nusaHosting = {
+    onSession, onNavigate, state, openCreate: () => toggleCreate(true),
+    loadSites, siteByName, post, withBusy, formatDate, setError, openDetail, isOwner,
+  };
 
   $('#managed-refresh').addEventListener('click', loadSites);
   $('#site-create-form').addEventListener('submit', async (event) => {
@@ -366,6 +374,8 @@
         domain: $('#site-domain').value.trim(),
         aliases: $('#site-aliases').value.split(/[\s,]+/).filter(Boolean),
         php: $('#site-php').checked,
+        package: $('#site-package').value,
+        php_version: $('#site-php-version').value,
       }));
       form.reset();
       $('#site-php').checked = true;

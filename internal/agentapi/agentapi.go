@@ -34,6 +34,9 @@ type Request struct {
 	DryRun          bool     `json:"dry_run,omitempty"`
 	HTTPSRedirect   bool     `json:"https_redirect,omitempty"`
 	BodySize        int64    `json:"body_size,omitempty"`
+	// Action and Payload carry operation-specific input for site features.
+	Action  string          `json:"action,omitempty"`
+	Payload json.RawMessage `json:"payload,omitempty"`
 }
 
 type Response struct {

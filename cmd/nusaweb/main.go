@@ -76,6 +76,11 @@ func main() {
 		log.Fatalf("initialize web server: %v", err)
 	}
 	server = handler
+	if dir := os.Getenv("LOGS_DIRECTORY"); dir != "" && !strings.Contains(dir, ":") {
+		if err := server.EnableSiteLogs(dir); err != nil {
+			logger.Printf("site logs disabled: %v", err)
+		}
+	}
 	if panelHandler != nil {
 		if err := panelHandler.LoadAdminIPs(); err != nil {
 			logger.Printf("panel admin IPs: using web.json only: %v", err)

@@ -74,6 +74,8 @@ Environment variables:
   GITHUB_TOKEN           Read-only token used to clone the private repository
   NUSA_BACKUP_REPO, NUSA_BACKUP_KEY_ID, NUSA_BACKUP_SECRET   restic S3 backup (optional)
   NUSA_TELEGRAM_TOKEN, NUSA_TELEGRAM_CHAT                    failure alerts (optional)
+  NUSA_PHP_VERSIONS      Extra PHP versions for websites, e.g. "8.1 8.2 8.4" (optional;
+                         installed from the ondrej/php PPA, also honoured by "update")
 EOF
 }
 
@@ -219,6 +221,32 @@ install_packages() {
   ok "paket terpasang"
 }
 
+install_extra_php() {
+  local versions=${NUSA_PHP_VERSIONS:-}
+  [ -n "$versions" ] || return 0
+  step "Memasang versi PHP tambahan: $versions"
+  local v pkgs=()
+  for v in $versions; do
+    [[ "$v" =~ ^[78]\.[0-9]$ ]] || die "invalid PHP version in NUSA_PHP_VERSIONS: $v"
+    [ "$v" = 8.3 ] && continue
+    pkgs+=("php$v-cli" "php$v-curl" "php$v-fpm" "php$v-gd" "php$v-intl" "php$v-mbstring"
+      "php$v-mysql" "php$v-opcache" "php$v-xml" "php$v-zip")
+  done
+  [ "${#pkgs[@]}" -gt 0 ] || return 0
+  if ! grep -rqs 'ppa.launchpadcontent.net/ondrej/php' /etc/apt/sources.list.d/; then
+    apt-get install -y -q --no-install-recommends software-properties-common
+    add-apt-repository -y ppa:ondrej/php
+  fi
+  apt-get update -q
+  apt-get install -y -q --no-install-recommends "${pkgs[@]}"
+  # Websites run their own nusapanel-fpm@ pools; the distro-wide pools stay off.
+  for v in $versions; do
+    [ "$v" = 8.3 ] && continue
+    systemctl disable --now "php$v-fpm" >/dev/null 2>&1 || true
+  done
+  ok "PHP tambahan siap: $versions"
+}
+
 fetch_source() {
   step "Menyiapkan source code"
   local here
@@ -335,7 +363,7 @@ install_files() {
   install -m 0644 "$d/fail2ban-sshd.local" /etc/fail2ban/jail.d/sshd.local
 
   local f
-  for f in index.html app.js hosting.js styles.css; do
+  for f in index.html app.js hosting.js features.js styles.css; do
     install -m 0644 "$SRC/$f" "/srv/nusapanel/panel/public/$f"
   done
   [ -f /srv/nusapanel/sites/default/public/index.html ] ||
@@ -694,6 +722,7 @@ cmd_install() {
   load_state
   collect_install_options
   install_packages
+  install_extra_php
   fetch_source
   build
   create_accounts_and_dirs
@@ -715,6 +744,7 @@ cmd_update() {
   require_platform
   load_state
   [ -f /etc/nusapanel/web.json ] || die "NusaPanel is not installed; run install first"
+  install_extra_php
   fetch_source
   build
   install_files

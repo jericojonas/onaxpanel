@@ -68,6 +68,9 @@ func checkConfinedFileSupport(root string) error {
 
 func (s *Server) serveConfinedSite(w http.ResponseWriter, r *http.Request, site Site) {
 	file, info, scriptName, err := openConfinedFile(site.Root, r.URL.Path)
+	if err != nil && site.FrontController && site.PHPFpmSocket != "" && errors.Is(err, os.ErrNotExist) && !errors.Is(err, errHiddenPath) {
+		file, info, scriptName, err = openConfinedFile(site.Root, "/index.php")
+	}
 	if err != nil {
 		s.confinedFileError(w, r, err)
 		return

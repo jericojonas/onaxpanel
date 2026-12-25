@@ -25,6 +25,7 @@ type Server struct {
 	panelAdminNetworks []*net.IPNet
 	extraAdminNetworks atomic.Pointer[[]*net.IPNet]
 	managed            atomic.Pointer[map[string]Site]
+	siteLogs           *siteLogs
 }
 
 // SetExtraAdminNetworks replaces the panel-managed admin allowlist. The
@@ -145,6 +146,24 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		target := "https://" + normalizeHost(r.Host) + r.URL.RequestURI()
 		http.Redirect(w, r, target, http.StatusPermanentRedirect)
 		return
+	}
+	if isManaged && site.Name != "" && s.siteLogs != nil {
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		defer s.siteLogs.log(site.Name, r, recorder)
+		w = recorder
+	}
+	if isManaged && site.Suspended {
+		w.Header().Set("Retry-After", "3600")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		fmt.Fprint(w, suspendedPage)
+		return
+	}
+	if isManaged {
+		if target, code, ok := matchRedirect(site.Redirects, r); ok {
+			http.Redirect(w, r, target, code)
+			return
+		}
 	}
 	if s.panelAPI != nil && isPanelHost && strings.HasPrefix(r.URL.Path, "/api/") {
 		s.panelAPI.ServeHTTP(w, r)

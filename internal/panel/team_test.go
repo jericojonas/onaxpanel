@@ -96,6 +96,26 @@ func TestTeamMemberSeesOnlyAssignedSites(t *testing.T) {
 	if code := mfaRequest(handler, member, "/api/sites", `{"domain":"c.example"}`).Code; code != http.StatusForbidden {
 		t.Fatalf("member site create = %d", code)
 	}
+	for _, path := range []string{"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages"} {
+		if code := get(member, path).Code; code != http.StatusForbidden {
+			t.Fatalf("member %s = %d, want 403", path, code)
+		}
+	}
+	for _, action := range []string{"suspend", "hosts", "php", "package", "backup-restore", "backup-delete", "backup-policy"} {
+		body := `{"site":"nusa-s-aaaaaaaaaa","action":"` + action + `","payload":{}}`
+		if code := mfaRequest(handler, member, "/api/site/config", body).Code; code != http.StatusForbidden {
+			t.Fatalf("member config %s = %d, want 403", action, code)
+		}
+	}
+	if code := mfaRequest(handler, member, "/api/site/config", `{"site":"nusa-s-bbbbbbbbbb","action":"cron","payload":{"jobs":[]}}`).Code; code != http.StatusNotFound {
+		t.Fatalf("member cron on other site = %d", code)
+	}
+	if code := mfaRequest(handler, member, "/api/site/config", `{"site":"nusa-s-aaaaaaaaaa","action":"cron","payload":{"jobs":[]}}`).Code; code != http.StatusBadGateway {
+		t.Fatalf("member cron on assigned site should reach agent, got %d", code)
+	}
+	if code := get(member, "/api/site/logs?site=nusa-s-bbbbbbbbbb&kind=access").Code; code != http.StatusNotFound {
+		t.Fatalf("member logs on other site = %d", code)
+	}
 
 	if response := mfaRequest(handler, owner, "/api/users", `{"action":"update","username":"dev.one","sites":[],"disabled":true}`); response.Code != http.StatusNoContent {
 		t.Fatalf("disable member = %d: %s", response.Code, response.Body.String())

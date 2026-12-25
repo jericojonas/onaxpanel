@@ -33,6 +33,16 @@ type managedSiteView struct {
 	SFTPUser      string    `json:"sftp_user"`
 	SFTPKey       string    `json:"sftp_key_fingerprint,omitempty"`
 	CreatedAt     time.Time `json:"created_at"`
+
+	Suspended       bool                  `json:"suspended"`
+	PHPVersion      string                `json:"php_version"`
+	Package         string                `json:"package"`
+	Subdomains      []managed.Subdomain   `json:"subdomains"`
+	Redirects       []managed.Redirect    `json:"redirects"`
+	FrontController bool                  `json:"front_controller"`
+	Cron            []managed.CronJob     `json:"cron"`
+	Backup          *managed.BackupPolicy `json:"backup,omitempty"`
+	Git             *managed.GitSource    `json:"git,omitempty"`
 }
 
 func siteView(site managed.Site) managedSiteView {
@@ -40,7 +50,24 @@ func siteView(site managed.Site) managedSiteView {
 		Name: site.Name, Domain: site.Domain, Aliases: append([]string{}, site.Aliases...), PHP: site.PHP,
 		HTTPSRedirect: site.HTTPSRedirect, CertExpires: site.CertExpires, HasCert: site.CertFile != "",
 		Database: site.Database, SFTPUser: site.Name, SFTPKey: site.SFTPKey, CreatedAt: site.CreatedAt,
+		Suspended: site.Suspended, PHPVersion: site.PHPRelease(), Package: packageName(site),
+		Subdomains: nonNil(site.Subdomains), Redirects: nonNil(site.Redirects), FrontController: site.FrontController,
+		Cron: nonNil(site.Cron), Backup: site.Backup, Git: site.Git,
 	}
+}
+
+func packageName(site managed.Site) string {
+	if site.Package == "" {
+		return managed.DefaultPackage
+	}
+	return site.Package
+}
+
+func nonNil[T any](items []T) []T {
+	if items == nil {
+		return []T{}
+	}
+	return items
 }
 
 func (h *Handler) hostingEnabled(w http.ResponseWriter) bool {
@@ -141,16 +168,19 @@ func (h *Handler) handleSites(w http.ResponseWriter, r *http.Request, actor prin
 			return
 		}
 		var input struct {
-			Domain  string   `json:"domain"`
-			Aliases []string `json:"aliases"`
-			PHP     bool     `json:"php"`
+			Domain     string   `json:"domain"`
+			Aliases    []string `json:"aliases"`
+			PHP        bool     `json:"php"`
+			Package    string   `json:"package"`
+			PHPVersion string   `json:"php_version"`
 		}
 		if !decodeJSON(w, r, &input) {
 			h.writeError(w, http.StatusBadRequest, "Format permintaan tidak valid.")
 			return
 		}
 		var site managed.Site
-		err := h.callAgent(r, actor, agentShortTimeout, agentapi.Request{Op: "site.create", Domain: input.Domain, Aliases: input.Aliases, PHP: input.PHP}, nil, &site)
+		options, _ := json.Marshal(map[string]string{"package": input.Package, "php_version": input.PHPVersion})
+		err := h.callAgent(r, actor, agentShortTimeout, agentapi.Request{Op: "site.create", Domain: input.Domain, Aliases: input.Aliases, PHP: input.PHP, Payload: options}, nil, &site)
 		h.audit(r, actor, "site.create", input.Domain, outcomeOf(err))
 		if err != nil {
 			h.agentError(w, err)
@@ -439,7 +469,8 @@ func (h *Handler) handleAudit(w http.ResponseWriter, r *http.Request) {
 
 // isOwnerOnlyPath lists endpoints that team members must never reach.
 func isOwnerOnlyPath(p string) bool {
-	if strings.HasPrefix(p, "/api/dns/") || strings.HasPrefix(p, "/api/mfa/") || strings.HasPrefix(p, "/api/restore") {
+	if strings.HasPrefix(p, "/api/dns/") || strings.HasPrefix(p, "/api/mfa/") || strings.HasPrefix(p, "/api/restore") ||
+		strings.HasPrefix(p, "/api/server/") || p == "/api/packages" {
 		return true
 	}
 	switch p {

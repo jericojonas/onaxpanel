@@ -433,47 +433,70 @@ func (a *agent) restoreSite(request agentapi.Request) (restoreResult, error) {
 		}
 	}
 
-	if err := os.MkdirAll(preRestoreDir, 0700); err != nil {
+	return a.applyRestore(site, staging, restoredHome, restoredDump, request.RestoreFiles, request.RestoreDatabase)
+}
+
+// restoreFromArchive restores a per-site backup created by archiveSite. The
+// caller must hold a.mu.
+func (a *agent) restoreFromArchive(site managed.Site, archive string, files, database bool) (restoreResult, error) {
+	if !files && !database {
+		return restoreResult{}, userError("Pilih file dan/atau database untuk dipulihkan.")
+	}
+	if database && site.Database == "" {
+		return restoreResult{}, userError("Website belum memiliki database.")
+	}
+	if err := checkManagedStorage(); err != nil {
 		return restoreResult{}, err
 	}
-	stamp := time.Now().UTC().Format("20060102T150405Z")
-	work, err := os.MkdirTemp(preRestoreDir, ".work-")
+	staging, err := os.MkdirTemp(managed.SitesRoot, ".restore-")
 	if err != nil {
 		return restoreResult{}, err
 	}
-	defer os.RemoveAll(work)
-	if request.RestoreDatabase {
-		dump, err := os.OpenFile(filepath.Join(work, "database.sql"), os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
-		if err != nil {
-			return restoreResult{}, err
-		}
-		command := exec.Command("/usr/bin/mariadb-dump", "--no-defaults", "--protocol=socket", "--user=root",
-			"--single-transaction", "--routines", "--triggers", site.Database)
-		command.Stdout = dump
-		dumpErr := command.Run()
-		dump.Close()
-		if dumpErr != nil {
-			return restoreResult{}, fmt.Errorf("dump current database: %w", dumpErr)
+	defer os.RemoveAll(staging)
+	if err := os.Chmod(staging, 0700); err != nil {
+		return restoreResult{}, err
+	}
+	if _, err := run(60*time.Minute, "/usr/bin/tar", "--extract", "--gzip", "--file", archive, "--directory", staging,
+		"--no-same-owner", "--no-overwrite-dir"); err != nil {
+		a.logger.Printf("extract %s: %v", archive, err)
+		return restoreResult{}, userError("Arsip backup tidak dapat dibaca.")
+	}
+	restoredHome := filepath.Join(staging, site.Name)
+	restoredDump := filepath.Join(staging, "database.sql")
+	if files {
+		if info, err := os.Lstat(filepath.Join(restoredHome, "public")); err != nil || !info.IsDir() {
+			return restoreResult{}, userError("Backup ini tidak berisi file website.")
 		}
 	}
-	archive := filepath.Join(preRestoreDir, fmt.Sprintf("%s-%s-%s.tar.gz", site.Domain, site.Name, stamp))
-	if _, err := run(30*time.Minute, "/usr/bin/tar", "--create", "--gzip", "--file", archive, "--acls",
-		"-C", managed.SitesRoot, site.Name, "-C", work, "."); err != nil {
-		os.Remove(archive)
+	if database {
+		if info, err := os.Lstat(restoredDump); err != nil || !info.Mode().IsRegular() {
+			return restoreResult{}, userError("Backup ini tidak berisi database.")
+		}
+	}
+	return a.applyRestore(site, staging, restoredHome, restoredDump, files, database)
+}
+
+// applyRestore archives the current state, then swaps in the staged files
+// and/or imports the staged database dump.
+func (a *agent) applyRestore(site managed.Site, staging, restoredHome, restoredDump string, restoreFiles, restoreDatabase bool) (restoreResult, error) {
+	home := managed.HomeDir(site.Name)
+	archive, err := archiveSite(site, preRestoreDir)
+	if err != nil {
 		return restoreResult{}, fmt.Errorf("archive current site: %w", err)
 	}
-	os.Chmod(archive, 0600)
 	result := restoreResult{Archive: archive}
 
 	if site.PHP {
 		run(time.Minute, "/usr/bin/systemctl", "stop", fpmUnit(site.Name))
-		defer run(time.Minute, "/usr/bin/systemctl", "start", fpmUnit(site.Name))
+		if !site.Suspended {
+			defer run(time.Minute, "/usr/bin/systemctl", "start", fpmUnit(site.Name))
+		}
 	}
 	gid, err := lookupGID(site.Name)
 	if err != nil {
 		return result, err
 	}
-	if request.RestoreFiles {
+	if restoreFiles {
 		for _, area := range []string{"public", "private"} {
 			current := filepath.Join(home, area)
 			old := filepath.Join(staging, "old-"+area)
@@ -508,7 +531,7 @@ func (a *agent) restoreSite(request agentapi.Request) (restoreResult, error) {
 		}
 		result.Files = true
 	}
-	if request.RestoreDatabase {
+	if restoreDatabase {
 		statement := fmt.Sprintf("DROP DATABASE IF EXISTS `%[1]s`; CREATE DATABASE `%[1]s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT %[2]s ON `%[1]s`.* TO '%[3]s'@'localhost';",
 			site.Database, databaseGrants, site.Name)
 		if err := rootSQL(statement); err != nil {

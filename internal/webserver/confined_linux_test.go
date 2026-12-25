@@ -226,3 +226,44 @@ func TestConfinedPHPUsesContainerPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestManagedSiteSuspendRedirectAndFrontController(t *testing.T) {
+	root := makeSiteRoot(t, "public")
+	server, err := NewServer(Config{Listen: ":8080", MaxRequestBodyBytes: 1 << 20, Sites: []Site{{Hosts: []string{"static.example"}, Root: makeSiteRoot(t, "static")}}}, log.New(io.Discard, "", 0), "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	uid := uint32(1000)
+	site := Site{Hosts: []string{"app.example"}, Root: root, ConfinedFiles: true, Name: "acct",
+		Redirects: []Redirect{{From: "/go", To: "/index.html", Code: http.StatusFound}}}
+	if problems := server.SetManagedSites([]Site{site}); len(problems) != 0 {
+		t.Fatal(problems)
+	}
+	get := func(target string) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://app.example"+target, nil))
+		return response
+	}
+	if response := get("/go"); response.Code != http.StatusFound || response.Header().Get("Location") != "/index.html" {
+		t.Fatalf("redirect = %d %q", response.Code, response.Header().Get("Location"))
+	}
+	if response := get("/missing"); response.Code != http.StatusNotFound {
+		t.Fatalf("missing without front controller = %d", response.Code)
+	}
+	site.FrontController, site.PHPFpmSocket, site.PHPFpmPeerUID, site.PHPFpmRoot = true, filepath.Join(t.TempDir(), "none.sock"), &uid, root
+	if err := os.WriteFile(filepath.Join(root, "index.php"), []byte("<?php"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	server.SetManagedSites([]Site{site})
+	if response := get("/missing"); response.Code != http.StatusBadGateway {
+		t.Fatalf("front controller should reach PHP, got %d", response.Code)
+	}
+	if response := get("/.env"); response.Code != http.StatusNotFound {
+		t.Fatalf("hidden path must stay hidden, got %d", response.Code)
+	}
+	site.Suspended = true
+	server.SetManagedSites([]Site{site})
+	if response := get("/index.html"); response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("suspended = %d", response.Code)
+	}
+}

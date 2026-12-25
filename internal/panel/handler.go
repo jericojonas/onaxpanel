@@ -264,12 +264,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/api/sites", "/api/sites/delete", "/api/sites/status",
 		"/api/files", "/api/files/upload", "/api/files/download",
 		"/api/databases", "/api/ssl/issue", "/api/sftp/key", "/api/restore", "/api/restore/snapshots",
-		"/api/users", "/api/audit", "/api/admin-ips":
+		"/api/users", "/api/audit", "/api/admin-ips",
+		"/api/site/config", "/api/site/logs", "/api/site/backups", "/api/site/backups/download",
+		"/api/server/processes", "/api/server/services", "/api/server/php", "/api/packages":
 		actor, ok := h.authorize(w, r)
 		if !ok {
 			return
 		}
 		switch {
+		case isFeaturePath(r.URL.Path):
+			h.handleFeatures(w, r, actor)
 		case strings.HasPrefix(r.URL.Path, "/api/sites"):
 			h.handleSites(w, r, actor)
 		case strings.HasPrefix(r.URL.Path, "/api/files"):
@@ -588,7 +592,7 @@ func (h *Handler) memberDashboard(actor principal) dashboardResponse {
 			if actor.canAccess(site.Name) {
 				php := "Statis"
 				if site.PHP {
-					php = "PHP 8.3"
+					php = "PHP " + site.PHPRelease()
 				}
 				sites = append(sites, siteStatus{Domain: site.Domain, PHP: php, Status: "online"})
 			}

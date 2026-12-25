@@ -126,9 +126,41 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 			aliases = append(aliases, normalized)
 		}
 	}
+	var options struct {
+		Package    string `json:"package"`
+		PHPVersion string `json:"php_version"`
+	}
+	if len(request.Payload) > 0 {
+		if err := decodePayload(request, &options); err != nil {
+			return managed.Site{}, err
+		}
+	}
+	if options.Package == managed.DefaultPackage {
+		options.Package = ""
+	}
+	if options.PHPVersion == managed.DefaultPHPVersion || !request.PHP {
+		options.PHPVersion = ""
+	}
+	if !managed.ValidPHPVersion(options.PHPVersion) {
+		return managed.Site{}, userError("Versi PHP tidak valid.")
+	}
+	if options.PHPVersion != "" {
+		if _, err := os.Stat("/usr/sbin/php-fpm" + options.PHPVersion); err != nil {
+			return managed.Site{}, userError("PHP %s belum terpasang di server.", options.PHPVersion)
+		}
+	}
 	registry, err := a.loadRegistry()
 	if err != nil {
 		return managed.Site{}, err
+	}
+	if options.Package != "" {
+		found := false
+		for _, plan := range registry.Packages {
+			found = found || plan.Name == options.Package
+		}
+		if !found {
+			return managed.Site{}, userError("Paket tidak ditemukan.")
+		}
 	}
 	if len(registry.Sites) >= managed.MaxSites {
 		return managed.Site{}, userError("Batas jumlah website tercapai.")
@@ -142,7 +174,7 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 			return managed.Site{}, userError("Domain %s sudah dipakai konfigurasi server.", host)
 		}
 		for _, existing := range registry.Sites {
-			for _, used := range existing.Hosts() {
+			for _, used := range existing.AllHosts() {
 				if used == host {
 					return managed.Site{}, userError("Domain %s sudah terdaftar.", host)
 				}
@@ -256,7 +288,7 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 	}
 
 	if request.PHP {
-		if err := writeFPMConfig(account); err != nil {
+		if err := writeFPMConfig(account, managed.BuiltinPackage); err != nil {
 			return managed.Site{}, err
 		}
 		undo.add(func() { os.Remove(filepath.Join(fpmConfigDir, account+".conf")) })
@@ -270,12 +302,24 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 	}
 
 	site := managed.Site{
-		Name:      account,
-		Domain:    domain,
-		Aliases:   aliases,
-		UID:       uid,
-		PHP:       request.PHP,
-		CreatedAt: time.Now().UTC(),
+		Name:       account,
+		Domain:     domain,
+		Aliases:    aliases,
+		UID:        uid,
+		PHP:        request.PHP,
+		CreatedAt:  time.Now().UTC(),
+		PHPVersion: options.PHPVersion,
+		Package:    options.Package,
+	}
+	if plan := registry.PackageFor(site); site.Package != "" || site.PHPVersion != "" {
+		undo.add(func() { os.RemoveAll(filepath.Dir(fpmDropin(account))) })
+		if err := applyQuota(site, plan); err != nil {
+			return managed.Site{}, err
+		}
+		if err := a.applyPHPRuntime(site, plan); err != nil {
+			a.logger.Printf("create %s: apply plan: %v", account, err)
+			return managed.Site{}, userError("Paket atau versi PHP gagal diterapkan; pembuatan website dibatalkan.")
+		}
 	}
 	registry.Sites = append(registry.Sites, site)
 	if err := a.saveRegistry(registry); err != nil {
@@ -301,7 +345,7 @@ func waitForSocket(path string, timeout time.Duration) error {
 	return fmt.Errorf("socket %s did not appear", path)
 }
 
-func writeFPMConfig(account string) error {
+func writeFPMConfig(account string, plan managed.Package) error {
 	if err := os.MkdirAll(fpmConfigDir, 0755); err != nil {
 		return err
 	}
@@ -318,7 +362,7 @@ listen = %[2]s
 listen.mode = 0660
 listen.acl_users = nusaweb
 pm = ondemand
-pm.max_children = 6
+pm.max_children = %[4]d
 pm.process_idle_timeout = 30s
 pm.max_requests = 500
 request_terminate_timeout = 120s
@@ -335,9 +379,9 @@ php_admin_value[sys_temp_dir] = %[3]s/tmp
 php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec,pcntl_fork,dl
 php_admin_flag[allow_url_include] = off
 php_admin_flag[expose_php] = off
-php_admin_value[memory_limit] = 256M
-php_admin_value[upload_max_filesize] = 64M
-php_admin_value[post_max_size] = 64M
+php_admin_value[memory_limit] = %[5]dM
+php_admin_value[upload_max_filesize] = %[6]dM
+php_admin_value[post_max_size] = %[6]dM
 php_admin_value[max_execution_time] = 120
 php_admin_value[pcre.jit] = 0
 php_admin_value[opcache.jit] = disable
@@ -346,7 +390,7 @@ php_admin_value[pdo_mysql.default_socket] = /run/mysqld/mysqld.sock
 php_admin_value[error_log] = %[3]s/private/php-error.log
 php_admin_flag[log_errors] = on
 php_admin_flag[display_errors] = off
-`, account, managed.FPMSocket(account), home)
+`, account, managed.FPMSocket(account), home, plan.Workers, plan.PHPMemoryMB, plan.UploadMB)
 	path := filepath.Join(fpmConfigDir, account+".conf")
 	temp := path + ".tmp"
 	if err := os.WriteFile(temp, []byte(config), 0644); err != nil {
@@ -438,6 +482,11 @@ func (a *agent) deleteSite(request agentapi.Request) error {
 	if err := os.Remove(filepath.Join(fpmConfigDir, site.Name+".conf")); err != nil && !errors.Is(err, os.ErrNotExist) {
 		note(err)
 	}
+	if err := os.RemoveAll(filepath.Dir(fpmDropin(site.Name))); err != nil {
+		note(err)
+	} else if site.PHP {
+		run(time.Minute, "/usr/bin/systemctl", "daemon-reload")
+	}
 	if site.Database != "" {
 		note(dropDatabase(site))
 	}
@@ -480,6 +529,10 @@ func (a *agent) siteStatus(request agentapi.Request) (siteStatus, error) {
 	if err != nil {
 		return siteStatus{}, err
 	}
+	return a.siteStatusFor(site)
+}
+
+func (a *agent) siteStatusFor(site managed.Site) (siteStatus, error) {
 	var status siteStatus
 	output, err := run(20*time.Second, "/usr/sbin/xfs_quota", "-x", "-c", fmt.Sprintf("quota -u -N -b -i -v %d", site.UID), managed.SitesRoot)
 	if err == nil {

@@ -88,6 +88,7 @@ func main() {
 		listener.Close()
 	}()
 	go a.repairLoop(ctx)
+	go a.scheduleLoop(ctx)
 	logger.Printf("listening on %s for uid %d", *socket, uid)
 	for {
 		conn, err := listener.Accept()
@@ -167,7 +168,9 @@ func (a *agent) handle(conn *net.UnixConn) {
 	if err != nil {
 		outcome = "error: " + err.Error()
 	}
-	if request.Op != "files.list" && request.Op != "site.status" && request.Op != "restore.snapshots" {
+	switch request.Op {
+	case "files.list", "site.status", "restore.snapshots", "site.logs", "backup.list", "server.processes", "server.services", "php.versions":
+	default:
 		a.logger.Printf("op=%s actor=%q site=%q path=%q outcome=%q duration=%s", request.Op, request.Actor, request.Site, request.Path, outcome, time.Since(started).Round(time.Millisecond))
 	}
 	if err != nil {
@@ -237,6 +240,50 @@ func (a *agent) dispatch(request agentapi.Request, body io.Reader) (any, *sizedS
 		return data, nil, err
 	case "restore.site":
 		data, err := a.restoreSite(request)
+		return data, nil, err
+	case "site.suspend":
+		data, err := a.suspendSite(request)
+		return data, nil, err
+	case "site.hosts":
+		data, err := a.setHosts(request)
+		return data, nil, err
+	case "site.rewrite":
+		data, err := a.setRewrite(request)
+		return data, nil, err
+	case "site.php":
+		data, err := a.setPHPVersion(request)
+		return data, nil, err
+	case "site.package":
+		data, err := a.setSitePackage(request)
+		return data, nil, err
+	case "site.logs":
+		data, err := a.siteLogs(request)
+		return data, nil, err
+	case "packages.set":
+		data, err := a.setPackages(request)
+		return data, nil, err
+	case "php.versions":
+		data, err := a.phpVersions(request)
+		return data, nil, err
+	case "cron.set":
+		data, err := a.setCron(request)
+		return data, nil, err
+	case "git.set":
+		data, err := a.setGit(request)
+		return data, nil, err
+	case "git.key":
+		data, err := a.gitKey(request)
+		return data, nil, err
+	case "git.deploy":
+		data, err := a.gitDeploy(request)
+		return data, nil, err
+	case "backup.list", "backup.get", "backup.now", "backup.delete", "backup.set", "backup.restore":
+		return a.siteBackups(request)
+	case "server.processes":
+		data, err := a.processes(request)
+		return data, nil, err
+	case "server.services", "server.service":
+		data, err := a.services(request)
 		return data, nil, err
 	default:
 		return nil, nil, userError("Operasi tidak dikenal.")

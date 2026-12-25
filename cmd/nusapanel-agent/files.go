@@ -308,6 +308,19 @@ func workerDispatch(request workerRequest, body io.Reader) (any, *os.File, error
 			return nil, nil, userError("Hanya file biasa hingga 512 MB yang dapat diunduh.")
 		}
 		return nil, file, nil
+	case "files.tail":
+		name, err := cleanSitePath(request.Path, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		fd, err := openBeneath(home, name, unix.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+		if err != nil {
+			return nil, nil, err
+		}
+		file := os.NewFile(uintptr(fd), path.Base(name))
+		defer file.Close()
+		text, err := tailFile(file, 200)
+		return map[string]string{"text": text}, nil, err
 	case "files.extract":
 		count, err := extractZip(home, request.Path)
 		return map[string]int{"files": count}, nil, err

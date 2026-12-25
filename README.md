@@ -126,6 +126,28 @@ Website baru dibuat dari menu **Website** oleh pemilik (2FA wajib). Panel tidak 
 
 File deploy terkait: `deploy/nusapanel-agent.service`, `deploy/nusapanel-fpm@.service`, `deploy/sshd-nusapanel-sftp.conf` (ke `/etc/ssh/sshd_config.d/`), `deploy/nusapanel-tmpfiles.conf` (ke `/etc/tmpfiles.d/nusapanel.conf`), dan bagian `managed` pada `deploy/web.json`.
 
+## Menu & fitur hosting (v0.5, tata letak mirip CyberPanel)
+
+Menu samping: **UTAMA** (Dashboard) · **HOSTING** (Websites, Paket, Database, DNS, SSL, File, Backup) · **ADMINISTRASI** (Server: status layanan, proses, versi PHP; Keamanan; Pengguna) · **AKUN** (Profil & 2FA). Kotak pencarian di bagian atas (Ctrl/⌘ K) mencari menu dan website; tombol ◐ mengganti mode gelap/terang.
+
+Halaman **Kelola** website memiliki tab:
+
+| Tab | Isi | Siapa |
+|---|---|---|
+| Ringkasan | Pintasan ke semua fitur, tangguhkan/aktifkan website (HTTP 503, PHP dan cron dihentikan, data utuh) | Tangguhkan: pemilik |
+| Domain | Alias dan subdomain (subdomain → `public/<folder>`) | Pemilik |
+| Konfigurasi | Versi PHP dan paket (pemilik); redirect 301/302/307/308 dan *front controller* `/index.php` | Pemilik / anggota |
+| Log | Log akses, error (≥500), PHP, cron & Git (200 baris terakhir) | Pemilik / anggota |
+| Cron | Hingga 10 job (format cron 5 kolom, zona waktu server — UTC pada droplet bawaan), dijalankan agent per menit di sandbox UID situs | Pemilik / anggota |
+| Git | Repositori HTTPS/SSH, *deploy key* per situs, tombol deploy (`git` di sandbox UID situs) | Pemilik / anggota |
+| Backup | Backup lokal per situs (`/var/backups/nusapanel/sites/<akun>`), unduh, pulihkan, hapus, jadwal harian/mingguan pukul 03:15 waktu server (simpan 1–7) | Pulihkan/hapus/jadwal: pemilik |
+
+- **Paket** (pemilik): batas disk, inode, memori PHP, worker, dan unggah per website. Paket `default` bawaan tidak dapat diubah; mengubah paket yang dipakai langsung menerapkan batas baru.
+- **Server → Proses / Status layanan / Versi PHP** (pemilik): daftar proses (refresh 5 detik), start/stop/restart untuk layanan dalam daftar aman (nusaweb, agent, dan WireGuard hanya baca), dan jumlah website per versi PHP.
+- **Versi PHP tambahan** opsional: `sudo NUSA_PHP_VERSIONS="8.2 8.4" bash install.sh update` memasang PHP dari PPA `ondrej/php` (pihak ketiga). Pool global `phpX.Y-fpm` dimatikan; setiap website tetap memakai pool terisolasinya sendiri.
+- Cron dan Git berjalan sebagai unit `systemd-run` sementara dengan UID situs, hanya dapat menulis folder situs, tanpa akses localhost/jaringan privat.
+- Log akses engine ditulis ke `/var/log/nusaweb/<akun>.access.log` dan `.error.log` (rotasi 20 MB).
+
 ## Backup VPS
 
 Unit `deploy/nusapanel-backup.service` dan timer-nya menggunakan restic untuk menyimpan backup terenkripsi di DigitalOcean Spaces setiap hari. Backup mencakup file situs dan panel, konfigurasi layanan dan WireGuard, sertifikat, binary server, dump seluruh database MariaDB, metadata akun OS (`/etc/passwd`, `/etc/group`, `/etc/subuid`, `/etc/subgid`), `/etc/fstab`, serta helper dan registrasi situs jika tersedia. Metadata akun adalah bahan rekonstruksi, bukan file yang aman untuk ditimpa langsung pada mesin pemulihan; UID dan konfigurasi kuota harus dipulihkan secara terencana. Berkas kredensial Spaces dan kata sandi repository di `/etc/nusapanel/backup` tidak disertakan. Dump database adalah snapshot transaksional untuk tabel yang menggunakan engine transaksional. Jika konfigurasi sumber backup berubah, verifikasi status dan log `nusapanel-backup.service`; keberhasilan proses lama tidak membuktikan bahwa jalur metadata baru sudah tercakup.
