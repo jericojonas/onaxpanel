@@ -100,19 +100,18 @@ function navigate(page) {
   const target = document.querySelector(`#page-${page}`);
   if (!target) return;
   pageViews.forEach((view) => view.classList.toggle('active', view === target));
-  let activeLink = null;
-  document.querySelectorAll('.nav-link[data-page]').forEach((link) => {
-    const active = link.dataset.page === page && !link.dataset.intent;
+  const hub = target.dataset.hub || page;
+  document.querySelectorAll('.side-nav .nav-link[data-page]').forEach((link) => {
+    const active = link.dataset.page === hub;
     link.classList.toggle('active', active);
-    if (active) {
-      link.setAttribute('aria-current', 'page');
-      activeLink = link;
-    } else link.removeAttribute('aria-current');
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
-  const group = activeLink?.closest('.nav-group');
-  document.querySelectorAll('.nav-group').forEach((item) => item.classList.toggle('has-active', item === group));
-  if (group) group.open = true;
-  document.querySelector('#breadcrumb-group').textContent = group?.dataset.group || 'NusaPanel';
+  const hubView = target.dataset.hub ? document.querySelector(`#page-${target.dataset.hub}`) : null;
+  const crumb = document.querySelector('#breadcrumb-group');
+  crumb.textContent = hubView?.dataset.title || 'NusaPanel';
+  if (target.dataset.hub) crumb.dataset.page = target.dataset.hub;
+  else delete crumb.dataset.page;
   document.querySelector('#breadcrumb-current').textContent = target.dataset.title;
   if (window.location.hash !== `#${page}`) history.replaceState(null, '', `#${page}`);
   if (page === 'domains') refreshDNS();
@@ -131,6 +130,15 @@ function humanBytes(value) {
     unit += 1;
   }
   return `${size.toLocaleString('id-ID', { maximumFractionDigits: 1 })} ${units[unit]}`;
+}
+
+function formatUptime(seconds) {
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (days) return `${days} hari ${hours} jam`;
+  if (hours) return `${hours} jam ${minutes} menit`;
+  return `${minutes} menit`;
 }
 
 function renderUsage(name, usage) {
@@ -194,7 +202,7 @@ function renderDashboard(data) {
   dashboard = data;
   if (!data.memory) {
     document.querySelector('#metric-websites').innerHTML = `${String(data.sites.length).padStart(2, '0')} <small>website</small>`;
-    document.querySelector('#website-count').textContent = String(data.sites.length);
+    if (!window.nusaHosting?.state.sites.length) document.querySelector('#website-count').textContent = String(data.sites.length);
     document.querySelector('#dashboard-sites').innerHTML = renderSiteRows(data.sites.slice(0, 4));
     renderSites();
     return;
@@ -207,7 +215,7 @@ function renderDashboard(data) {
   renderUsage('memory', data.memory);
   renderUsage('disk', data.disk);
   document.querySelector('#metric-websites').innerHTML = `${String(data.sites.length).padStart(2, '0')} <small>website</small>`;
-  document.querySelector('#website-count').textContent = String(data.sites.length);
+  if (!window.nusaHosting?.state.sites.length) document.querySelector('#website-count').textContent = String(data.sites.length);
   document.querySelector('#website-health').textContent = 'Dibaca dari konfigurasi server';
   document.querySelector('#dashboard-sites').innerHTML = renderSiteRows(data.sites.slice(0, 4));
   renderSites();
@@ -215,6 +223,10 @@ function renderDashboard(data) {
   document.querySelector('#hostname-value').textContent = data.hostname;
   document.querySelector('#settings-hostname').textContent = data.hostname;
   document.querySelector('#sidebar-hostname').textContent = data.hostname;
+  const ip = document.querySelector('#sidebar-ip');
+  ip.textContent = data.server_ip || '—';
+  ip.hidden = !data.server_ip;
+  if (data.uptime_seconds) document.querySelector('#sidebar-uptime').textContent = `Aktif ${formatUptime(data.uptime_seconds)}`;
   document.querySelectorAll('.footer-hostname').forEach((item) => { item.textContent = data.hostname; });
   document.querySelector('#settings-os').textContent = 'Ubuntu · Linux';
   document.querySelector('#server-date').textContent = new Intl.DateTimeFormat('id-ID', {
@@ -661,6 +673,7 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   navigate(pageLink.dataset.page);
   if (pageLink.dataset.intent === 'create') window.nusaHosting?.openCreate();
+  else if (pageLink.dataset.intent) document.dispatchEvent(new CustomEvent('nusa:intent', { detail: pageLink.dataset.intent }));
 });
 
 async function initialize() {

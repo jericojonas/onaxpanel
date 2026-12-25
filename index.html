@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101827">
     <title>NusaPanel — Hosting Control Panel</title>
-    <link rel="stylesheet" href="styles.css?v=0.5.0">
-    <script src="app.js?v=0.5.0" defer></script>
-    <script src="hosting.js?v=0.5.0" defer></script>
-    <script src="features.js?v=0.5.0" defer></script>
+    <link rel="stylesheet" href="styles.css?v=0.6.0">
+    <script src="app.js?v=0.6.0" defer></script>
+    <script src="hosting.js?v=0.6.0" defer></script>
+    <script src="features.js?v=0.6.0" defer></script>
   </head>
   <body>
     <section class="login-screen" id="login-screen" aria-labelledby="login-title">
@@ -37,67 +37,25 @@
           <span><strong>NusaPanel</strong><small>HOSTING CONTROL</small></span>
         </a>
 
-        <div class="server-picker">
+        <div class="server-picker server-card">
           <span class="server-dot"></span>
-          <span class="server-copy"><strong id="sidebar-hostname">nusapanel-sgp1</strong><small>Ubuntu 24.04 · SGP</small></span>
-          <span class="chevron">⌄</span>
+          <span class="server-copy"><strong id="sidebar-hostname">nusapanel-sgp1</strong><small id="sidebar-uptime">Ubuntu 24.04 · SGP</small></span>
+          <button class="server-ip" id="sidebar-ip" type="button" title="Salin IP server" data-owner-only hidden>—</button>
         </div>
 
         <nav class="main-nav side-nav" aria-label="Menu utama">
-          <p class="nav-heading">UTAMA</p>
+          <p class="nav-heading">HOSTING</p>
           <a class="nav-link nav-top" href="#dashboard" data-page="dashboard"><span class="nav-icon">◫</span>Dashboard</a>
-
-          <p class="nav-heading nav-heading-spaced">HOSTING</p>
-          <details class="nav-group" name="nav" data-group="Websites">
-            <summary><span class="nav-icon">▤</span>Websites <span class="nav-count" id="website-count">0</span></summary>
-            <a class="nav-link nav-sub" href="#websites" data-page="websites" data-intent="create" data-owner-only>Buat website</a>
-            <a class="nav-link nav-sub" href="#websites" data-page="websites">Daftar website</a>
-            <a class="nav-link nav-sub" href="#websites" data-page="websites" data-intent="suspend" data-owner-only>Tangguhkan / aktifkan</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="Paket" data-owner-only>
-            <summary><span class="nav-icon">▧</span>Paket</summary>
-            <a class="nav-link nav-sub" href="#packages" data-page="packages">Daftar paket</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="Database">
-            <summary><span class="nav-icon">▦</span>Database</summary>
-            <a class="nav-link nav-sub" href="#databases" data-page="databases">Daftar database</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="DNS" data-owner-only>
-            <summary><span class="nav-icon">◎</span>DNS</summary>
-            <a class="nav-link nav-sub" href="#domains" data-page="domains">Zona &amp; record DNS</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="SSL">
-            <summary><span class="nav-icon">◇</span>SSL</summary>
-            <a class="nav-link nav-sub" href="#ssl" data-page="ssl">Kelola SSL</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="File">
-            <summary><span class="nav-icon">▢</span>File</summary>
-            <a class="nav-link nav-sub" href="#files" data-page="files">Manajer file</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="Backup" data-owner-only>
-            <summary><span class="nav-icon">⟲</span>Backup</summary>
-            <a class="nav-link nav-sub" href="#restore" data-page="restore">Backup server &amp; pemulihan</a>
-          </details>
-
-          <p class="nav-heading nav-heading-spaced" data-owner-only>ADMINISTRASI</p>
-          <details class="nav-group" name="nav" data-group="Server" data-owner-only>
-            <summary><span class="nav-icon">⌘</span>Server</summary>
-            <a class="nav-link nav-sub" href="#services" data-page="services">Status layanan</a>
-            <a class="nav-link nav-sub" href="#processes" data-page="processes">Proses (top)</a>
-            <a class="nav-link nav-sub" href="#php" data-page="php">Versi PHP</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="Keamanan" data-owner-only>
-            <summary><span class="nav-icon">⛨</span>Keamanan</summary>
-            <a class="nav-link nav-sub" href="#admin-ips" data-page="admin-ips">IP akses panel</a>
-            <a class="nav-link nav-sub" href="#audit" data-page="audit">Log audit</a>
-          </details>
-          <details class="nav-group" name="nav" data-group="Pengguna" data-owner-only>
-            <summary><span class="nav-icon">☺</span>Pengguna</summary>
-            <a class="nav-link nav-sub" href="#team" data-page="team">Akun tim</a>
-          </details>
+          <a class="nav-link nav-top" href="#hub-websites" data-page="hub-websites"><span class="nav-icon">▤</span>Websites <span class="nav-count" id="website-count">0</span></a>
+          <a class="nav-link nav-top" href="#hub-databases" data-page="hub-databases"><span class="nav-icon">▦</span>Database &amp; SFTP</a>
+          <a class="nav-link nav-top" href="#hub-backups" data-page="hub-backups" data-owner-only><span class="nav-icon">⟲</span>Backup</a>
 
           <p class="nav-heading nav-heading-spaced">AKUN</p>
-          <a class="nav-link nav-top" href="#settings" data-page="settings"><span class="nav-icon">⚙</span>Profil &amp; 2FA</a>
+          <a class="nav-link nav-top" href="#hub-users" data-page="hub-users"><span class="nav-icon">☺</span>Pengguna &amp; Paket</a>
+
+          <p class="nav-heading nav-heading-spaced">ADMINISTRASI</p>
+          <a class="nav-link nav-top" href="#hub-server" data-page="hub-server" data-owner-only><span class="nav-icon">⌘</span>Server</a>
+          <a class="nav-link nav-top" href="#hub-security" data-page="hub-security"><span class="nav-icon">⛨</span>Keamanan &amp; SSL</a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -131,7 +89,13 @@
         <section class="page-view active" id="page-dashboard" data-title="Dashboard">
           <div class="page-heading">
             <div><p class="eyebrow" id="server-date">STATUS VPS</p><h1 id="dashboard-greeting">Selamat datang, Administrator</h1><p class="subtitle">Ringkasan aktual server dan layanan hosting Anda.</p></div>
-            <button class="button button-secondary" type="button" data-page="websites">Lihat website</button>
+            <div class="button-row"><button class="button button-primary" type="button" data-page="websites" data-intent="create" data-owner-only>+ Buat website</button><button class="button button-secondary" type="button" data-page="hub-backups" data-owner-only>Backup</button><button class="button button-secondary" type="button" data-page="websites">Lihat website</button></div>
+          </div>
+          <div class="stat-row count-row">
+            <a class="stat" href="#websites" data-page="websites"><span>Website</span><strong id="count-sites">—</strong></a>
+            <a class="stat" href="#databases" data-page="databases"><span>Database</span><strong id="count-databases">—</strong></a>
+            <a class="stat" href="#team" data-page="team" data-owner-only><span>Pengguna tim</span><strong id="count-users">—</strong></a>
+            <a class="stat" href="#packages" data-page="packages" data-owner-only><span>Paket</span><strong id="count-packages">—</strong></a>
           </div>
 
           <div class="metric-grid">
@@ -174,12 +138,144 @@
 
           <section class="panel activity-panel" data-owner-only>
             <div class="panel-heading"><div><h2>Aktivitas terbaru</h2><p>Peristiwa pada panel</p></div><button class="quiet-button" type="button">7 hari terakhir <span>⌄</span></button></div>
-            <div class="activity-empty"><span class="activity-mark">↗</span><div><strong>Riwayat tindakan</strong><p>Semua tindakan pengguna dicatat. Buka Keamanan → Log audit untuk melihat riwayat.</p></div></div>
+            <div class="activity-empty"><span class="activity-mark">↗</span><div><strong>Riwayat tindakan</strong><p>Semua tindakan pengguna dicatat. Buka Keamanan &amp; SSL → Log audit untuk melihat riwayat.</p></div></div>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-websites" data-title="Daftar website">
+        <section class="page-view" id="page-hub-websites" data-title="Websites">
+          <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Websites</h1><p class="subtitle">Buat, kelola, dan tangguhkan website beserta domain, file, dan SSL-nya.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">KELOLA WEBSITE</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#websites" data-page="websites"><span class="tile-icon">▤</span><strong>Daftar website</strong><small>Kelola, kunjungi, hapus</small></a>
+              <a class="tile hub-tile" href="#websites" data-page="websites" data-intent="create" data-owner-only><span class="tile-icon">＋</span><strong>Buat website</strong><small>Domain, PHP, paket</small></a>
+              <a class="tile hub-tile" href="#websites" data-page="websites" data-intent="suspend" data-owner-only><span class="tile-icon">⏸</span><strong>Tangguhkan / aktifkan</strong><small>Dari daftar website</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group">
+            <h2 class="hub-title">DOMAIN, FILE &amp; SSL</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#domains" data-page="domains" data-owner-only><span class="tile-icon">◎</span><strong>Zona DNS</strong><small>Record DigitalOcean</small></a>
+              <a class="tile hub-tile" href="#files" data-page="files"><span class="tile-icon">▢</span><strong>Manajer file</strong><small>Unggah, ekstrak, ubah</small></a>
+              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon">◇</span><strong>Kelola SSL</strong><small>Let's Encrypt</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-hub-databases" data-title="Database &amp; SFTP">
+          <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Database &amp; SFTP</h1><p class="subtitle">Database MariaDB dan akses SFTP tiap website.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">DATABASE</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#databases" data-page="databases"><span class="tile-icon">▦</span><strong>Daftar database</strong><small>Ekspor dan impor</small></a>
+              <a class="tile hub-tile" href="#databases" data-page="databases" data-intent="db-create"><span class="tile-icon">＋</span><strong>Buat database</strong><small>Satu per website</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group">
+            <h2 class="hub-title">SFTP</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#sftp-accounts" data-page="sftp-accounts"><span class="tile-icon">⇅</span><strong>Akun SFTP</strong><small>Pengguna dan kunci SSH</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-hub-backups" data-title="Backup" data-owner-only>
+          <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Backup</h1><p class="subtitle">Backup per website (buat, jadwal, pulihkan) dan snapshot server.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">BACKUP WEBSITE</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">⟲</span><strong>Buat backup</strong><small>Backup sekarang</small></a>
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">⏱</span><strong>Jadwal backup</strong><small>Harian / mingguan</small></a>
+              <a class="tile hub-tile" href="#site-backups" data-page="site-backups"><span class="tile-icon">↺</span><strong>Pulihkan backup</strong><small>Dari tab Backup website</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group">
+            <h2 class="hub-title">BACKUP SERVER</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#restore" data-page="restore"><span class="tile-icon">⛁</span><strong>Snapshot &amp; pemulihan</strong><small>Restic terenkripsi</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-hub-users" data-title="Pengguna &amp; Paket">
+          <div class="page-heading"><div><p class="eyebrow">AKUN</p><h1>Pengguna &amp; Paket</h1><p class="subtitle">Profil Anda, akun tim, dan paket hosting.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">PROFIL</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#settings" data-page="settings"><span class="tile-icon">⚙</span><strong>Profil &amp; 2FA</strong><small>Kata sandi, autentikator</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group" data-owner-only>
+            <h2 class="hub-title">PENGGUNA</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#team" data-page="team"><span class="tile-icon">☺</span><strong>Daftar pengguna</strong><small>Ubah akses, nonaktifkan</small></a>
+              <a class="tile hub-tile" href="#team" data-page="team" data-intent="team-create"><span class="tile-icon">＋</span><strong>Buat pengguna</strong><small>Akun tim + TOTP</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group" data-owner-only>
+            <h2 class="hub-title">PAKET</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#packages" data-page="packages"><span class="tile-icon">▧</span><strong>Daftar paket</strong><small>Ubah dan hapus</small></a>
+              <a class="tile hub-tile" href="#packages" data-page="packages" data-intent="package-create"><span class="tile-icon">＋</span><strong>Buat paket</strong><small>Kuota dan batas PHP</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-hub-server" data-title="Server" data-owner-only>
+          <div class="page-heading"><div><p class="eyebrow">ADMINISTRASI</p><h1>Server</h1><p class="subtitle">Layanan, proses, dan versi PHP di VPS.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">LAYANAN</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#services" data-page="services"><span class="tile-icon">◉</span><strong>Status layanan</strong><small>Mulai, hentikan, restart</small></a>
+              <a class="tile hub-tile" href="#processes" data-page="processes"><span class="tile-icon">⌁</span><strong>Proses (top)</strong><small>CPU dan memori</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group">
+            <h2 class="hub-title">PHP</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#php" data-page="php"><span class="tile-icon">php</span><strong>Versi PHP</strong><small>Terpasang dan dipakai</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-hub-security" data-title="Keamanan &amp; SSL">
+          <div class="page-heading"><div><p class="eyebrow">ADMINISTRASI</p><h1>Keamanan &amp; SSL</h1><p class="subtitle">Sertifikat SSL, IP akses panel, dan log audit.</p></div></div>
+          <section class="panel hub-group">
+            <h2 class="hub-title">SSL</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#ssl" data-page="ssl"><span class="tile-icon">◇</span><strong>Kelola SSL</strong><small>Sertifikat website</small></a>
+              <a class="tile hub-tile" href="#ssl" data-page="ssl" data-intent="tls-host" data-owner-only><span class="tile-icon">◈</span><strong>SSL hostname panel</strong><small>Sertifikat server</small></a>
+            </div>
+          </section>
+          <section class="panel hub-group" data-owner-only>
+            <h2 class="hub-title">AKSES PANEL</h2>
+            <div class="tile-grid">
+              <a class="tile hub-tile" href="#admin-ips" data-page="admin-ips"><span class="tile-icon">⛨</span><strong>IP akses panel</strong><small>Whitelist IP</small></a>
+              <a class="tile hub-tile" href="#audit" data-page="audit"><span class="tile-icon">☰</span><strong>Log audit</strong><small>200 tindakan terakhir</small></a>
+            </div>
+          </section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-sftp-accounts" data-hub="hub-databases" data-title="Akun SFTP">
+          <div class="page-heading"><div><p class="eyebrow">DATABASE &amp; SFTP</p><h1>Akun SFTP</h1><p class="subtitle">Setiap website punya satu akun SFTP. Masuk lewat IP WireGuard VPS, port 22, hanya dengan kunci SSH.</p></div></div>
+          <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>PENGGUNA SFTP</th><th>KUNCI SSH</th><th>AKSI</th></tr></thead><tbody id="sftp-account-rows"></tbody></table></div></section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-site-backups" data-hub="hub-backups" data-title="Backup website" data-owner-only>
+          <div class="page-heading"><div><p class="eyebrow">BACKUP</p><h1>Backup website</h1><p class="subtitle">Backup file dan database per website. Pulihkan, unduh, dan hapus backup dari tombol Kelola.</p></div></div>
+          <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>JADWAL</th><th>DISIMPAN</th><th>AKSI</th></tr></thead><tbody id="site-backup-overview"></tbody></table></div></section>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+        </section>
+
+        <section class="page-view" id="page-websites" data-hub="hub-websites" data-title="Daftar website">
           <div id="site-list-view">
             <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Website</h1><p class="subtitle" id="managed-subtitle">Memuat…</p></div><div class="button-row"><button class="button button-secondary" id="managed-refresh" type="button">Perbarui</button><button class="button button-primary" id="site-create-toggle" type="button" data-owner-only>+ Tambah website</button></div></div>
 
@@ -333,7 +429,7 @@
               <h2>Database MariaDB</h2>
               <p class="field-hint" id="db-detail">—</p>
               <div class="button-row"><button class="button button-primary" type="button" id="db-create">Buat database</button><button class="button button-secondary" type="button" id="db-export">Ekspor ke folder private</button></div>
-              <p class="field-hint">Impor: unggah file .sql ke folder <strong>private</strong> di File → Manajer file, lalu pilih “Impor DB”.</p>
+              <p class="field-hint">Impor: unggah file .sql ke folder <strong>private</strong> di Websites → Manajer file, lalu pilih “Impor DB”.</p>
             </section>
 
             <section class="panel tab-panel" data-tab-panel="sftp" hidden>
@@ -353,10 +449,10 @@
             </section>
             <p class="form-error" id="site-detail-error" role="alert" hidden></p>
           </div>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-domains" data-title="Zona &amp; record DNS">
+        <section class="page-view" id="page-domains" data-hub="hub-websites" data-title="Zona &amp; record DNS">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Zona &amp; record DNS</h1><p class="subtitle">Kelola zona DNS DigitalOcean. DNS Cloudflare atau penyedia lain tetap dikelola di penyedia tersebut.</p></div><button class="button button-secondary" id="dns-refresh" type="button">Perbarui DNS</button></div>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Perhatikan nameserver</strong><p>Zona DigitalOcean hanya melayani DNS publik setelah nameserver domain didelegasikan ke DigitalOcean. Menambah zona di sini tidak mengubah nameserver registrar atau konfigurasi website.</p></div></div>
           <div id="dns-manager" hidden>
@@ -400,16 +496,16 @@
               <button class="button button-primary" type="submit">Simpan token DNS</button>
             </form>
           </details>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-databases" data-title="Database MariaDB">
+        <section class="page-view" id="page-databases" data-hub="hub-databases" data-title="Database MariaDB">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Database</h1><p class="subtitle">Satu database per website. Aplikasi terhubung lewat socket lokal tanpa kata sandi (autentikasi unix_socket).</p></div></div>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Database per website</h2><p>Host: <code>localhost</code> · Socket: <code>/run/mysqld/mysqld.sock</code> · Pengguna = akun website</p></div></div><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>DATABASE</th><th>PENGGUNA</th><th>AKSI</th></tr></thead><tbody id="database-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-ssl" data-title="SSL / TLS">
+        <section class="page-view" id="page-ssl" data-hub="hub-security" data-title="SSL / TLS">
           <div class="page-heading"><div><p class="eyebrow">KEAMANAN</p><h1>SSL / TLS</h1><p class="subtitle">Sertifikat yang dikonfigurasi pada server.</p></div><button class="button button-secondary" id="tls-refresh" type="button">Perbarui status</button></div>
           <section class="panel full-panel" data-owner-only>
             <div class="panel-heading"><div><h2>Sertifikat</h2><p>Tanggal dibaca dari file sertifikat server.</p></div></div>
@@ -422,19 +518,19 @@
             <button class="button button-primary" id="tls-renew" type="button">Periksa dan perpanjang jika perlu</button>
           </section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Sertifikat website terkelola</h2><p>Diterbitkan lewat Let's Encrypt (HTTP-01) dan diperpanjang otomatis oleh certbot.timer.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>STATUS</th><th>KEDALUWARSA</th><th>AKSI</th></tr></thead><tbody id="ssl-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-services" data-title="Status layanan">
+        <section class="page-view" id="page-services" data-hub="hub-server" data-title="Status layanan">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Layanan server</h1><p class="subtitle">Status komponen diperiksa langsung dari VPS.</p></div><button class="button button-secondary" id="refresh-button" type="button"><span>↻</span> Perbarui status</button></div>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Komponen</h2><p>NusaPanel Engine dan layanan pendukung</p></div><span class="live-label"><span></span>LIVE</span></div><div class="service-list service-list-large" id="service-list-large"></div></section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Kontrol layanan</h2><p>Hanya layanan dalam daftar aman yang dapat dijalankan, dihentikan, atau dimulai ulang. Wajib 2FA.</p></div></div><div class="table-wrap"><table><thead><tr><th>LAYANAN</th><th>STATUS</th><th>OTOMATIS</th><th>AKSI</th></tr></thead><tbody id="service-control-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-settings" data-title="Profil &amp; 2FA">
+        <section class="page-view" id="page-settings" data-hub="hub-users" data-title="Profil &amp; 2FA">
           <div class="page-heading"><div><p class="eyebrow">AKUN</p><h1>Profil &amp; 2FA</h1><p class="subtitle">Akun Anda, kata sandi, autentikasi dua faktor, dan informasi server.</p></div></div>
-          <section class="panel settings-panel"><div class="settings-section"><div><h2>Informasi server</h2><p>Detail mesin yang dilayani oleh panel.</p></div><div class="settings-values"><div><span>Hostname</span><strong id="settings-hostname">—</strong></div><div><span>Sistem operasi</span><strong id="settings-os">—</strong></div><div><span>Region</span><strong>Singapore (SGP)</strong></div><div><span>Web server</span><strong>NusaPanel Engine (Go)</strong></div></div></div><div class="settings-section"><div><h2>Akun Anda</h2><p>Akun tim dikelola oleh owner di Akun → Akun tim.</p></div><div class="settings-values"><div><span>Nama akun</span><strong id="settings-username">admin</strong></div><div><span>Peran</span><strong id="settings-role">Owner</strong></div><div><span>Autentikasi dua faktor</span><strong id="mfa-status">Memuat…</strong></div></div></div></section>
+          <section class="panel settings-panel"><div class="settings-section"><div><h2>Informasi server</h2><p>Detail mesin yang dilayani oleh panel.</p></div><div class="settings-values"><div><span>Hostname</span><strong id="settings-hostname">—</strong></div><div><span>Sistem operasi</span><strong id="settings-os">—</strong></div><div><span>Region</span><strong>Singapore (SGP)</strong></div><div><span>Web server</span><strong>NusaPanel Engine (Go)</strong></div></div></div><div class="settings-section"><div><h2>Akun Anda</h2><p>Akun tim dikelola oleh owner di Pengguna &amp; Paket → Daftar pengguna.</p></div><div class="settings-values"><div><span>Nama akun</span><strong id="settings-username">admin</strong></div><div><span>Peran</span><strong id="settings-role">Owner</strong></div><div><span>Autentikasi dua faktor</span><strong id="mfa-status">Memuat…</strong></div></div></div></section>
           <section class="panel password-panel"><form id="password-form"><h2>Ganti kata sandi</h2><label class="field-label" for="current-password">Kata sandi saat ini</label><input class="field-input" id="current-password" type="password" autocomplete="current-password" required><label class="field-label" for="new-password">Kata sandi baru</label><input class="field-input" id="new-password" type="password" minlength="14" maxlength="72" autocomplete="new-password" required><p class="field-hint">Minimal 14 karakter. Semua sesi akan keluar setelah kata sandi diganti.</p><p class="form-error" id="password-error" role="alert" hidden></p><button class="button button-primary" type="submit">Simpan kata sandi</button></form></section>
           <section class="panel password-panel" id="mfa-setup-panel" hidden>
             <form id="mfa-setup-form">
@@ -455,19 +551,19 @@
             </form>
             <p class="form-error" id="mfa-error" role="alert" hidden></p>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-files" data-title="Manajer file">
+        <section class="page-view" id="page-files" data-hub="hub-websites" data-title="Manajer file">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Manajer file</h1><p class="subtitle">Operasi dijalankan sebagai akun Linux website tersebut dan tidak dapat keluar dari folder website.</p></div></div>
           <section class="panel full-panel"><div class="panel-heading file-toolbar"><label class="field-label" for="files-site">Website</label><select class="field-input" id="files-site"></select><span class="file-path" id="files-path">/</span><div class="button-row"><button class="button button-secondary" type="button" id="files-up">↑ Naik</button><button class="button button-secondary" type="button" id="files-mkdir">Folder baru</button><label class="button button-primary file-upload">Unggah<input type="file" id="files-upload" multiple hidden></label></div></div>
             <p class="field-hint" id="files-hint">Folder <strong>public</strong> disajikan ke pengunjung; <strong>private</strong> tidak dapat diakses dari web. Maks 256 MB per file. Unggah .zip lalu pilih Ekstrak.</p>
             <progress id="files-progress" max="100" value="0" hidden></progress>
             <div class="table-wrap"><table><thead><tr><th>NAMA</th><th>UKURAN</th><th>DIUBAH</th><th>AKSI</th></tr></thead><tbody id="files-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-restore" data-title="Backup &amp; pemulihan">
+        <section class="page-view" id="page-restore" data-hub="hub-backups" data-title="Backup &amp; pemulihan">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Backup &amp; pemulihan</h1><p class="subtitle">Backup harian terenkripsi (restic). Pulihkan file dan/atau database satu website dari snapshot.</p></div><button class="button button-secondary" id="restore-refresh" type="button">Muat snapshot</button></div>
           <section class="panel password-panel">
             <h2>Backup terenkripsi</h2>
@@ -476,19 +572,19 @@
             <button class="button button-primary" id="backup-start" type="button" disabled>Jalankan backup</button>
           </section>
           <section class="panel password-panel"><form id="restore-form"><h2>Pulihkan website</h2><label class="field-label" for="restore-site">Website</label><select class="field-input" id="restore-site" name="site" required></select><label class="field-label" for="restore-snapshot">Snapshot</label><select class="field-input" id="restore-snapshot" name="snapshot" required></select><label class="check-label"><input type="checkbox" name="files" checked> File (public dan private)</label><label class="check-label"><input type="checkbox" name="database" checked> Database</label><p class="field-hint">Kondisi saat ini diarsipkan dulu ke /var/backups/nusapanel/pre-restore sebelum ditimpa.</p><p class="form-error" id="restore-error" role="alert" hidden></p><button class="button button-danger" type="submit">Pulihkan</button></form></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-team" data-title="Akun tim">
+        <section class="page-view" id="page-team" data-hub="hub-users" data-title="Akun tim">
           <div class="page-heading"><div><p class="eyebrow">AKSES</p><h1>Akun tim</h1><p class="subtitle">Anggota tim hanya dapat mengelola file, database, SSL, dan SFTP website yang diberikan. Autentikator (TOTP) wajib.</p></div></div>
           <section class="panel password-panel"><form id="team-create-form"><h2>Tambah anggota</h2><label class="field-label" for="team-username">Nama pengguna</label><input class="field-input" id="team-username" name="username" required pattern="[a-z][a-z0-9._\-]{2,31}" autocomplete="off"><fieldset class="site-checks" id="team-sites"><legend class="field-label">Website yang boleh dikelola</legend></fieldset><p class="form-error" id="team-error" role="alert" hidden></p><button class="button button-primary" type="submit">Buat akun</button></form></section>
           <section class="panel password-panel" id="team-credentials" hidden><h2>Kredensial baru — hanya ditampilkan sekali</h2><p class="field-hint">Berikan kepada anggota melalui saluran aman. Anggota memindai kode QR di aplikasi autentikator.</p><div class="settings-values"><div><span>Pengguna</span><strong id="cred-username"></strong></div><div><span>Kata sandi</span><code id="cred-password"></code></div><div><span>Kunci TOTP</span><code id="cred-secret"></code></div></div><img id="cred-qr" alt="Kode QR autentikator" width="200" height="200"><button class="button button-secondary" type="button" id="cred-close">Saya sudah menyimpannya</button></section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Anggota</h2><p>Mengubah akses atau menonaktifkan akun langsung mengakhiri sesi anggota tersebut.</p></div></div><div class="table-wrap"><table><thead><tr><th>PENGGUNA</th><th>WEBSITE</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="team-rows"></tbody></table></div></section>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Akses jaringan anggota</strong><p>Panel dan SFTP hanya dapat dijangkau melalui WireGuard. Setiap anggota memerlukan peer WireGuard yang ditambahkan oleh owner.</p></div></div>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-admin-ips" data-title="IP akses panel">
+        <section class="page-view" id="page-admin-ips" data-hub="hub-security" data-title="IP akses panel">
           <div class="page-heading"><div><p class="eyebrow">KEAMANAN</p><h1>IP akses panel</h1><p class="subtitle">Hanya IP di daftar ini yang dapat membuka panel. Website tetap dapat diakses publik.</p></div></div>
           <section class="panel full-panel" id="admin-ips-panel" data-owner-only>
             <div class="panel-heading"><div><h2>IP yang boleh membuka panel</h2><p>Perubahan langsung berlaku tanpa restart. IP Anda saat ini: <strong id="admin-ips-current">—</strong></p></div></div>
@@ -503,16 +599,16 @@
               <button class="button button-primary" type="submit">Tambah IP</button>
             </form>
           </section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-audit" data-title="Log audit">
+        <section class="page-view" id="page-audit" data-hub="hub-security" data-title="Log audit">
           <div class="page-heading"><div><p class="eyebrow">KEAMANAN</p><h1>Log audit</h1><p class="subtitle">200 tindakan terakhir: login, perubahan website, file, database, SSL, SFTP, pemulihan, dan akun tim.</p></div><button class="button button-secondary" id="audit-refresh" type="button">Perbarui</button></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WAKTU</th><th>PENGGUNA</th><th>IP</th><th>AKSI</th><th>TARGET</th><th>HASIL</th></tr></thead><tbody id="audit-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.5.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.6.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
-        <section class="page-view" id="page-packages" data-title="Daftar paket">
+        <section class="page-view" id="page-packages" data-hub="hub-users" data-title="Daftar paket">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Paket hosting</h1><p class="subtitle">Paket menentukan batas sumber daya tiap website. Paket <strong>default</strong> bawaan tidak dapat diubah.</p></div></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>PAKET</th><th>DISK</th><th>INODE</th><th>MEMORI PHP</th><th>WORKER PHP</th><th>UNGGAH</th><th>DIPAKAI</th><th></th></tr></thead><tbody id="package-rows"></tbody></table></div></section>
           <section class="panel password-panel">
@@ -533,12 +629,12 @@
           </section>
         </section>
 
-        <section class="page-view" id="page-processes" data-title="Proses (top)">
+        <section class="page-view" id="page-processes" data-hub="hub-server" data-title="Proses (top)">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Proses</h1><p class="subtitle">40 proses dengan pemakaian CPU tertinggi. Diperbarui otomatis tiap 5 detik selama halaman terbuka.</p></div><button class="button button-secondary" id="processes-refresh" type="button">Perbarui</button></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>PID</th><th>PENGGUNA</th><th>CPU %</th><th>MEM %</th><th>RSS</th><th>WAKTU</th><th>PERINTAH</th></tr></thead><tbody id="process-rows"></tbody></table></div></section>
         </section>
 
-        <section class="page-view" id="page-php" data-title="Versi PHP">
+        <section class="page-view" id="page-php" data-hub="hub-server" data-title="Versi PHP">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Versi PHP</h1><p class="subtitle">Versi PHP-FPM yang terpasang di VPS dan dapat dipilih per website.</p></div></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>VERSI</th><th>STATUS</th><th>DIPAKAI WEBSITE</th></tr></thead><tbody id="php-rows"></tbody></table></div></section>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Menambah versi PHP</strong><p>Versi tambahan dipasang dari PPA ondrej/php melalui installer (<code>NUSA_PHP_VERSIONS="8.1 8.2 8.4"</code>). Setiap website tetap berjalan di pool PHP-FPM terisolasi miliknya sendiri.</p></div></div>

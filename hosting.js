@@ -56,6 +56,7 @@
     renderManagedSites();
     renderDatabaseRows();
     renderSSLRows();
+    renderSftpAccounts();
     if (!state.filesSite || !siteByName(state.filesSite)) {
       state.filesSite = state.sites[0]?.name || '';
       state.filesPath = 'public';
@@ -72,9 +73,9 @@
       <td><strong>${escapeHtml(site.domain)}</strong>${site.aliases.length || site.subdomains?.length ? `<small class="cell-sub">+ ${escapeHtml([...site.aliases, ...(site.subdomains || []).map((sub) => sub.host)].join(', '))}</small>` : ''}</td>
       <td>${site.php ? `PHP ${escapeHtml(site.php_version || '')}` : 'HTML statis'}</td>
       <td>${escapeHtml(site.package || 'default')}</td>
-      <td>${site.has_certificate ? '<span class="status-pill">Aktif</span>' : '<span class="status-pill state-offline">Belum</span>'}</td>
+      <td>${sslPill(site)}</td>
       <td>${site.suspended ? '<span class="status-pill state-offline">Ditangguhkan</span>' : '<span class="status-pill">Aktif</span>'}</td>
-      <td class="row-actions"><button class="button button-primary" type="button" data-manage="${escapeHtml(site.name)}">Kelola</button><button class="button button-secondary" type="button" data-browse="${escapeHtml(site.name)}">File</button>${isOwner() ? `<button class="button button-secondary" type="button" data-suspend="${escapeHtml(site.name)}">${site.suspended ? 'Aktifkan' : 'Tangguhkan'}</button>` : ''}<a class="button button-secondary" href="${site.has_certificate ? 'https' : 'http'}://${escapeHtml(site.domain)}/" target="_blank" rel="noopener noreferrer" title="Kunjungi website" aria-label="Kunjungi ${escapeHtml(site.domain)}">↗</a></td>
+      <td class="row-actions"><button class="button button-primary" type="button" data-manage="${escapeHtml(site.name)}">Kelola</button><button class="button button-secondary" type="button" data-browse="${escapeHtml(site.name)}">File</button><button class="button button-secondary" type="button" data-manage="${escapeHtml(site.name)}" data-open-tab="ssl">SSL</button>${isOwner() ? `<button class="button button-secondary" type="button" data-suspend="${escapeHtml(site.name)}">${site.suspended ? 'Aktifkan' : 'Tangguhkan'}</button>` : ''}<a class="button button-secondary" href="${site.has_certificate ? 'https' : 'http'}://${escapeHtml(site.domain)}/" target="_blank" rel="noopener noreferrer" title="Kunjungi website" aria-label="Kunjungi ${escapeHtml(site.domain)}">↗</a>${isOwner() ? `<button class="button button-danger" type="button" data-manage="${escapeHtml(site.name)}" data-open-tab="delete" aria-label="Hapus ${escapeHtml(site.domain)}">Hapus</button>` : ''}</td>
     </tr>`).join('') : `<tr><td class="empty-row" colspan="6">${empty}</td></tr>`;
   }
 
@@ -92,9 +93,35 @@
   function renderSSLRows() {
     $('#ssl-rows').innerHTML = state.sites.length ? state.sites.map((site) => `<tr>
       <td>${escapeHtml([site.domain, ...site.aliases].join(', '))}</td>
-      <td>${site.has_certificate ? `<span class="status-pill">Aktif${site.https_redirect ? ' · redirect' : ''}</span>` : '<span class="status-pill state-offline">Belum ada</span>'}</td>
+      <td>${sslPill(site)}${site.has_certificate && site.https_redirect ? '<small class="cell-sub">redirect HTTPS aktif</small>' : ''}</td>
       <td>${formatDate(site.cert_expires)}</td>
       <td class="row-actions"><button class="button button-secondary" type="button" data-manage="${escapeHtml(site.name)}">Terbitkan / perbarui</button></td>
+    </tr>`).join('') : '<tr><td class="empty-row" colspan="4">Belum ada website terkelola.</td></tr>';
+  }
+
+  function sslDaysLeft(site) {
+    if (!site.has_certificate || !site.cert_expires || site.cert_expires.startsWith('0001-')) return null;
+    return Math.floor((new Date(site.cert_expires) - Date.now()) / 86_400_000);
+  }
+
+  function sslText(site) {
+    const days = sslDaysLeft(site);
+    if (days === null) return 'Belum ada';
+    if (days < 0) return 'Kedaluwarsa';
+    return `Berlaku ${days} hari lagi`;
+  }
+
+  function sslPill(site) {
+    const days = sslDaysLeft(site);
+    return `<span class="status-pill ${days === null || days < 14 ? 'state-offline' : ''}">${escapeHtml(sslText(site))}</span>`;
+  }
+
+  function renderSftpAccounts() {
+    $('#sftp-account-rows').innerHTML = state.sites.length ? state.sites.map((site) => `<tr>
+      <td>${escapeHtml(site.domain)}</td>
+      <td><code>${escapeHtml(site.sftp_user || site.name)}</code></td>
+      <td>${site.sftp_key_fingerprint ? `<code>${escapeHtml(site.sftp_key_fingerprint)}</code>` : '<span class="status-pill state-offline">Belum ada kunci</span>'}</td>
+      <td class="row-actions"><button class="button button-secondary" type="button" data-manage="${escapeHtml(site.name)}" data-open-tab="sftp">Kelola kunci</button></td>
     </tr>`).join('') : '<tr><td class="empty-row" colspan="4">Belum ada website terkelola.</td></tr>';
   }
 
@@ -123,7 +150,7 @@
       const phpState = status.php_state === 'active' ? 'Berjalan' : (status.php_state || '—');
       values.innerHTML = `<div class="stat"><span>Disk</span><strong>${humanBytes(status.used_bytes)} / ${humanBytes(status.limit_bytes)}</strong></div>
         <div class="stat"><span>File</span><strong>${status.used_inodes.toLocaleString('id-ID')} / ${status.limit_inodes.toLocaleString('id-ID')}</strong></div>
-        <div class="stat"><span>SSL</span><strong>${site.has_certificate ? `Aktif s.d. ${formatDate(site.cert_expires)}` : 'Belum ada'}</strong></div>
+        <div class="stat"><span>SSL</span><strong>${escapeHtml(sslText(site))}</strong></div>
         <div class="stat"><span>PHP</span><strong>${site.php ? escapeHtml(phpState) : 'Tidak dipakai'}</strong></div>`;
     } catch (error) {
       values.innerHTML = `<div class="stat"><span>Status</span><strong>${escapeHtml(error.message)}</strong></div>`;
@@ -137,13 +164,13 @@
     document.dispatchEvent(new CustomEvent('nusa:tab', { detail: { tab: name, site: state.detailSite } }));
   }
 
-  function openDetail(name) {
+  function openDetail(name, tab = 'overview') {
     state.detailSite = name;
     $('#sftp-key-form').reset();
     state.openingDetail = true;
     navigate('websites');
     state.openingDetail = false;
-    showTab('overview');
+    showTab(document.querySelector(`#site-detail .tab[data-tab="${tab}"]:not([hidden])`) ? tab : 'overview');
     renderDetail();
     window.scrollTo?.({ top: 0 });
   }
@@ -344,13 +371,13 @@
 
   function onNavigate(page) {
     if (!state.session) return;
-    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips', 'packages', 'processes', 'php'].includes(page)) {
+    if (!isOwner() && ['domains', 'services', 'restore', 'team', 'audit', 'admin-ips', 'packages', 'processes', 'php', 'hub-backups', 'hub-server', 'site-backups'].includes(page)) {
       navigate('websites');
       return;
     }
     if (page === 'files') loadSites().then(loadFiles);
     if (page === 'websites' && !state.openingDetail) closeDetail();
-    if (['websites', 'databases', 'ssl'].includes(page)) loadSites();
+    if (['dashboard', 'websites', 'databases', 'ssl', 'sftp-accounts', 'site-backups'].includes(page)) loadSites();
     if (page === 'restore') loadSites().then(loadSnapshots);
     if (page === 'team') loadSites().then(loadTeam);
     if (page === 'audit') loadAudit();
@@ -360,7 +387,7 @@
 
   window.nusaHosting = {
     onSession, onNavigate, state, openCreate: () => toggleCreate(true),
-    loadSites, siteByName, post, withBusy, formatDate, setError, openDetail, isOwner,
+    loadSites, siteByName, post, withBusy, formatDate, setError, openDetail, isOwner, sslText,
   };
 
   $('#managed-refresh').addEventListener('click', loadSites);
@@ -391,7 +418,7 @@
   document.addEventListener('click', async (event) => {
     const target = event.target.closest('button');
     if (!target) return;
-    if (target.dataset.manage) openDetail(target.dataset.manage);
+    if (target.dataset.manage) openDetail(target.dataset.manage, target.dataset.openTab);
     if (target.dataset.browse) {
       state.filesSite = target.dataset.browse;
       state.filesPath = 'public';

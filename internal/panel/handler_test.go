@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -258,4 +259,29 @@ func TestExpiredSessionsAreRejected(t *testing.T) {
 
 func sha256Sum(value string) [32]byte {
 	return sha256.Sum256([]byte(value))
+}
+
+func TestPickServerIP(t *testing.T) {
+	addr := func(cidr string) net.Addr {
+		ip, prefix, err := net.ParseCIDR(cidr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		prefix.IP = ip
+		return prefix
+	}
+	cases := []struct {
+		name  string
+		addrs []net.Addr
+		want  string
+	}{
+		{"public wins over private", []net.Addr{addr("127.0.0.1/8"), addr("10.77.0.10/24"), addr("100.64.1.2/10"), addr("152.42.208.179/20")}, "152.42.208.179"},
+		{"private fallback behind NAT", []net.Addr{addr("127.0.0.1/8"), addr("fe80::1/64"), addr("192.168.1.5/24")}, "192.168.1.5"},
+		{"none", []net.Addr{addr("127.0.0.1/8"), addr("::1/128")}, ""},
+	}
+	for _, tc := range cases {
+		if got := pickServerIP(tc.addrs); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
 }

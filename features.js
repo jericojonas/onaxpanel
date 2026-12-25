@@ -38,11 +38,11 @@
   function searchItems(query) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const menu = [...document.querySelectorAll('.side-nav .nav-link[data-page]')]
+    const menu = [...document.querySelectorAll('.side-nav .nav-link[data-page], .hub-tile[data-page]')]
       .filter((link) => !link.closest('[hidden]') && !link.hidden)
       .map((link) => ({
-        label: link.textContent.trim(),
-        group: link.closest('.nav-group')?.dataset.group || 'Menu',
+        label: (link.querySelector('strong') || link).textContent.trim(),
+        group: link.closest('.page-view')?.dataset.title || 'Menu',
         page: link.dataset.page,
         intent: link.dataset.intent || '',
       }));
@@ -69,6 +69,7 @@
     }
     navigate(item.page);
     if (item.intent === 'create') hosting.openCreate();
+    else if (item.intent) document.dispatchEvent(new CustomEvent('nusa:intent', { detail: item.intent }));
   }
   searchInput?.addEventListener('focus', () => {
     if (!local.sitesRequested && !hosting.state.sites.length) {
@@ -159,7 +160,7 @@
     const tiles = [
       ['domains', '◎', 'Domain', `${site.aliases.length} alias · ${site.subdomains.length} subdomain`],
       ['config', '⚙', 'Konfigurasi', site.php ? `PHP ${site.php_version} · ${site.package}` : `Statis · ${site.package}`],
-      ['ssl', '◇', 'SSL', site.has_certificate ? `Aktif s.d. ${formatDate(site.cert_expires)}` : 'Belum ada'],
+      ['ssl', '◇', 'SSL', hosting.sslText(site)],
       ['db', '▦', 'Database', site.database || 'Belum ada'],
       ['sftp', '⇅', 'SFTP', site.sftp_key_fingerprint ? 'Kunci aktif' : 'Belum ada kunci'],
       ['logs', '☰', 'Log', 'Akses, error, PHP, cron'],
@@ -547,12 +548,84 @@
     loadServiceControls();
   });
 
+  // ---- Menu shortcuts (hub tiles) -----------------------------------------
+  function focusLater(selector) {
+    // Wait until the hash navigation triggered by the tile click has settled.
+    window.setTimeout(() => {
+      const element = $(selector);
+      element?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      element?.focus?.({ preventScroll: true });
+    }, 120);
+  }
+  document.addEventListener('nusa:intent', (event) => {
+    const intent = event.detail;
+    if (intent === 'suspend') showToast('Klik Tangguhkan / Aktifkan pada baris website.');
+    if (intent === 'db-create') showToast('Klik “Buat database” pada baris website yang belum punya database.');
+    if (intent === 'team-create') focusLater('#team-username');
+    if (intent === 'package-create') {
+      resetPackageForm();
+      focusLater('#package-name');
+    }
+    if (intent === 'tls-host') focusLater('#tls-certificates');
+  });
+
+  // ---- Backup overview page ------------------------------------------------
+  function renderBackupOverview() {
+    const sites = hosting.state.sites;
+    $('#site-backup-overview').innerHTML = sites.length ? sites.map((site) => `<tr>
+      <td>${escapeHtml(site.domain)}</td>
+      <td>${site.backup ? (site.backup.schedule === 'daily' ? 'Harian' : 'Mingguan') : '<span class="status-pill state-offline">Manual</span>'}</td>
+      <td>${site.backup ? `${site.backup.keep} backup terakhir` : '—'}</td>
+      <td class="row-actions"><button class="button button-primary" type="button" data-backup-now="${escapeHtml(site.name)}">Backup sekarang</button><button class="button button-secondary" type="button" data-manage="${escapeHtml(site.name)}" data-open-tab="backup">Jadwal &amp; pulihkan</button></td>
+    </tr>`).join('') : '<tr><td class="empty-row" colspan="4">Belum ada website terkelola.</td></tr>';
+  }
+  $('#site-backup-overview').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-backup-now]');
+    if (!button) return;
+    try {
+      const backup = await withBusy(button, () => post('/api/site/config', { site: button.dataset.backupNow, action: 'backup-now', payload: null }));
+      showToast(`Backup ${backup?.name || ''} dibuat.`);
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+
+  // ---- Dashboard counters & sidebar IP ------------------------------------
+  function renderSiteCounts() {
+    const sites = hosting.state.sites;
+    $('#count-sites').textContent = String(sites.length);
+    if (sites.length) $('#website-count').textContent = String(sites.length);
+    $('#count-databases').textContent = String(sites.filter((site) => site.database).length);
+  }
+  async function loadOwnerCounts() {
+    try {
+      const [users] = await Promise.all([api('/api/users'), loadOwnerOptions()]);
+      $('#count-users').textContent = String(users.users.length);
+      $('#count-packages').textContent = String(local.packages.length);
+    } catch { /* counters stay "—" */ }
+  }
+  document.addEventListener('nusa:sites', () => {
+    renderSiteCounts();
+    if ($('#page-site-backups.active')) renderBackupOverview();
+  });
+  $('#sidebar-ip').addEventListener('click', async () => {
+    const ip = $('#sidebar-ip').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(ip);
+      showToast(`IP ${ip} disalin.`);
+    } catch {
+      showToast(`IP server: ${ip}`);
+    }
+  });
+
   document.addEventListener('nusa:page', (event) => {
     const page = event.detail;
     window.clearInterval(local.processTimer);
     local.processTimer = undefined;
     if (!isOwner()) return;
     if (page === 'packages') loadPackages();
+    if (page === 'dashboard') loadOwnerCounts();
+    if (page === 'site-backups') renderBackupOverview();
     if (page === 'php') loadPHPPage();
     if (page === 'services') loadServiceControls();
     if (page === 'websites') loadOwnerOptions();

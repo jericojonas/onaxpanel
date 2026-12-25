@@ -120,6 +120,8 @@ type passwordRequest struct {
 
 type dashboardResponse struct {
 	Hostname   string          `json:"hostname"`
+	ServerIP   string          `json:"server_ip,omitempty"`
+	Uptime     int64           `json:"uptime_seconds,omitempty"`
 	CPUPercent float64         `json:"cpu_percent"`
 	Memory     resourceUsage   `json:"memory"`
 	Disk       resourceUsage   `json:"disk"`
@@ -809,6 +811,8 @@ func (h *Handler) dashboard(r *http.Request) (dashboardResponse, error) {
 
 	return dashboardResponse{
 		Hostname:   hostname,
+		ServerIP:   serverIP(),
+		Uptime:     uptimeSeconds(),
 		CPUPercent: cpu,
 		Memory:     memory,
 		Disk:       disk,
@@ -874,6 +878,61 @@ func readCPUStat() (cpuCounters, error) {
 		counters.idle += values[4]
 	}
 	return counters, nil
+}
+
+// serverIP returns the first public IPv4 address bound to the machine, or the
+// first private one when the server sits behind NAT. The outbound source
+// address is tried first because the service sandbox blocks AF_NETLINK, which
+// net.InterfaceAddrs needs. Connecting a UDP socket sends no packets.
+func serverIP() string {
+	var addresses []net.Addr
+	if conn, err := net.Dial("udp4", "1.1.1.1:53"); err == nil {
+		if local, ok := conn.LocalAddr().(*net.UDPAddr); ok {
+			addresses = append(addresses, &net.IPNet{IP: local.IP, Mask: net.CIDRMask(32, 32)})
+		}
+		conn.Close()
+	}
+	if interfaces, err := net.InterfaceAddrs(); err == nil {
+		addresses = append(addresses, interfaces...)
+	}
+	return pickServerIP(addresses)
+}
+
+func pickServerIP(addresses []net.Addr) string {
+	fallback := ""
+	for _, address := range addresses {
+		prefix, ok := address.(*net.IPNet)
+		if !ok {
+			continue
+		}
+		ip := prefix.IP.To4()
+		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
+			continue
+		}
+		if !ip.IsPrivate() && !ip.IsUnspecified() && !(ip[0] == 100 && ip[1]&0xc0 == 64) {
+			return ip.String()
+		}
+		if fallback == "" {
+			fallback = ip.String()
+		}
+	}
+	return fallback
+}
+
+func uptimeSeconds() int64 {
+	data, err := os.ReadFile("/proc/uptime")
+	if err != nil {
+		return 0
+	}
+	fields := strings.Fields(string(data))
+	if len(fields) == 0 {
+		return 0
+	}
+	value, err := strconv.ParseFloat(fields[0], 64)
+	if err != nil {
+		return 0
+	}
+	return int64(value)
 }
 
 func memoryUsage() (resourceUsage, error) {
