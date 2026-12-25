@@ -11,7 +11,7 @@
 
   function formatDate(value) {
     if (!value || value.startsWith('0001-')) return '—';
-    return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+    return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
   }
 
   function setError(element, message) {
@@ -172,7 +172,7 @@
       if (state.detailSite !== site.name) return;
       const phpState = status.php_state === 'active' ? 'Berjalan' : (status.php_state || '—');
       values.innerHTML = `<div class="stat"><span>Disk</span><strong>${humanBytes(status.used_bytes)} / ${humanBytes(status.limit_bytes)}</strong></div>
-        <div class="stat"><span>File</span><strong>${status.used_inodes.toLocaleString('id-ID')} / ${status.limit_inodes.toLocaleString('id-ID')}</strong></div>
+        <div class="stat"><span>File</span><strong>${status.used_inodes.toLocaleString(LOCALE)} / ${status.limit_inodes.toLocaleString(LOCALE)}</strong></div>
         <div class="stat"><span>SSL</span><strong>${escapeHtml(sslText(site))}</strong></div>
         <div class="stat"><span>PHP</span><strong>${site.php ? escapeHtml(phpState) : 'Tidak dipakai'}</strong></div>`;
     } catch (error) {
@@ -531,7 +531,7 @@
       const blob = new Blob([$('#files-editor-text').value], { type: 'application/octet-stream' });
       await withBusy(button, () => uploadFile(blob, fm.editing));
       fm.dirty = false;
-      $('#files-editor-status').textContent = `Tersimpan ${new Intl.DateTimeFormat('id-ID', { timeStyle: 'short' }).format(new Date())}`;
+      $('#files-editor-status').textContent = `Tersimpan ${new Intl.DateTimeFormat(LOCALE, { timeStyle: 'short' }).format(new Date())}`;
       showToast('File disimpan.');
       loadFiles();
     } catch (error) {

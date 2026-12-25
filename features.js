@@ -144,7 +144,7 @@
       $('#config-php-save').disabled = !site.php;
       const plan = local.packages.find((item) => item.name === site.package);
       $('#config-plan-hint').textContent = plan?.disk_mb
-        ? `Paket ${plan.name}: disk ${plan.disk_mb} MB, ${plan.inodes.toLocaleString('id-ID')} file, memori PHP ${plan.php_memory_mb} MB, ${plan.workers} worker, unggah ${plan.upload_mb} MB.`
+        ? `Paket ${plan.name}: disk ${plan.disk_mb} MB, ${plan.inodes.toLocaleString(LOCALE)} file, memori PHP ${plan.php_memory_mb} MB, ${plan.workers} worker, unggah ${plan.upload_mb} MB.`
         : '';
     }
   }
@@ -470,7 +470,7 @@
     const rows = $('#package-rows');
     rows.innerHTML = local.packages.map((plan) => `<tr>
       <td><strong>${escapeHtml(plan.name)}</strong>${plan.name === 'default' ? '<small class="cell-sub">bawaan</small>' : ''}</td>
-      <td>${plan.disk_mb} MB</td><td>${(plan.inodes || 0).toLocaleString('id-ID')}</td><td>${plan.php_memory_mb} MB</td><td>${plan.workers}</td><td>${plan.upload_mb} MB</td>
+      <td>${plan.disk_mb} MB</td><td>${(plan.inodes || 0).toLocaleString(LOCALE)}</td><td>${plan.php_memory_mb} MB</td><td>${plan.workers}</td><td>${plan.upload_mb} MB</td>
       <td>${local.packageUsage?.[plan.name] || 0} website</td>
       <td class="row-actions">${plan.name === 'default' ? '' : `<button class="button button-secondary" type="button" data-package-edit="${escapeHtml(plan.name)}">Ubah</button><button class="button button-danger" type="button" data-package-delete="${escapeHtml(plan.name)}">Hapus</button>`}</td></tr>`).join('');
   }

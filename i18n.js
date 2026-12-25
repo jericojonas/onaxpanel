@@ -1,0 +1,506 @@
+'use strict';
+
+// Interface language toggle. Source text in the markup and scripts is Indonesian;
+// in English mode every text node and UI attribute is translated through the
+// dictionary below, including content rendered later by the other scripts.
+(function () {
+  const STORAGE_KEY = 'nusa-lang';
+  let saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) { /* storage blocked */ }
+  const lang = saved === 'id' ? 'id' : 'en';
+  window.NUSA_LANG = lang;
+  window.NUSA_LOCALE = lang === 'en' ? 'en-GB' : 'id-ID';
+  document.documentElement.lang = lang;
+
+  window.setNusaLang = (next) => {
+    try { localStorage.setItem(STORAGE_KEY, next === 'id' ? 'id' : 'en'); } catch (_) { /* ignore */ }
+    window.location.reload();
+  };
+
+  function bindToggles() {
+    document.querySelectorAll('[data-lang-set]').forEach((button) => {
+      const active = button.dataset.langSet === lang;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => { if (!active) window.setNusaLang(button.dataset.langSet); });
+    });
+  }
+
+  if (lang === 'id') {
+    window.t = (text) => text;
+    bindToggles();
+    return;
+  }
+
+  const EXACT = {
+    // Navigation, hubs and headings
+    'HOSTING': 'HOSTING', 'AKUN': 'ACCOUNT', 'ADMINISTRASI': 'ADMINISTRATION',
+    'Dashboard': 'Dashboard', 'Websites': 'Websites', 'Website': 'Website', 'Backup': 'Backup',
+    'Database & SFTP': 'Databases & SFTP', 'DATABASE & SFTP': 'DATABASES & SFTP',
+    'Pengguna & Paket': 'Users & Packages', 'Server': 'Server', 'Keamanan & SSL': 'Security & SSL',
+    'HOSTING CONTROL': 'HOSTING CONTROL', 'Keluar': 'Log out', 'VPS TERHUBUNG': 'VPS CONNECTED',
+    'Panel terhubung.': 'Panel connected.',
+    'Data dan aksi dijalankan langsung di VPS. Setiap perubahan tercatat di log audit.': 'Data and actions run directly on the VPS. Every change is recorded in the audit log.',
+    'Ciutkan sidebar': 'Collapse sidebar', 'Tampilkan sidebar': 'Show sidebar', 'Ciutkan / tampilkan sidebar': 'Collapse / show sidebar',
+    'Cari menu atau website': 'Search menus or websites', 'Cari menu atau website… Ctrl K': 'Search menus or websites…  Ctrl K',
+    'Ganti mode gelap/terang': 'Toggle dark/light mode', 'Mode gelap/terang': 'Dark/light mode',
+    'Menu utama': 'Main menu', 'Navigasi utama': 'Main navigation', 'NusaPanel beranda': 'NusaPanel home',
+    'Salin IP server': 'Copy server IP', 'Tidak ada hasil.': 'No results.', 'Tutup': 'Close',
+    'Selamat datang, Administrator': 'Welcome, Administrator',
+    'Ringkasan aktual server dan layanan hosting Anda.': 'Live overview of your server and hosting services.',
+    'Buat website': 'Create website', '+ Buat website': '+ Create website', 'Lihat website': 'View websites',
+    'Total website': 'Total websites', 'Dibaca dari konfigurasi server': 'Read from server configuration',
+    'Penggunaan CPU': 'CPU usage', 'Penggunaan CPU saat ini': 'Current CPU usage',
+    'Penggunaan memori': 'Memory usage', 'Penyimpanan': 'Storage',
+    'Kelola website pada server Anda': 'Manage websites on your server', 'Lihat semua': 'View all',
+    'Status server': 'Server status', 'Komponen utama': 'Core components', 'ONLINE': 'ONLINE',
+    'NusaPanel Engine (Go)': 'NusaPanel Engine (Go)', 'Kelola layanan': 'Manage services',
+    'Aktivitas terbaru': 'Recent activity', 'Peristiwa pada panel': 'Panel events', '7 hari terakhir': 'Last 7 days',
+    'Riwayat tindakan': 'Action history',
+    'Semua tindakan pengguna dicatat. Buka Keamanan & SSL → Log audit untuk melihat riwayat.': 'All user actions are recorded. Open Security & SSL → Audit log to view the history.',
+    'Pengguna tim': 'Team users', 'Paket': 'Packages',
+    'Menunggu data VPS': 'Waiting for VPS data', 'Memuat data VPS…': 'Loading VPS data…', 'Memuat…': 'Loading…',
+    'Buat, kelola, dan tangguhkan website beserta domain, file, dan SSL-nya.': 'Create, manage and suspend websites along with their domains, files and SSL.',
+    'KELOLA WEBSITE': 'MANAGE WEBSITES', 'DOMAIN, FILE & SSL': 'DOMAINS, FILES & SSL',
+    'Daftar website': 'List websites', 'Kelola, kunjungi, hapus': 'Manage, visit, delete',
+    'Domain, PHP, paket': 'Domain, PHP, package', 'Tangguhkan / aktifkan': 'Suspend / activate',
+    'Matikan sementara website': 'Temporarily disable a website', 'Zona DNS': 'DNS zones', 'Record DigitalOcean': 'DigitalOcean records',
+    'Manajer file': 'File manager', 'Unggah, ekstrak, ubah': 'Upload, extract, edit', 'Kelola SSL': 'Manage SSL',
+    "Let's Encrypt": "Let's Encrypt",
+    'Database MariaDB dan akses SFTP tiap website.': 'MariaDB databases and SFTP access for each website.',
+    'DATABASE': 'DATABASES', 'Daftar database': 'List databases', 'Ekspor dan impor': 'Export and import',
+    'Buat database': 'Create database', 'Satu per website': 'One per website',
+    'Akses SFTP': 'SFTP access', 'Pengguna dan kunci SSH': 'Users and SSH keys',
+    'Backup per website (buat, jadwal, pulihkan) dan snapshot server.': 'Per-website backups (create, schedule, restore) and server snapshots.',
+    'BACKUP WEBSITE': 'WEBSITE BACKUPS', 'BACKUP SERVER': 'SERVER BACKUPS', 'Backup website': 'Website backups',
+    'Buat backup': 'Create backup', 'Jadwal backup': 'Backup schedule', 'Harian / mingguan': 'Daily / weekly',
+    'Pulihkan backup': 'Restore backup', 'Dari tab Backup website': 'From the website Backup tab',
+    'Backup terenkripsi': 'Encrypted backup', 'Restic terenkripsi': 'Encrypted restic', 'Snapshot & pemulihan': 'Snapshots & restore',
+    'Profil Anda, akun tim, dan paket hosting.': 'Your profile, team accounts and hosting packages.',
+    'PROFIL': 'PROFILE', 'Profil & 2FA': 'Profile & 2FA', 'Kata sandi, autentikator': 'Password, authenticator',
+    'Daftar pengguna': 'List users', 'Ubah akses, nonaktifkan': 'Change access, disable',
+    'Buat pengguna': 'Create user', 'Akun tim + TOTP': 'Team account + TOTP', 'PAKET': 'PACKAGES',
+    'Daftar paket': 'List packages', 'Ubah dan hapus': 'Edit and delete', 'Buat paket': 'Create package',
+    'Kuota dan batas PHP': 'Quotas and PHP limits',
+    'Layanan, proses, dan versi PHP di VPS.': 'Services, processes and PHP versions on the VPS.',
+    'SERVER': 'SERVER', 'Informasi server': 'Server information', 'Ubuntu 24.04 · SGP': 'Ubuntu 24.04 · SGP',
+    'Status layanan': 'Service status', 'Mulai, hentikan, restart': 'Start, stop, restart',
+    'Proses (top)': 'Processes (top)', 'CPU dan memori': 'CPU and memory', 'Versi PHP': 'PHP versions',
+    'Terpasang dan dipakai': 'Installed and in use',
+    'Sertifikat SSL, IP akses panel, dan log audit.': 'SSL certificates, panel access IPs and the audit log.',
+    'KEAMANAN': 'SECURITY', 'SSL / TLS': 'SSL / TLS', 'Sertifikat website': 'Website certificates',
+    'IP akses panel': 'Panel access IPs', 'Whitelist IP': 'IP whitelist', 'Log audit': 'Audit log',
+    '200 tindakan terakhir': 'Last 200 actions',
+
+    // Login
+    'AKSES ADMINISTRATOR': 'ADMINISTRATOR ACCESS', 'Language': 'Language',
+    'Masuk ke NusaPanel': 'Sign in to NusaPanel', 'Gunakan akun administrator VPS Anda.': 'Use your VPS administrator account.',
+    'Nama pengguna': 'Username', 'Kata sandi': 'Password', 'Kode autentikator': 'Authenticator code',
+    'Kode enam digit': 'Six-digit code', 'Isi hanya jika autentikasi dua faktor sudah aktif.': 'Fill in only if two-factor authentication is enabled.',
+    'Masuk dengan HTTPS': 'Sign in with HTTPS', 'Sesi aman · HTTPS wajib': 'Secure session · HTTPS required',
+    'Sesi berakhir. Silakan masuk kembali.': 'Session expired. Please sign in again.', 'Anda sudah keluar.': 'You have signed out.',
+    'Panel tidak dapat terhubung ke VPS. Pastikan Anda membuka alamat HTTPS panel.': 'The panel cannot reach the VPS. Make sure you opened the panel HTTPS address.',
+    'Permintaan ke VPS gagal.': 'The request to the VPS failed.', 'Balasan dari VPS tidak valid.': 'Invalid response from the VPS.',
+
+    // Website list, cards, create, suspend
+    'Cari domain…': 'Search domains…', 'Cari website': 'Search websites', 'Cari website...': 'Search websites...',
+    'Website sistem': 'System websites',
+    'Panel dan website yang diatur langsung di konfigurasi server (bukan dari menu ini).': 'Panel and websites configured directly in the server configuration (not from this menu).',
+    'NAMA WEBSITE': 'WEBSITE NAME', 'STATUS': 'STATUS', 'Kelola': 'Manage', 'Hapus': 'Delete', 'Aman': 'Secure',
+    'Aktif': 'Active', '● Aktif': '● Active', 'Ditangguhkan': 'Suspended', 'Belum ada SSL': 'No SSL yet',
+    'SSL kedaluwarsa': 'SSL expired', 'HTML statis': 'Static HTML',
+    'Belum ada website terkelola.': 'No managed websites yet.', 'Belum ada website.': 'No websites yet.',
+    'Belum ada website. Klik': 'No websites yet. Click', 'untuk memulai.': 'to get started.',
+    'Belum ada website yang dapat Anda kelola.': 'There are no websites you can manage yet.',
+    'Belum ada website yang ditugaskan kepada Anda.': 'No websites have been assigned to you yet.',
+    'Belum ada website yang terdaftar pada VPS ini.': 'No websites are registered on this VPS yet.',
+    'Tidak ada website yang cocok dengan pencarian.': 'No websites match your search.',
+    'Buat website terlebih dahulu.': 'Create a website first.',
+    'Website baru mendapat akun Linux, folder public/private, dan pool PHP sendiri.': 'A new website gets its own Linux account, public/private folders and PHP pool.',
+    'Website memakai PHP (WordPress, Laravel, dll.)': 'Website uses PHP (WordPress, Laravel, etc.)',
+    'Kosongkan centang untuk website HTML biasa. Paket menentukan kuota disk, memori PHP, worker, dan batas unggah.': 'Leave unchecked for a plain HTML website. The package sets the disk quota, PHP memory, workers and upload limit.',
+    'Tangguhkan / aktifkan website': 'Suspend / activate website',
+    'Matikan sementara sebuah website tanpa menghapus file atau database-nya.': 'Temporarily disable a website without deleting its files or database.',
+    'Pilih website': 'Select website', '— Pilih website —': '— Select website —',
+    'Tangguhkan website': 'Suspend website', 'Aktifkan website': 'Activate website', 'Aktifkan kembali website': 'Reactivate website',
+    'Apa yang terjadi saat ditangguhkan?': 'What happens when suspended?',
+    'Pengunjung melihat halaman “Website sedang ditangguhkan”, PHP dan cron website itu dihentikan. File, database, SSL, dan pengaturan tetap tersimpan. Aktifkan kembali kapan saja.': 'Visitors see a “Website suspended” page, and the website’s PHP and cron are stopped. Files, database, SSL and settings are kept. Reactivate any time.',
+    'Website ini aktif dan dapat diakses pengunjung. Klik Tangguhkan untuk mematikannya sementara.': 'This website is active and reachable by visitors. Click Suspend to disable it temporarily.',
+    'Website ini sedang ditangguhkan: pengunjung melihat halaman pemberitahuan, PHP dan cron berhenti. Klik Aktifkan untuk menyalakannya kembali.': 'This website is suspended: visitors see a notice page and PHP and cron are stopped. Click Activate to turn it back on.',
+    'Website yang ditangguhkan menampilkan halaman “ditangguhkan” (HTTP 503), PHP dan cron dihentikan. File dan database tetap utuh.': 'A suspended website shows a “suspended” page (HTTP 503) and PHP and cron are stopped. Files and database stay intact.',
+    'Website dihapus dan diarsipkan.': 'Website deleted and archived.',
+
+    // Website detail
+    '← Semua website': '← All websites', 'WEBSITE': 'WEBSITE', 'Buka File': 'Open Files', 'Detail website': 'Website details',
+    'Ringkasan': 'Overview', 'Domain': 'Domains', 'Konfigurasi': 'Configuration', 'Rewrite': 'Rewrite', 'SSL': 'SSL',
+    'Database': 'Database', 'SFTP': 'SFTP', 'Log': 'Logs', 'Cron': 'Cron', 'Git': 'Git',
+    'Ringkasan website': 'Website overview', 'Status': 'Status', 'Akun Linux / SFTP': 'Linux / SFTP account',
+    'Dibuat': 'Created', 'Alamat': 'Address', 'Disk': 'Disk', 'File': 'Files', 'PHP': 'PHP', 'Berjalan': 'Running',
+    'Tidak dipakai': 'Not used', 'Tidak aktif': 'Inactive', 'Belum ada': 'None yet', 'Kunci aktif': 'Key active',
+    'Belum ada kunci': 'No key yet', 'Akses, error, PHP, cron': 'Access, error, PHP, cron', 'Belum terhubung': 'Not connected',
+    'Manual': 'Manual', 'Harian': 'Daily', 'Mingguan': 'Weekly', 'public/ dan private/': 'public/ and private/',
+    'Domain tambahan (alias)': 'Additional domains (aliases)', 'Domain tambahan': 'Additional domains',
+    'Alias menampilkan isi yang sama dengan domain utama, mis.': 'Aliases serve the same content as the main domain, e.g.',
+    'Alias, pisahkan dengan spasi': 'Aliases, separated by spaces', 'Subdomain': 'Subdomains',
+    'Subdomain menyajikan subfolder di dalam': 'A subdomain serves a subfolder inside', ', mis.': ', e.g.',
+    '. Folder dibuat otomatis.': '. The folder is created automatically.',
+    'SUBDOMAIN': 'SUBDOMAIN', 'FOLDER DI public/': 'FOLDER IN public/', '+ Tambah': '+ Add',
+    'Arahkan DNS domain/subdomain ke IP VPS, lalu terbitkan ulang SSL agar sertifikat mencakup nama baru.': 'Point the domain/subdomain DNS to the VPS IP, then reissue SSL so the certificate covers the new names.',
+    'Simpan domain': 'Save domains', 'Belum ada subdomain.': 'No subdomains yet.',
+    'Domain disimpan. Terbitkan ulang SSL untuk nama baru.': 'Domains saved. Reissue SSL for the new names.',
+    'Versi PHP & paket': 'PHP version & package', 'Terapkan versi PHP': 'Apply PHP version', 'Terapkan paket': 'Apply package',
+    'Rewrite & redirect': 'Rewrite & redirect',
+    'Aturan rewrite website ini: front controller untuk aplikasi PHP dan pengalihan URL (301/302/307/308).': 'Rewrite rules for this website: a front controller for PHP applications and URL redirects (301/302/307/308).',
+    'Front controller: URL yang tidak ada diteruskan ke': 'Front controller: URLs that do not exist are passed to',
+    '(WordPress permalink, Laravel, dll.)': '(WordPress permalinks, Laravel, etc.)',
+    'DARI PATH': 'FROM PATH', 'KE URL / PATH': 'TO URL / PATH', 'KODE': 'CODE', 'AWALAN': 'PREFIX', 'awalan': 'prefix',
+    '301 permanen': '301 permanent', '302 sementara': '302 temporary',
+    '“Awalan” mengalihkan semua path di bawahnya dan menambahkan sisa path ke tujuan.': '“Prefix” redirects every path below it and appends the remaining path to the target.',
+    'Simpan aturan': 'Save rules', 'Belum ada aturan redirect.': 'No redirect rules yet.', 'Aturan redirect disimpan.': 'Redirect rules saved.',
+    '/baru atau https://…': '/new or https://…', '/lama': '/old',
+    'Log website': 'Website logs', '200 baris terakhir.': 'Last 200 lines.', 'Akses': 'Access', 'Error server': 'Server errors',
+    'Error PHP': 'PHP errors', 'Cron & Git': 'Cron & Git', 'Muat': 'Load', 'Pilih jenis log lalu klik Muat.': 'Choose a log type, then click Load.',
+    'Log kosong.': 'Log is empty.',
+    'Cron job': 'Cron jobs',
+    'Dijalankan sebagai akun website di sandbox terisolasi (maks 10 job, waktu server — UTC). Contoh perintah:': 'Runs as the website account in an isolated sandbox (max 10 jobs, server time — UTC). Example commands:',
+    'atau': 'or', 'JADWAL': 'SCHEDULE', 'PERINTAH': 'COMMAND', 'Simpan cron': 'Save cron', 'Belum ada cron job.': 'No cron jobs yet.',
+    'Format: menit jam tanggal bulan hari-minggu, atau @hourly / @daily / @weekly / @monthly. Keluaran tercatat di tab Log → Cron.': 'Format: minute hour day month weekday, or @hourly / @daily / @weekly / @monthly. Output is logged in the Logs → Cron tab.',
+    'Cron disimpan.': 'Cron saved.',
+    'Deploy dari Git': 'Deploy from Git', 'Repositori': 'Repository', 'Branch': 'Branch', 'Folder tujuan': 'Target folder',
+    '(opsional)': '(optional)',
+    'Isi folder tujuan ditimpa dengan isi branch (file yang tidak dilacak Git tetap ada). Folder': 'The target folder is overwritten with the branch contents (files not tracked by Git remain). The',
+    'tidak disajikan ke web.': 'folder is not served to the web.',
+    'Repositori privat lewat SSH: tambahkan deploy key (read-only) di pengaturan repositori GitHub/GitLab.': 'Private repository over SSH: add the deploy key (read-only) in the GitHub/GitLab repository settings.',
+    'Tampilkan deploy key': 'Show deploy key', 'Deploy sekarang': 'Deploy now', 'Lepas repositori': 'Detach repository',
+    'Menarik isi repositori…': 'Pulling repository contents…', 'Deploy selesai.': 'Deploy finished.',
+    'Deploy gagal — lihat pesan kesalahan di atas.': 'Deploy failed — see the error message above.',
+    'Repositori dilepas.': 'Repository detached.', 'Repositori disimpan. Klik “Deploy sekarang” untuk menarik isinya.': 'Repository saved. Click “Deploy now” to pull its contents.',
+    'Isi alamat repositori, atau gunakan “Lepas repositori”.': 'Enter the repository address, or use “Detach repository”.',
+    'Lepas repositori dari website ini? File yang sudah ada tidak dihapus.': 'Detach the repository from this website? Existing files are not deleted.',
+    'Hapus website': 'Delete website', 'Hapus website ini': 'Delete this website',
+    'File dan database diarsipkan ke /var/backups/nusapanel/deleted selama 30 hari sebelum dihapus permanen.': 'Files and database are archived to /var/backups/nusapanel/deleted for 30 days before permanent deletion.',
+    'Kunjungi': 'Visit',
+
+    // SSL
+    'Sertifikat SSL (HTTPS)': 'SSL certificate (HTTPS)', 'Terbitkan SSL': 'Issue SSL', 'Terbitkan / perbarui': 'Issue / renew',
+    'Alihkan pengunjung HTTP ke HTTPS': 'Redirect HTTP visitors to HTTPS', 'Uji coba saja, tanpa menerbitkan': 'Dry run only, do not issue',
+    'Pastikan DNS domain sudah mengarah ke IP VPS, lalu klik Terbitkan. Sertifikat diperpanjang otomatis.': 'Make sure the domain DNS points to the VPS IP, then click Issue. The certificate renews automatically.',
+    'Diterbitkan lewat Let\'s Encrypt (HTTP-01) dan diperpanjang otomatis oleh certbot.timer.': 'Issued via Let\'s Encrypt (HTTP-01) and renewed automatically by certbot.timer.',
+    'Sertifikat website terkelola': 'Managed website certificates', 'BERLAKU HINGGA': 'VALID UNTIL', 'KEDALUWARSA': 'EXPIRES',
+    'Sertifikat server': 'Server certificates', 'Sertifikat yang dikonfigurasi pada server.': 'Certificates configured on the server.',
+    'Tanggal dibaca dari file sertifikat server.': 'Dates are read from the server certificate files.',
+    'SSL hostname panel': 'Panel hostname SSL', 'Sertifikat': 'Certificate', 'Perpanjangan otomatis': 'Automatic renewal',
+    'Periksa dan perpanjang jika perlu': 'Check and renew if needed',
+    'Tombol ini meminta Certbot memeriksa semua sertifikat yang sudah dikonfigurasi dan memperpanjang yang jatuh tempo. Hasilnya diperiksa pada status layanan dan journal VPS; permintaan diterima bukan berarti perpanjangan berhasil.': 'This button asks Certbot to check every configured certificate and renew those that are due. Check the result in the service status and VPS journal; an accepted request does not mean the renewal succeeded.',
+    'Memeriksa status Certbot…': 'Checking Certbot status…', 'Status perpanjangan tidak dapat dibaca.': 'Renewal status cannot be read.',
+    'Permintaan pemeriksaan sertifikat dikirim.': 'Certificate check requested.',
+    'Periksa dan perpanjang sertifikat yang jatuh tempo? Website atau panel dapat terputus sesaat.': 'Check and renew certificates that are due? Websites or the panel may disconnect briefly.',
+    'Belum ada sertifikat yang dikonfigurasi.': 'No certificates configured yet.', 'Sertifikat tidak dapat dibaca.': 'Certificate cannot be read.',
+    'Tanggal sertifikat tidak valid.': 'Invalid certificate date.', 'Segera kedaluwarsa': 'Expiring soon', 'Belum berlaku': 'Not yet valid',
+    'Tidak ada nama DNS': 'No DNS names',
+
+    // Database and SFTP
+    'Database MariaDB': 'MariaDB databases', 'Database per website': 'Databases per website',
+    'Satu database per website. Aplikasi terhubung lewat socket lokal tanpa kata sandi (autentikasi unix_socket).': 'One database per website. Applications connect through the local socket without a password (unix_socket authentication).',
+    'Host:': 'Host:', '· Socket:': '· Socket:', '· Pengguna = akun website': '· User = website account',
+    'DATABASE ': 'DATABASE', 'PENGGUNA': 'USER', 'AKSI': 'ACTIONS', 'WEBSITE ': 'WEBSITE',
+    'Belum ada database.': 'No databases yet.', 'Ekspor ke folder private': 'Export to private folder',
+    'Impor: unggah file .sql ke folder': 'Import: upload the .sql file to the', 'di Websites → Manajer file, lalu pilih “Impor DB”.': 'folder in Websites → File manager, then choose “Import DB”.',
+    'Klik “Buat database” pada baris website yang belum punya database.': 'Click “Create database” on the row of a website without a database.',
+    'Database berhasil diimpor.': 'Database imported successfully.',
+    'Akun SFTP': 'SFTP accounts', 'PENGGUNA SFTP': 'SFTP USER', 'KUNCI SSH': 'SSH KEY', 'Kelola kunci': 'Manage key',
+    'Setiap website punya satu akun SFTP. Masuk lewat IP WireGuard VPS, port 22, hanya dengan kunci SSH.': 'Each website has one SFTP account. Connect through the VPS WireGuard IP, port 22, with an SSH key only.',
+    'Kunci publik SSH': 'SSH public key', 'Simpan kunci': 'Save key', 'Kunci SFTP disimpan.': 'SFTP key saved.', 'Akses SFTP dicabut.': 'SFTP access revoked.',
+    'ssh-ed25519 AAAA… (kosongkan untuk mencabut akses)': 'ssh-ed25519 AAAA… (leave empty to revoke access)',
+    'Host: IP WireGuard VPS · port 22 · pengguna': 'Host: VPS WireGuard IP · port 22 · user',
+
+    // Backups
+    'Backup & pemulihan': 'Backup & restore', 'Backup sekarang': 'Back up now',
+    'Backup file dan database per website. Pulihkan, unduh, dan hapus backup dari tombol Kelola.': 'File and database backups per website. Restore, download and delete backups from the Manage button.',
+    'Arsip lokal (file + database) di VPS. Untuk pemulihan bencana tetap andalkan backup server terenkripsi.': 'Local archives (files + database) on the VPS. For disaster recovery, rely on the encrypted server backup.',
+    'ARSIP': 'ARCHIVE', 'UKURAN': 'SIZE', 'DIBUAT': 'CREATED', 'Pulihkan': 'Restore', 'Unduh': 'Download',
+    'Belum ada arsip. Klik “Backup sekarang”.': 'No archives yet. Click “Back up now”.', 'Arsip dihapus.': 'Archive deleted.',
+    'Simpan jadwal': 'Save schedule', 'Tidak terjadwal': 'Not scheduled', 'Mingguan (Minggu)': 'Weekly (Sunday)',
+    'Jadwal backup disimpan.': 'Backup schedule saved.', 'Backup terjadwal dimatikan.': 'Scheduled backup disabled.',
+    'Backup harian terenkripsi (restic). Pulihkan file dan/atau database satu website dari snapshot.': 'Encrypted daily backups (restic). Restore the files and/or database of one website from a snapshot.',
+    'Jadwal (03:15 UTC)': 'Schedule (03:15 UTC)', 'Jalankan backup': 'Run backup',
+    'Jalankan backup di luar jadwal harian. Proses juga menerapkan retensi dan dapat menambah penggunaan penyimpanan. Permintaan diterima bukan berarti backup berhasil; perbarui status setelah selesai dan uji pemulihan secara berkala.': 'Run a backup outside the daily schedule. It also applies retention and may increase storage usage. An accepted request does not mean the backup succeeded; refresh the status when it finishes and test restores regularly.',
+    'Perbarui status': 'Refresh status', 'Memeriksa status backup…': 'Checking backup status…', 'Status backup tidak dapat dibaca.': 'Backup status cannot be read.',
+    'Jalankan backup dan terapkan retensi sekarang?': 'Run a backup and apply retention now?', 'Permintaan backup dikirim.': 'Backup requested.',
+    'Snapshot': 'Snapshot', 'Muat snapshot': 'Load snapshots', 'Belum ada snapshot': 'No snapshots yet', 'Pulihkan website': 'Restore website',
+    'File (public dan private)': 'Files (public and private)', 'Pilih website dan snapshot.': 'Select a website and snapshot.',
+    'Kondisi saat ini diarsipkan dulu ke /var/backups/nusapanel/pre-restore sebelum ditimpa.': 'The current state is first archived to /var/backups/nusapanel/pre-restore before being overwritten.',
+    'Pulihkan database juga? (Batal = hanya file)': 'Restore the database too? (Cancel = files only)',
+    'Permintaan dikirim. Perbarui status untuk melihat hasil layanan.': 'Request sent. Refresh the status to see the service result.',
+    'Permintaan dikirim. Perbarui status untuk memeriksa hasil.': 'Request sent. Refresh the status to check the result.',
+
+    // Users and packages
+    'Akun Anda': 'Your account', 'Akun Anda, kata sandi, autentikasi dua faktor, dan informasi server.': 'Your account, password, two-factor authentication and server information.',
+    'Ganti kata sandi': 'Change password', 'Kata sandi saat ini': 'Current password', 'Kata sandi baru': 'New password',
+    'Minimal 14 karakter. Semua sesi akan keluar setelah kata sandi diganti.': 'At least 14 characters. All sessions are signed out after the password changes.',
+    'Simpan kata sandi': 'Save password', 'Kata sandi diperbarui. Masuk kembali dengan kata sandi baru.': 'Password updated. Sign in again with the new password.',
+    'Autentikasi dua faktor': 'Two-factor authentication', 'Siapkan autentikator': 'Set up authenticator',
+    'Ganti kata sandi awal terlebih dahulu. Siapkan aplikasi autentikator; pemulihan dilakukan melalui SSH WireGuard.': 'Change the initial password first. Prepare an authenticator app; recovery is done over WireGuard SSH.',
+    'Pindai kode QR dengan aplikasi autentikator atau masukkan kunci secara manual. Jangan bagikan kode QR atau kunci ini.': 'Scan the QR code with an authenticator app or enter the key manually. Do not share this QR code or key.',
+    'Kunci TOTP': 'TOTP key', 'Konfirmasi dan aktifkan': 'Confirm and enable', 'Aktifkan autentikator': 'Enable authenticator',
+    'Setelah konfirmasi, semua sesi akan keluar. Gunakan kode berikutnya untuk masuk kembali.': 'After confirming, all sessions are signed out. Use the next code to sign in again.',
+    'Autentikasi dua faktor aktif. Tunggu kode berikutnya lalu masuk kembali.': 'Two-factor authentication is enabled. Wait for the next code, then sign in again.',
+    'Kode QR autentikator': 'Authenticator QR code', 'Kode QR autentikator NusaPanel': 'NusaPanel authenticator QR code',
+    'Akun tim': 'Team accounts', 'Anggota tim': 'Team members', 'Tambah anggota': 'Add member', 'Nama akun': 'Account name',
+    'Website yang boleh dikelola': 'Websites they may manage', 'Buat akun': 'Create account', 'Peran': 'Role',
+    'Anggota tim hanya dapat mengelola file, database, SSL, dan SFTP website yang diberikan. Autentikator (TOTP) wajib.': 'Team members can only manage the files, databases, SSL and SFTP of the websites assigned to them. An authenticator (TOTP) is required.',
+    'Mengubah akses atau menonaktifkan akun langsung mengakhiri sesi anggota tersebut.': 'Changing access or disabling an account ends that member’s sessions immediately.',
+    'Akun tim dikelola oleh owner di Pengguna & Paket → Daftar pengguna.': 'Team accounts are managed by the owner in Users & Packages → List users.',
+    'Akses jaringan anggota': 'Member network access',
+    'Panel dan SFTP hanya dapat dijangkau melalui WireGuard. Setiap anggota memerlukan peer WireGuard yang ditambahkan oleh owner.': 'The panel and SFTP are only reachable through WireGuard. Each member needs a WireGuard peer added by the owner.',
+    'Kredensial baru — hanya ditampilkan sekali': 'New credentials — shown only once',
+    'Berikan kepada anggota melalui saluran aman. Anggota memindai kode QR di aplikasi autentikator.': 'Give them to the member over a secure channel. The member scans the QR code in an authenticator app.',
+    'Saya sudah menyimpannya': 'I have saved them', 'Belum ada anggota tim.': 'No team members yet.',
+    'Ubah akses': 'Change access', 'Reset kredensial': 'Reset credentials', 'Nonaktifkan': 'Disable', 'Aktifkan': 'Activate',
+    'Akses diperbarui.': 'Access updated.', 'Akun diaktifkan.': 'Account enabled.', 'Akun dihapus.': 'Account deleted.', 'Akun dinonaktifkan.': 'Account disabled.',
+    'Anggota': 'Member', 'Owner': 'Owner', 'Administrator': 'Administrator', 'Hanya baca': 'Read-only',
+    'Paket hosting': 'Hosting packages', 'Tambah paket': 'Add package', 'Simpan paket': 'Save package',
+    'Paket menentukan batas sumber daya tiap website. Paket': 'Packages set the resource limits of each website. The',
+    'bawaan tidak dapat diubah.': 'package is built in and cannot be changed.',
+    'Mengubah paket yang sedang dipakai langsung menerapkan batas baru ke semua website-nya; ditolak bila pemakaian disk melebihi batas baru.': 'Changing a package in use applies the new limits to all its websites immediately; it is rejected if disk usage exceeds the new limit.',
+    'Disk (MB)': 'Disk (MB)', 'Inode (jumlah file)': 'Inodes (number of files)', 'Memori PHP (MB)': 'PHP memory (MB)',
+    'Worker PHP': 'PHP workers', 'Batas unggah PHP (MB)': 'PHP upload limit (MB)',
+    'NAMA': 'NAME', 'DISK': 'DISK', 'INODE': 'INODES', 'MEMORI PHP': 'PHP MEMORY', 'WORKER PHP': 'PHP WORKERS', 'UNGGAH': 'UPLOAD',
+    'DIPAKAI': 'IN USE', 'DIPAKAI WEBSITE': 'USED BY WEBSITES', 'Bawaan instalasi': 'Installation default',
+
+    // Server pages
+    'Detail mesin yang dilayani oleh panel.': 'Details of the machine served by the panel.',
+    'Hostname': 'Hostname', 'Region': 'Region', 'Sistem operasi': 'Operating system', 'Web server': 'Web server',
+    'Ubuntu · Linux': 'Ubuntu · Linux', 'STATUS VPS': 'VPS STATUS', 'LIVE': 'LIVE',
+    'CPU aktual': 'Live CPU', 'Memori aktual': 'Live memory', 'Penyimpanan aktual': 'Live storage',
+    'Layanan server': 'Server services', 'NusaPanel Engine dan layanan pendukung': 'NusaPanel Engine and supporting services',
+    'Status komponen diperiksa langsung dari VPS.': 'Component status is checked directly on the VPS.',
+    'Komponen': 'Component', 'LAYANAN': 'SERVICE', 'Kontrol layanan': 'Service control',
+    'Hanya layanan dalam daftar aman yang dapat dijalankan, dihentikan, atau dimulai ulang. Wajib 2FA.': 'Only services on the safe list can be started, stopped or restarted. 2FA required.',
+    'Mulai ulang': 'Restart', 'Mulai': 'Start', 'Hentikan': 'Stop', 'Perbarui': 'Refresh', 'Pool PHP-FPM website': 'Website PHP-FPM pools',
+    'Proses': 'Processes', '40 proses dengan pemakaian CPU tertinggi. Diperbarui otomatis tiap 5 detik selama halaman terbuka.': 'The 40 processes with the highest CPU usage. Refreshed automatically every 5 seconds while the page is open.',
+    'Versi PHP-FPM yang terpasang di VPS dan dapat dipilih per website.': 'PHP-FPM versions installed on the VPS that can be selected per website.',
+    'VERSI': 'VERSION', 'Menambah versi PHP': 'Adding a PHP version',
+    'Versi tambahan dipasang dari PPA ondrej/php melalui installer (': 'Additional versions are installed from the ondrej/php PPA through the installer (',
+    '). Setiap website tetap berjalan di pool PHP-FPM terisolasi miliknya sendiri.': '). Each website still runs in its own isolated PHP-FPM pool.',
+    'Tidak dapat membaca versi PHP.': 'Cannot read PHP versions.', 'Dikelola per website': 'Managed per website',
+
+    // Security pages
+    'IP yang boleh membuka panel': 'IPs allowed to open the panel',
+    'Hanya IP di daftar ini yang dapat membuka panel. Website tetap dapat diakses publik.': 'Only IPs on this list can open the panel. Websites stay publicly accessible.',
+    'Perubahan langsung berlaku tanpa restart. IP Anda saat ini:': 'Changes apply immediately without a restart. Your current IP:',
+    'IP / CIDR': 'IP / CIDR', 'KETERANGAN': 'DESCRIPTION', 'Keterangan': 'Description', 'IP atau CIDR baru': 'New IP or CIDR',
+    'Tambah IP': 'Add IP', 'mis. hub WireGuard': 'e.g. WireGuard hub', '139.180.217.186 atau 10.77.0.0/24': '139.180.217.186 or 10.77.0.0/24',
+    'IP bawaan dari instalasi (web.json) tidak dapat dihapus dari sini, sebagai jalur pemulihan. Perubahan ditolak bila IP Anda sendiri akan terblokir. Wajib 2FA.': 'IPs from the installation (web.json) cannot be removed here, as a recovery path. Changes are rejected if your own IP would be blocked. 2FA required.',
+    '200 tindakan terakhir: login, perubahan website, file, database, SSL, SFTP, pemulihan, dan akun tim.': 'Last 200 actions: logins, website changes, files, databases, SSL, SFTP, restores and team accounts.',
+    'WAKTU': 'TIME', 'HASIL': 'RESULT', 'TARGET': 'TARGET', 'IP': 'IP', 'Belum ada catatan.': 'No entries yet.',
+
+    // DNS
+    'Zona & record DNS': 'DNS zones & records',
+    'Kelola zona DNS DigitalOcean. DNS Cloudflare atau penyedia lain tetap dikelola di penyedia tersebut.': 'Manage DigitalOcean DNS zones. Cloudflare or other DNS providers are still managed at that provider.',
+    'Perbarui DNS': 'Refresh DNS', 'Perhatikan nameserver': 'Mind the nameservers',
+    'Zona DigitalOcean hanya melayani DNS publik setelah nameserver domain didelegasikan ke DigitalOcean. Menambah zona di sini tidak mengubah nameserver registrar atau konfigurasi website.': 'DigitalOcean zones only serve public DNS once the domain nameservers are delegated to DigitalOcean. Adding a zone here does not change the registrar nameservers or website configuration.',
+    'Pilih zona untuk melihat dan mengubah record-nya.': 'Select a zone to view and edit its records.', 'Zona aktif': 'Active zone', 'Hapus zona': 'Delete zone',
+    'Tambah zona baru': 'Add new zone', 'Tambahkan zona': 'Add zone', 'Record DNS': 'DNS records',
+    'A, AAAA, CNAME, MX, dan TXT dapat dikelola. Jenis lainnya ditampilkan tanpa perubahan.': 'A, AAAA, CNAME, MX and TXT can be managed. Other types are shown read-only.',
+    'JENIS': 'TYPE', 'NILAI': 'VALUE', 'PRIORITAS': 'PRIORITY', 'Tambahkan record': 'Add record', 'Edit record': 'Edit record',
+    'Jenis': 'Type', 'Nama': 'Name', 'Nilai': 'Value', 'TTL (detik)': 'TTL (seconds)', 'Prioritas (MX)': 'Priority (MX)',
+    'Simpan record': 'Save record', 'Batal edit': 'Cancel edit', '@ atau www': '@ or www',
+    'Koneksi DigitalOcean DNS': 'DigitalOcean DNS connection', 'Token API untuk mengelola DNS': 'API token for managing DNS',
+    'Gunakan token khusus dengan izin domain:read, domain:create, domain:update, dan domain:delete. Izin ini berlaku untuk domain di akun DigitalOcean, bukan hanya VPS ini. Token disimpan di VPS dan tidak ditampilkan kembali.': 'Use a dedicated token with domain:read, domain:create, domain:update and domain:delete scopes. These scopes apply to the domains in the DigitalOcean account, not only this VPS. The token is stored on the VPS and never shown again.',
+    'Token DigitalOcean': 'DigitalOcean token', 'Kata sandi panel saat ini': 'Current panel password', 'Simpan token DNS': 'Save DNS token',
+    'Memeriksa konfigurasi…': 'Checking configuration…', 'Memeriksa koneksi…': 'Checking connection…',
+    'Token DNS belum dikonfigurasi.': 'DNS token is not configured.', 'Token DNS sudah tersimpan. Isi formulir untuk menggantinya.': 'DNS token is saved. Fill in the form to replace it.',
+    'Token tersimpan. Buka untuk mengganti token.': 'Token saved. Open to replace the token.', 'Belum terhubung. Isi token untuk mulai.': 'Not connected. Enter a token to start.',
+    'Token DNS tersimpan.': 'DNS token saved.', 'Konfigurasi DNS tidak dapat diperiksa.': 'DNS configuration cannot be checked.',
+    'Gagal terhubung ke DigitalOcean': 'Failed to connect to DigitalOcean', 'Belum ada zona DigitalOcean.': 'No DigitalOcean zones yet.',
+    'Memuat record DNS…': 'Loading DNS records…', 'Belum ada record DNS.': 'No DNS records yet.', 'Record DNS tidak dapat dimuat.': 'DNS records cannot be loaded.',
+    'Record DNS berhasil dihapus.': 'DNS record deleted.', 'Record DNS berhasil disimpan.': 'DNS record saved.',
+    'Record DNS tidak ditemukan. Perbarui daftar.': 'DNS record not found. Refresh the list.', 'Pilih zona DNS terlebih dahulu.': 'Select a DNS zone first.',
+    'Prioritas MX wajib diisi.': 'MX priority is required.', 'Zona DNS berhasil dibuat.': 'DNS zone created.',
+    'Nama domain tidak cocok. Zona tidak dihapus.': 'The domain name does not match. The zone was not deleted.',
+    'Edit': 'Edit',
+
+    // File manager
+    'Operasi dijalankan sebagai akun Linux website tersebut dan tidak dapat keluar dari folder website.': 'Operations run as the website’s Linux account and cannot leave the website folder.',
+    'Manajer file selalu bekerja pada satu website. Pilih website yang ingin Anda kelola.': 'The file manager always works on one website. Choose the website you want to manage.',
+    'MANAJER FILE · WEBSITE': 'FILE MANAGER · WEBSITE', 'Ganti website': 'Switch website', 'Aksi file': 'File actions',
+    'Unggah': 'Upload', 'File baru': 'New file', 'Folder baru': 'New folder', 'Salin': 'Copy', 'Pindah': 'Move',
+    'Ganti nama': 'Rename', 'Kompres': 'Compress', 'Ekstrak': 'Extract', 'Impor DB': 'Import DB', 'Perbaiki izin': 'Fix permissions',
+    'PATH SAAT INI': 'CURRENT PATH', 'Folder': 'Folders', '⌂ Beranda': '⌂ Home', '← Kembali': '← Back', '↻ Muat ulang': '↻ Reload',
+    '☑ Pilih semua': '☑ Select all', '☐ Batal pilih': '☐ Deselect', 'Pilih semua': 'Select all',
+    'NAMA FILE': 'FILE NAME', 'TERAKHIR DIUBAH': 'LAST MODIFIED', 'IZIN': 'PERMISSIONS',
+    'Klik baris untuk memilih, klik ganda folder untuk membuka. Seret file ke sini untuk mengunggah. Folder': 'Click a row to select it, double-click a folder to open it. Drag files here to upload. The',
+    'disajikan ke pengunjung;': 'folder is served to visitors;', 'tidak dapat diakses dari web. Maks 256 MB per file.': 'is not reachable from the web. Max 256 MB per file.',
+    'Folder kosong. Seret file ke sini untuk mengunggah.': 'Empty folder. Drag files here to upload.',
+    'Edit file': 'Edit file', 'Isi file': 'File contents', 'Simpan (Ctrl+S)': 'Save (Ctrl+S)', 'Simpan': 'Save', 'Batal': 'Cancel',
+    'Simpan arsip': 'Save archive', 'Perubahan belum disimpan. Tutup editor?': 'Changes are not saved. Close the editor?',
+    'File dibuat.': 'File created.', 'File disimpan.': 'File saved.', 'Folder dibuat.': 'Folder created.', 'Nama diganti.': 'Renamed.',
+    'Unggahan gagal.': 'Upload failed.', 'Koneksi terputus saat mengunggah.': 'Connection lost while uploading.',
+    'Nama arsip .zip (dibuat di folder ini):': 'Archive name .zip (created in this folder):', 'Nama baru:': 'New name:',
+    'Nama file baru:': 'New file name:', 'Nama folder baru:': 'New folder name:',
+    'Gunakan Pindah untuk memindahkan ke folder lain.': 'Use Move to move items to another folder.',
+    'Perbaiki izin folder public agar dapat dibaca web server?': 'Fix permissions of the public folder so the web server can read it?',
+    'Gagal memuat': 'Failed to load',
+    'AKSES PANEL': 'PANEL ACCESS', 'AKSES': 'ACCESS', 'DISIMPAN': 'SAVED', 'OTOMATIS': 'AUTOMATIC', 'Pengguna': 'User', 'Akun': 'Account',
+    'Tangguhkan': 'Suspend', 'Ekspor': 'Export', 'HTTP server Go': 'Go HTTP server', 'bawaan': 'built-in', 'Ubah': 'Edit',
+    'Jalankan': 'Run', 'Jadwal & pulihkan': 'Schedule & restore', 'Terpasang': 'Installed', ', pengguna': ', user',
+    '(tanpa kata sandi).': '(no password).', '· hanya kunci SSH.': '· SSH key only.', 'Kunci aktif:': 'Active key:',
+    'https://github.com/user/repo.git atau git@github.com:user/repo.git': 'https://github.com/user/repo.git or git@github.com:user/repo.git', 'Failed to fetch': 'Failed to fetch',
+  };
+
+  // Keys use {} for each value; translations may use {1}, {2}… to reorder.
+  const PATTERN_SOURCE = [
+    ['Aktif {}', 'Up {}'], ['{} hari {} jam', '{} d {} h'], ['{} jam {} menit', '{} h {} min'], ['{} menit', '{} min'],
+    ['Berlaku {} hari lagi', 'Valid for {} more days'], ['SSL habis {} hari lagi', 'SSL expires in {} days'],
+    ['Sertifikat aktif hingga {}.', 'Certificate valid until {}.'], ['Selamat datang, {}', 'Welcome, {}'],
+    ['{} website', '{} websites'], ['{} website terdaftar pada server', '{} websites registered on the server'],
+    ['{} website. Klik Kelola untuk SSL, database, dan SFTP.', '{} websites. Click Manage for SSL, databases and SFTP.'],
+    ['{} item', '{} items'], ['{} dipilih', '{} selected'], ['{} aktif', '{} active'], ['{} job', '{} jobs'],
+    ['{} alias · {} subdomain', '{} aliases · {} subdomains'],
+    ['{} redirect · front controller aktif', '{} redirects · front controller on'],
+    ['{} redirect · front controller mati', '{} redirects · front controller off'],
+    ['PHP {} · paket {} · akun {}', 'PHP {} · package {} · account {}'], ['HTML statis · paket {} · akun {}', 'Static HTML · package {} · account {}'],
+    ['PHP {} · akun {}', 'PHP {} · account {}'], ['HTML statis · akun {}', 'Static HTML · account {}'],
+    ['PHP {} · akun {} · ditangguhkan', 'PHP {} · account {} · suspended'], ['HTML statis · akun {} · ditangguhkan', 'Static HTML · account {} · suspended'],
+    ['Statis · {}', 'Static · {}'], ['dibuat {}', 'created {}'], ['Tersimpan {}', 'Saved {}'],
+    ['● Terhubung ke DigitalOcean · {} zona', '● Connected to DigitalOcean · {} zones'],
+    ['NusaPanel v{} · terhubung', 'NusaPanel v{} · connected'], ['v{} · terhubung', 'v{} · connected'],
+    ['Website {} dibuat.', 'Website {} created.'], ['Backup {} dibuat.', 'Backup {} created.'],
+    ['Database {} dibuat. Pengguna {}, host localhost.', 'Database {} created. User {}, host localhost.'],
+    ['Ekspor tersimpan di {}', 'Export saved to {}'], ['Edit {}', 'Edit {}'], ['Kunjungi {}', 'Visit {}'], ['Kelola {}', 'Manage {}'],
+    ['Paket {} dihapus.', 'Package {} deleted.'], ['Paket {} disimpan.', 'Package {} saved.'], ['Paket {} diterapkan.', 'Package {} applied.'],
+    ['Ubah paket {}', 'Edit package {}'],
+    ['Paket {}: disk {} MB, {} file, memori PHP {} MB, {} worker, unggah {} MB.', 'Package {}: disk {} MB, {} files, PHP memory {} MB, {} workers, upload {} MB.'],
+    ['{} file diekstrak.', '{} files extracted.'], ['{} file dikompres ke {}.', '{} files compressed into {}.'], ['{} file diunggah.', '{} files uploaded.'],
+    ['{} item dihapus.', '{} items deleted.'], ['Izin diperbaiki ({} item).', 'Permissions fixed ({} items).'],
+    ['{} berhasil dimulai ulang.', '{} restarted successfully.'], ['{} diaktifkan kembali.', '{} reactivated.'], ['{} ditangguhkan.', '{} suspended.'],
+    ['Zona {} dihapus.', 'Zone {} deleted.'], ['Uji coba berhasil untuk {}.', 'Dry run succeeded for {}.'],
+    ['Pemulihan selesai. Arsip sebelumnya: {}', 'Restore finished. Previous archive: {}'],
+    ['Layanan: {}; hasil terakhir: {}', 'Service: {}; last result: {}'], ['Certbot: {}; hasil terakhir: {}', 'Certbot: {}; last result: {}'],
+    ['Layanan: {}. Perbarui status setelah proses selesai.', 'Service: {}. Refresh the status once the process finishes.'],
+    ['Hapus akun {}?', 'Delete account {}?'], ['Hapus arsip {}?', 'Delete archive {}?'], ['Hapus paket {}?', 'Delete package {}?'],
+    ['Hapus record {} {} dari {}?', 'Delete record {} {} from {}?'], ['Hapus {} dari daftar IP panel?', 'Remove {} from the panel IP list?'],
+    ['Aktifkan kembali {}?', 'Reactivate {}?'], ['Buat kata sandi dan kunci autentikator baru untuk {}?', 'Create a new password and authenticator key for {}?'],
+    ['Buat zona DNS DigitalOcean untuk {}? Nameserver registrar tidak akan diubah.', 'Create a DigitalOcean DNS zone for {}? The registrar nameservers will not be changed.'],
+    ['Ganti PHP ke {}? Pool PHP website ini akan dimulai ulang.', 'Switch PHP to {}? This website’s PHP pool will be restarted.'],
+    ['Mulai ulang {}? Website dapat terganggu sebentar.', 'Restart {}? Websites may be briefly disrupted.'],
+    ['Impor {} ke database website? Data dengan nama tabel yang sama akan ditimpa.', 'Import {} into the website database? Tables with the same names will be overwritten.'],
+    ['Ketik domain {} untuk menghapus website beserta database-nya:', 'Type the domain {} to delete the website and its database:'],
+    ['Pulihkan {} dari snapshot {}? Kondisi saat ini akan diarsipkan lalu ditimpa.', 'Restore {} from snapshot {}? The current state will be archived and then overwritten.'],
+    ['Pulihkan {} dari {}? File dan database saat ini diarsipkan dulu lalu ditimpa.', 'Restore {} from {}? The current files and database are archived first and then overwritten.'],
+    ['Tangguhkan {}?', 'Suspend {}?'], ['Hapus {} item berikut? Tindakan ini tidak dapat dibatalkan.', 'Delete the following {} items? This cannot be undone.'],
+    ['{} file sudah ada dan akan ditimpa:', '{} files already exist and will be overwritten:'], ['Lanjutkan?', 'Continue?'],
+    ['{} record DNS {} di {}?', '{} DNS record {} in {}?'], ['Salin {} item ke folder:', 'Copy {} items to folder:'], ['Pindah {} item ke folder:', 'Move {} items to folder:'],
+    ['Domain yang boleh dikelola {} (pisahkan dengan spasi).', 'Domains {} may manage (separated by spaces).'], ['Tersedia: {}', 'Available: {}'],
+    ['Tambahkan sebagai deploy key (read-only) di repositori:', 'Add as a deploy key (read-only) in the repository:'],
+    ['Hapus zona {} beserta SEMUA record DNS-nya dari DigitalOcean?', 'Delete zone {} and ALL its DNS records from DigitalOcean?'],
+    ['Website dan email yang memakai DNS ini akan berhenti bisa diakses bila nameserver domain masih mengarah ke DigitalOcean.', 'Websites and email using this DNS will stop working if the domain nameservers still point to DigitalOcean.'],
+    ['Ketik ulang nama domain untuk konfirmasi:', 'Retype the domain name to confirm:'],
+    ['Pengunjung akan melihat halaman “Website sedang ditangguhkan”, PHP dan cron dihentikan. File dan database tetap aman.', 'Visitors will see a “Website suspended” page, and PHP and cron are stopped. Files and database stay safe.'],
+    ['Pilih {}', 'Select {}'], ['Buka {}', 'Open {}'], ['Tutup {}', 'Close {}'], ['(tautan)', '(link)'],
+    ['{} dari {}', '{} of {}'], ['+{} alias/subdomain', '+{} aliases/subdomains'], ['{} (ditangguhkan)', '{} (suspended)'],
+    ['{} backup terakhir', 'Last {} backups'],
+    ['PHP {}', 'PHP {}'], ['Paket {}', 'Package {}'],
+  ];
+
+  function escapeRegex(text) { return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  const PATTERNS = PATTERN_SOURCE.map(([source, target]) => ({
+    regex: new RegExp(`^${source.split('{}').map(escapeRegex).join('(.+?)')}$`),
+    target,
+  }));
+
+  function normalize(text) { return text.replace(/\s+/g, ' ').trim(); }
+
+  let debugMisses = null;
+  try { if (localStorage.getItem('nusa-i18n-debug')) debugMisses = window.__i18nMisses = new Set(); } catch (_) { /* ignore */ }
+
+  function translate(text) {
+    const key = normalize(text);
+    if (!key) return null;
+    const result = lookup(key);
+    if (result === null && debugMisses && /[a-z]{3}/i.test(key)) debugMisses.add(key);
+    return result;
+  }
+
+  function lookup(key) {
+    if (Object.prototype.hasOwnProperty.call(EXACT, key)) return EXACT[key];
+    for (const { regex, target } of PATTERNS) {
+      const match = key.match(regex);
+      if (!match) continue;
+      let index = 0;
+      const values = match.slice(1).map((value) => lookup(value) ?? value);
+      return target.replace(/\{(\d*)\}/g, (_, n) => values[n ? Number(n) - 1 : index++] ?? '');
+    }
+    return null;
+  }
+
+  // Multi-line strings (confirm/prompt dialogs) are translated line by line.
+  function t(text) {
+    if (typeof text !== 'string') return text;
+    if (text.includes('\n')) return text.split('\n').map((line) => (line.trim() ? (translate(line) ?? line) : line)).join('\n');
+    return translate(text) ?? text;
+  }
+  window.t = t;
+
+  const SKIP = 'script, style, code, pre, textarea, svg, .fm-name, .fm-node-name, [data-no-i18n]';
+  const ATTRS = ['placeholder', 'title', 'aria-label'];
+  const done = new WeakMap();
+
+  function translateTextNode(node) {
+    const value = node.nodeValue;
+    if (!value || !/[A-Za-z]/.test(value) || done.get(node) === value) return;
+    const parent = node.parentElement;
+    if (!parent || parent.closest(SKIP)) return;
+    const result = translate(value);
+    if (result === null) return;
+    const lead = value.match(/^\s*/)[0];
+    const trail = value.match(/\s*$/)[0];
+    const next = lead + result + trail;
+    done.set(node, next);
+    if (next !== value) node.nodeValue = next;
+  }
+
+  function translateAttrs(element) {
+    if (element.closest(SKIP)) return;
+    ATTRS.forEach((name) => {
+      const value = element.getAttribute(name);
+      if (!value) return;
+      const result = translate(value);
+      if (result !== null && result !== value) element.setAttribute(name, result);
+    });
+    if (element.dataset && element.dataset.title) {
+      const result = translate(element.dataset.title);
+      if (result !== null) element.dataset.title = result;
+    }
+  }
+
+  function translateTree(root) {
+    if (root.nodeType === Node.TEXT_NODE) { translateTextNode(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    translateAttrs(root);
+    root.querySelectorAll('*').forEach(translateAttrs);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) translateTextNode(walker.currentNode);
+  }
+
+  const nativeConfirm = window.confirm.bind(window);
+  const nativePrompt = window.prompt.bind(window);
+  const nativeAlert = window.alert.bind(window);
+  window.confirm = (message) => nativeConfirm(t(message));
+  window.prompt = (message, value) => nativePrompt(t(message), value);
+  window.alert = (message) => nativeAlert(t(message));
+
+  document.title = t(document.title);
+  translateTree(document.body);
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === 'characterData') translateTextNode(mutation.target);
+      else if (mutation.type === 'attributes') translateAttrs(mutation.target);
+      else mutation.addedNodes.forEach(translateTree);
+    }
+  }).observe(document.body, {
+    subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS, 'data-title'],
+  });
+  bindToggles();
+})();

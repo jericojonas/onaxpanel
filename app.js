@@ -1,3 +1,4 @@
+const LOCALE = (typeof window !== 'undefined' && window.NUSA_LOCALE) || 'id-ID';
 const loginScreen = document.querySelector('#login-screen');
 const appShell = document.querySelector('#app-shell');
 const loginForm = document.querySelector('#login-form');
@@ -133,7 +134,7 @@ function humanBytes(value) {
     size /= 1024;
     unit += 1;
   }
-  return `${size.toLocaleString('id-ID', { maximumFractionDigits: 1 })} ${units[unit]}`;
+  return `${size.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} ${units[unit]}`;
 }
 
 function formatUptime(seconds) {
@@ -233,7 +234,7 @@ function renderDashboard(data) {
   if (data.uptime_seconds) document.querySelector('#sidebar-uptime').textContent = `Aktif ${formatUptime(data.uptime_seconds)}`;
   document.querySelectorAll('.footer-hostname').forEach((item) => { item.textContent = data.hostname; });
   document.querySelector('#settings-os').textContent = 'Ubuntu · Linux';
-  document.querySelector('#server-date').textContent = new Intl.DateTimeFormat('id-ID', {
+  document.querySelector('#server-date').textContent = new Intl.DateTimeFormat(LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -654,7 +655,7 @@ async function refreshTLS() {
       if (!Number.isFinite(expiry.getTime()) || !Number.isFinite(starts.getTime())) throw new Error('Tanggal sertifikat tidak valid.');
       const remaining = expiry.getTime() - Date.now();
       const label = remaining <= 0 ? 'Kedaluwarsa' : starts.getTime() > Date.now() ? 'Belum berlaku' : remaining <= 21 * 86400 * 1000 ? 'Segera kedaluwarsa' : 'Berlaku';
-      return `<tr><td>${escapeHtml(cert.domains.join(', ') || 'Tidak ada nama DNS')}</td><td>${escapeHtml(expiry.toLocaleString('id-ID'))}</td><td>${label}</td></tr>`;
+      return `<tr><td>${escapeHtml(cert.domains.join(', ') || 'Tidak ada nama DNS')}</td><td>${escapeHtml(expiry.toLocaleString(LOCALE))}</td><td>${label}</td></tr>`;
     }).join('') : '<tr><td class="empty-row" colspan="3">Belum ada sertifikat yang dikonfigurasi.</td></tr>';
     status.textContent = `Certbot: ${data.certbot.active_state}; hasil terakhir: ${data.certbot.last_exit ? data.certbot.result : 'belum tersedia'}${data.certbot.last_exit ? ` (${data.certbot.last_exit})` : ''}.`;
   } catch (error) {
