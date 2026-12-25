@@ -221,7 +221,8 @@ func (a *agent) dispatch(request agentapi.Request, body io.Reader) (any, *sizedS
 	case "site.status":
 		data, err := a.siteStatus(request)
 		return data, nil, err
-	case "files.list", "files.mkdir", "files.delete", "files.rename", "files.extract", "files.put", "files.get":
+	case "files.list", "files.mkdir", "files.delete", "files.rename", "files.extract", "files.put", "files.get",
+		"files.touch", "files.copy", "files.compress", "files.repair":
 		return a.fileOperation(request, body)
 	case "db.create":
 		data, err := a.createDatabase(request)

@@ -324,6 +324,27 @@ func workerDispatch(request workerRequest, body io.Reader) (any, *os.File, error
 	case "files.extract":
 		count, err := extractZip(home, request.Path)
 		return map[string]int{"files": count}, nil, err
+	case "files.touch":
+		parent, base, err := openParent(home, request.Path)
+		if err != nil {
+			return nil, nil, err
+		}
+		defer unix.Close(parent)
+		fd, err := unix.Openat(parent, base, unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_NOFOLLOW|unix.O_CLOEXEC, workerFileMode)
+		if err != nil {
+			return nil, nil, err
+		}
+		return nil, nil, unix.Close(fd)
+	case "files.copy":
+		count, err := copyPath(home, request.Path, request.NewPath)
+		return map[string]int{"files": count}, nil, err
+	case "files.compress":
+		var sources []string
+		if err := json.Unmarshal(request.Payload, &sources); err != nil {
+			return nil, nil, userError("Daftar file tidak valid.")
+		}
+		count, err := compressPaths(home, sources, request.Path)
+		return map[string]int{"files": count}, nil, err
 	case "files.repair":
 		fixed, err := repairPublicPermissions(home)
 		return map[string]int{"fixed": fixed}, nil, err

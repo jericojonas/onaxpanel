@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"nusapanel/internal/agentapi"
 	"nusapanel/internal/managed"
@@ -19,6 +21,8 @@ import (
 const (
 	agentShortTimeout = 2 * time.Minute
 	agentLongTimeout  = 30 * time.Minute
+
+	maxEditableFileBytes = 1 << 20
 )
 
 type managedSiteView struct {
@@ -265,16 +269,20 @@ func (h *Handler) handleFiles(w http.ResponseWriter, r *http.Request, actor prin
 		h.writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
 	case r.URL.Path == "/api/files" && r.Method == http.MethodPost:
 		var input struct {
-			Action  string `json:"action"`
-			Site    string `json:"site"`
-			Path    string `json:"path"`
-			NewPath string `json:"new_path"`
+			Action  string   `json:"action"`
+			Site    string   `json:"site"`
+			Path    string   `json:"path"`
+			NewPath string   `json:"new_path"`
+			Paths   []string `json:"paths"`
 		}
 		if !decodeJSON(w, r, &input) {
 			h.writeError(w, http.StatusBadRequest, "Format permintaan tidak valid.")
 			return
 		}
-		ops := map[string]string{"mkdir": "files.mkdir", "delete": "files.delete", "rename": "files.rename", "extract": "files.extract"}
+		ops := map[string]string{
+			"mkdir": "files.mkdir", "delete": "files.delete", "rename": "files.rename", "extract": "files.extract",
+			"touch": "files.touch", "copy": "files.copy", "compress": "files.compress", "repair": "files.repair",
+		}
 		op, known := ops[input.Action]
 		if !known {
 			h.writeError(w, http.StatusBadRequest, "Aksi tidak dikenal.")
@@ -286,9 +294,25 @@ func (h *Handler) handleFiles(w http.ResponseWriter, r *http.Request, actor prin
 		if _, ok := h.siteFor(w, actor, input.Site); !ok {
 			return
 		}
+		request := agentapi.Request{Op: op, Site: input.Site, Path: input.Path, NewPath: input.NewPath}
+		target := input.Path
+		if op == "files.compress" {
+			payload, err := json.Marshal(input.Paths)
+			if err != nil {
+				h.writeError(w, http.StatusBadRequest, "Daftar file tidak valid.")
+				return
+			}
+			request.Payload = payload
+			target += " <- " + strings.Join(input.Paths, ", ")
+		} else if input.NewPath != "" {
+			target += " -> " + input.NewPath
+		}
+		if len(target) > 1024 {
+			target = target[:1024] + "…"
+		}
 		var data json.RawMessage
-		err := h.callAgent(r, actor, agentLongTimeout, agentapi.Request{Op: op, Site: input.Site, Path: input.Path, NewPath: input.NewPath}, nil, &data)
-		h.audit(r, actor, op, input.Site+":"+input.Path, outcomeOf(err))
+		err := h.callAgent(r, actor, agentLongTimeout, request, nil, &data)
+		h.audit(r, actor, op, input.Site+":"+target, outcomeOf(err))
 		if err != nil {
 			h.agentError(w, err)
 			return
@@ -307,8 +331,8 @@ func (h *Handler) handleFiles(w http.ResponseWriter, r *http.Request, actor prin
 		if _, ok := h.siteFor(w, actor, name); !ok {
 			return
 		}
-		if r.ContentLength <= 0 || r.ContentLength > agentapi.MaxUploadBytes {
-			h.writeError(w, http.StatusRequestEntityTooLarge, "Ukuran unggahan harus antara 1 byte dan 256 MB.")
+		if r.ContentLength < 0 || r.ContentLength > agentapi.MaxUploadBytes {
+			h.writeError(w, http.StatusRequestEntityTooLarge, "Ukuran unggahan maksimal 256 MB.")
 			return
 		}
 		body := http.MaxBytesReader(w, r.Body, r.ContentLength)
@@ -319,6 +343,35 @@ func (h *Handler) handleFiles(w http.ResponseWriter, r *http.Request, actor prin
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
+	case r.URL.Path == "/api/files/read" && r.Method == http.MethodGet:
+		name := query.Get("site")
+		target := query.Get("path")
+		if _, ok := h.siteFor(w, actor, name); !ok {
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), agentShortTimeout)
+		defer cancel()
+		response, stream, err := h.agent.Stream(ctx, agentapi.Request{Op: "files.get", Site: name, Path: target, Actor: actor.actor(h.config.Username)}, nil)
+		if err != nil {
+			h.agentError(w, err)
+			return
+		}
+		defer stream.Close()
+		if response.BodySize > maxEditableFileBytes {
+			h.writeError(w, http.StatusRequestEntityTooLarge, "Hanya file hingga 1 MB yang dapat diedit di browser; gunakan SFTP.")
+			return
+		}
+		content, err := io.ReadAll(io.LimitReader(stream, maxEditableFileBytes+1))
+		if err != nil || int64(len(content)) != response.BodySize {
+			h.writeError(w, http.StatusBadGateway, "File tidak dapat dibaca.")
+			return
+		}
+		if !utf8.Valid(content) || bytes.IndexByte(content, 0) >= 0 {
+			h.writeError(w, http.StatusUnsupportedMediaType, "File ini bukan file teks; unduh untuk membukanya.")
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		h.writeJSON(w, http.StatusOK, map[string]any{"content": string(content), "size": len(content)})
 	case r.URL.Path == "/api/files/download" && r.Method == http.MethodGet:
 		name := query.Get("site")
 		target := query.Get("path")

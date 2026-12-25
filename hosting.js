@@ -58,8 +58,7 @@
     renderSSLRows();
     renderSftpAccounts();
     if (!state.filesSite || !siteByName(state.filesSite)) {
-      state.filesSite = state.sites[0]?.name || '';
-      state.filesPath = 'public';
+      resetFileManager(state.sites[0]?.name || '');
     }
     siteOptions($('#files-site'), state.filesSite);
     siteOptions($('#restore-site'), $('#restore-site').value);
@@ -211,67 +210,240 @@
   }
 
   // File manager
+  const fm = { entries: [], selected: new Set(), history: [], tree: new Map(), expanded: new Set(['public']), editing: '', dirty: false };
+
   function joinPath(base, name) {
-    return `${base.replace(/\/+$/, '')}/${name}`;
+    return base ? `${base.replace(/\/+$/, '')}/${name}` : name;
+  }
+
+  function parentPath(path) {
+    return path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+  }
+
+  // normalizeFilePath turns user input into a site path; relative input is resolved from the current folder.
+  function normalizeFilePath(input) {
+    const text = String(input || '').trim();
+    const absolute = text.startsWith('/') || /^(public|private)(\/|$)/.test(text);
+    const parts = (absolute ? '' : `${state.filesPath}/`).concat(text).split('/');
+    const result = [];
+    for (const part of parts) {
+      if (!part || part === '.') continue;
+      if (part === '..') result.pop(); else result.push(part);
+    }
+    return result.join('/');
+  }
+
+  function permissionString(mode, type) {
+    const value = Number.parseInt(mode, 8);
+    if (Number.isNaN(value)) return mode || '—';
+    const letters = 'rwxrwxrwx';
+    let text = type === 'dir' ? 'd' : type === 'symlink' ? 'l' : '-';
+    for (let bit = 0; bit < 9; bit += 1) text += value & (1 << (8 - bit)) ? letters[bit] : '-';
+    return text;
+  }
+
+  function fileIcon(entry) {
+    if (entry.type === 'dir') return '<span class="fm-icon fm-icon-dir" aria-hidden="true"></span>';
+    const ext = entry.name.includes('.') ? entry.name.split('.').pop().toLowerCase() : '';
+    const kind = ({ zip: 'zip', gz: 'zip', tar: 'zip', sql: 'db', php: 'code', js: 'code', css: 'code', html: 'code', htm: 'code', json: 'code',
+      png: 'img', jpg: 'img', jpeg: 'img', gif: 'img', webp: 'img', svg: 'img', ico: 'img' })[ext] || 'file';
+    return `<span class="fm-icon fm-icon-${kind}" aria-hidden="true">${escapeHtml(ext.slice(0, 4))}</span>`;
+  }
+
+  async function listFolder(path) {
+    const result = await api(`/api/files?site=${encodeURIComponent(state.filesSite)}&path=${encodeURIComponent(path)}`);
+    return result.entries.sort((a, b) => (a.type === 'dir') === (b.type === 'dir') ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : 1);
+  }
+
+  function rememberFolders(path, entries) {
+    fm.tree.set(path, entries.filter((entry) => entry.type === 'dir').map((entry) => entry.name));
+  }
+
+  function renderTree() {
+    const node = (path, name, depth) => {
+      const open = fm.expanded.has(path);
+      const children = fm.tree.get(path);
+      const leaf = Array.isArray(children) && children.length === 0;
+      let html = `<div class="fm-node${path === state.filesPath ? ' active' : ''}" role="treeitem" aria-expanded="${open}" style="--depth:${depth}">
+        <button class="fm-caret" type="button" data-tree-toggle="${escapeHtml(path)}" aria-label="${open ? 'Tutup' : 'Buka'} ${escapeHtml(name)}"${leaf ? ' hidden' : ''}>${open ? '▾' : '▸'}</button>
+        <button class="fm-node-name" type="button" data-tree-open="${escapeHtml(path)}"><span class="fm-icon fm-icon-dir" aria-hidden="true"></span>${escapeHtml(name)}</button></div>`;
+      if (open && children) html += children.map((child) => node(joinPath(path, child), child, depth + 1)).join('');
+      return html;
+    };
+    $('#files-tree').innerHTML = state.filesSite ? node('public', 'public', 0) + node('private', 'private', 0) : '';
+  }
+
+  async function toggleTree(path) {
+    if (fm.expanded.has(path)) {
+      fm.expanded.delete(path);
+    } else {
+      fm.expanded.add(path);
+      if (!fm.tree.has(path)) {
+        try { rememberFolders(path, await listFolder(path)); } catch (error) { showToast(error.message); fm.expanded.delete(path); }
+      }
+    }
+    renderTree();
+  }
+
+  function selectedEntries() {
+    return fm.entries.filter((entry) => fm.selected.has(entry.name));
+  }
+
+  function updateSelection() {
+    const selected = selectedEntries();
+    const single = selected.length === 1 ? selected[0] : null;
+    const isFile = single?.type === 'file';
+    const rules = {
+      one: Boolean(single), many: selected.length > 0, file: isFile,
+      zip: isFile && /\.zip$/i.test(single.name), sql: isFile && /\.sql$/i.test(single.name),
+    };
+    document.querySelectorAll('#files-manager .fm-tool').forEach((tool) => {
+      const disabled = !state.filesSite || (tool.dataset.needs && !rules[tool.dataset.needs]);
+      if (tool.tagName === 'BUTTON') tool.disabled = Boolean(disabled);
+      else tool.classList.toggle('disabled', Boolean(disabled));
+    });
+    document.querySelectorAll('#files-rows tr[data-name]').forEach((row) => {
+      const checked = fm.selected.has(row.dataset.name);
+      row.classList.toggle('selected', checked);
+      row.querySelector('input').checked = checked;
+    });
+    const all = $('#files-check-all');
+    all.checked = fm.entries.length > 0 && selected.length === fm.entries.length;
+    all.indeterminate = selected.length > 0 && selected.length < fm.entries.length;
+    $('#files-selection').textContent = selected.length ? `${selected.length} dipilih` : `${fm.entries.length} item`;
   }
 
   async function loadFiles() {
     const rows = $('#files-rows');
-    $('#files-path').textContent = state.filesSite ? `${siteByName(state.filesSite)?.domain || ''}: /${state.filesPath}` : '—';
+    const site = siteByName(state.filesSite);
+    $('#files-domain').textContent = site ? site.domain : '—';
+    $('#files-path').value = `/${state.filesPath}`;
+    fm.selected.clear();
+    fm.entries = [];
     if (!state.filesSite) {
-      rows.innerHTML = '<tr><td class="empty-row" colspan="4">Belum ada website yang dapat Anda kelola.</td></tr>';
+      rows.innerHTML = '<tr><td class="empty-row" colspan="5">Belum ada website yang dapat Anda kelola.</td></tr>';
+      renderTree();
+      updateSelection();
       return;
     }
-    rows.innerHTML = '<tr><td class="empty-row" colspan="4">Memuat…</td></tr>';
+    for (let path = state.filesPath; path; path = parentPath(path)) fm.expanded.add(path);
+    renderTree();
+    rows.innerHTML = '<tr><td class="empty-row" colspan="5">Memuat…</td></tr>';
     try {
-      const result = await api(`/api/files?site=${encodeURIComponent(state.filesSite)}&path=${encodeURIComponent(state.filesPath)}`);
-      const entries = result.entries.sort((a, b) => (a.type === 'dir') === (b.type === 'dir') ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : 1);
-      rows.innerHTML = entries.length ? entries.map((entry) => {
+      fm.entries = await listFolder(state.filesPath);
+      rememberFolders(state.filesPath, fm.entries);
+      rows.innerHTML = fm.entries.length ? fm.entries.map((entry) => {
         const name = escapeHtml(entry.name);
-        const actions = [];
-        if (entry.type === 'file') {
-          actions.push(`<a class="button button-secondary" href="/api/files/download?site=${encodeURIComponent(state.filesSite)}&path=${encodeURIComponent(joinPath(state.filesPath, entry.name))}" download>Unduh</a>`);
-          if (/\.zip$/i.test(entry.name)) actions.push(`<button class="button button-secondary" type="button" data-file-action="extract" data-name="${name}">Ekstrak</button>`);
-          if (/\.sql$/i.test(entry.name)) actions.push(`<button class="button button-secondary" type="button" data-file-action="import" data-name="${name}">Impor DB</button>`);
-        }
-        actions.push(`<button class="button button-secondary" type="button" data-file-action="rename" data-name="${name}">Ganti nama</button>`);
-        actions.push(`<button class="button button-danger" type="button" data-file-action="delete" data-name="${name}">Hapus</button>`);
-        return `<tr>
-          <td>${entry.type === 'dir' ? `<button class="link-button" type="button" data-open-dir="${name}">▸ ${name}/</button>` : `${entry.type === 'symlink' ? '↪ ' : ''}${name}`}</td>
+        const label = entry.type === 'dir'
+          ? `<button class="fm-name fm-name-dir" type="button" data-open-dir="${name}">${name}</button>`
+          : `<span class="fm-name">${name}${entry.type === 'symlink' ? ' <small>(tautan)</small>' : ''}</span>`;
+        return `<tr data-name="${name}" data-type="${escapeHtml(entry.type)}">
+          <td class="fm-check"><input type="checkbox" aria-label="Pilih ${name}"></td>
+          <td><span class="fm-name-cell">${fileIcon(entry)}${label}</span></td>
           <td>${entry.type === 'file' ? humanBytes(entry.size) : '—'}</td>
           <td>${formatDate(entry.modified)}</td>
-          <td class="row-actions">${actions.join('')}</td>
+          <td><code class="fm-perm" title="${escapeHtml(entry.mode || '')}">${permissionString(entry.mode, entry.type)}</code></td>
         </tr>`;
-      }).join('') : '<tr><td class="empty-row" colspan="4">Folder kosong.</td></tr>';
+      }).join('') : '<tr><td class="empty-row" colspan="5">Folder kosong. Seret file ke sini untuk mengunggah.</td></tr>';
     } catch (error) {
-      rows.innerHTML = `<tr><td class="empty-row" colspan="4">${escapeHtml(error.message)}</td></tr>`;
+      rows.innerHTML = `<tr><td class="empty-row" colspan="5">${escapeHtml(error.message)}</td></tr>`;
     }
+    renderTree();
+    updateSelection();
   }
 
-  async function fileAction(action, name, button) {
-    const path = joinPath(state.filesPath, name);
+  function openFolder(path, remember = true) {
+    if (remember && path !== state.filesPath) fm.history.push(state.filesPath);
+    state.filesPath = path;
+    loadFiles();
+  }
+
+  function resetFileManager(site) {
+    state.filesSite = site;
+    state.filesPath = 'public';
+    fm.history = [];
+    fm.tree.clear();
+    fm.expanded = new Set(['public']);
+  }
+
+  async function fileRequest(button, body) {
+    return withBusy(button, () => post('/api/files', { site: state.filesSite, ...body }));
+  }
+
+  function copyName(name) {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? `${name.slice(0, dot)}-salinan${name.slice(dot)}` : `${name}-salinan`;
+  }
+
+  async function runFileTool(action, button) {
+    const selected = selectedEntries();
+    const current = state.filesPath;
     try {
-      if (action === 'delete') {
-        if (!window.confirm(`Hapus ${path}? Tindakan ini tidak dapat dibatalkan.`)) return;
-        await withBusy(button, () => post('/api/files', { action: 'delete', site: state.filesSite, path }));
-        showToast('Dihapus.');
+      if (action === 'newfile' || action === 'mkdir') {
+        const name = window.prompt(action === 'mkdir' ? 'Nama folder baru:' : 'Nama file baru:');
+        if (!name?.trim()) return;
+        await fileRequest(button, { action: action === 'mkdir' ? 'mkdir' : 'touch', path: normalizeFilePath(name) });
+        fm.tree.delete(current);
+        showToast(action === 'mkdir' ? 'Folder dibuat.' : 'File dibuat.');
+      } else if (action === 'delete') {
+        const names = selected.map((entry) => entry.name);
+        if (!window.confirm(`Hapus ${names.length} item berikut? Tindakan ini tidak dapat dibatalkan.\n\n${names.slice(0, 10).join('\n')}${names.length > 10 ? '\n…' : ''}`)) return;
+        for (const name of names) await fileRequest(button, { action: 'delete', path: joinPath(current, name) });
+        fm.tree.delete(current);
+        showToast(`${names.length} item dihapus.`);
+      } else if (action === 'copy' || action === 'move') {
+        const answer = window.prompt(`${action === 'copy' ? 'Salin' : 'Pindahkan'} ${selected.length} item ke folder:`, `/${current}`);
+        if (answer === null) return;
+        const destination = normalizeFilePath(answer);
+        if (action === 'move' && destination === current) return;
+        for (const entry of selected) {
+          const target = joinPath(destination, destination === current ? copyName(entry.name) : entry.name);
+          await fileRequest(button, { action: action === 'copy' ? 'copy' : 'rename', path: joinPath(current, entry.name), new_path: target });
+        }
+        fm.tree.clear();
+        showToast(`${selected.length} item ${action === 'copy' ? 'disalin' : 'dipindahkan'} ke /${destination}.`);
       } else if (action === 'rename') {
-        const target = window.prompt('Nama atau path baru (relatif terhadap folder ini):', name);
-        if (!target || target === name) return;
-        const newPath = target.startsWith('public/') || target.startsWith('private/') ? target : joinPath(state.filesPath, target);
-        await withBusy(button, () => post('/api/files', { action: 'rename', site: state.filesSite, path, new_path: newPath }));
+        const name = window.prompt('Nama baru:', selected[0].name);
+        if (!name?.trim() || name === selected[0].name) return;
+        if (name.includes('/')) throw new Error('Gunakan Pindah untuk memindahkan ke folder lain.');
+        await fileRequest(button, { action: 'rename', path: joinPath(current, selected[0].name), new_path: joinPath(current, name.trim()) });
+        fm.tree.delete(current);
         showToast('Nama diganti.');
+      } else if (action === 'edit') {
+        await openEditor(joinPath(current, selected[0].name));
+        return;
+      } else if (action === 'compress') {
+        const suggested = selected.length === 1 ? `${selected[0].name.replace(/\.[^.]+$/, '') || selected[0].name}.zip` : 'arsip.zip';
+        let name = window.prompt('Nama arsip .zip (dibuat di folder ini):', suggested);
+        if (!name?.trim()) return;
+        name = name.trim();
+        if (!/\.zip$/i.test(name)) name += '.zip';
+        const result = await fileRequest(button, { action: 'compress', path: normalizeFilePath(name), paths: selected.map((entry) => joinPath(current, entry.name)) });
+        showToast(`${result?.files ?? 0} file dikompres ke ${name}.`);
       } else if (action === 'extract') {
-        const result = await withBusy(button, () => post('/api/files', { action: 'extract', site: state.filesSite, path }));
+        const result = await fileRequest(button, { action: 'extract', path: joinPath(current, selected[0].name) });
+        fm.tree.delete(current);
         showToast(`${result?.files ?? 0} file diekstrak.`);
+      } else if (action === 'download') {
+        const link = document.createElement('a');
+        link.href = `/api/files/download?site=${encodeURIComponent(state.filesSite)}&path=${encodeURIComponent(joinPath(current, selected[0].name))}`;
+        link.download = selected[0].name;
+        link.click();
+        return;
       } else if (action === 'import') {
+        const path = joinPath(current, selected[0].name);
         if (!window.confirm(`Impor ${path} ke database website? Data dengan nama tabel yang sama akan ditimpa.`)) return;
         await withBusy(button, () => post('/api/databases', { action: 'import', site: state.filesSite, path }));
         showToast('Database berhasil diimpor.');
+      } else if (action === 'repair') {
+        if (!window.confirm('Perbaiki izin folder public agar dapat dibaca web server?')) return;
+        const result = await fileRequest(button, { action: 'repair', path: 'public' });
+        showToast(`Izin diperbaiki (${result?.fixed ?? 0} item).`);
       }
       await loadFiles();
     } catch (error) {
       showToast(error.message);
+      loadFiles();
     }
   }
 
@@ -292,6 +464,59 @@
       request.onerror = () => reject(new Error('Koneksi terputus saat mengunggah.'));
       request.send(file);
     });
+  }
+
+  async function uploadFiles(files) {
+    if (!files.length || !state.filesSite) return;
+    const existing = files.filter((file) => fm.entries.some((entry) => entry.name === file.name));
+    if (existing.length && !window.confirm(`${existing.length} file sudah ada dan akan ditimpa:\n${existing.slice(0, 10).map((file) => file.name).join('\n')}\n\nLanjutkan?`)) return;
+    const progress = $('#files-progress');
+    progress.hidden = false;
+    try {
+      for (const file of files) {
+        progress.value = 0;
+        await uploadFile(file, joinPath(state.filesPath, file.name));
+      }
+      showToast(`${files.length} file diunggah.`);
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      progress.hidden = true;
+      loadFiles();
+    }
+  }
+
+  async function openEditor(path) {
+    const result = await api(`/api/files/read?site=${encodeURIComponent(state.filesSite)}&path=${encodeURIComponent(path)}`);
+    fm.editing = path;
+    fm.dirty = false;
+    $('#files-editor-title').textContent = `Edit ${path.split('/').pop()}`;
+    $('#files-editor-path').textContent = `${siteByName(state.filesSite)?.domain || ''}: /${path}`;
+    $('#files-editor-text').value = result.content;
+    $('#files-editor-status').textContent = humanBytes(result.size);
+    setError($('#files-editor-error'), '');
+    $('#files-editor').showModal();
+    $('#files-editor-text').focus();
+  }
+
+  async function saveEditor() {
+    const button = $('#files-editor-save');
+    setError($('#files-editor-error'), '');
+    try {
+      const blob = new Blob([$('#files-editor-text').value], { type: 'application/octet-stream' });
+      await withBusy(button, () => uploadFile(blob, fm.editing));
+      fm.dirty = false;
+      $('#files-editor-status').textContent = `Tersimpan ${new Intl.DateTimeFormat('id-ID', { timeStyle: 'short' }).format(new Date())}`;
+      showToast('File disimpan.');
+      loadFiles();
+    } catch (error) {
+      setError($('#files-editor-error'), error.message);
+    }
+  }
+
+  function closeEditor() {
+    if (fm.dirty && !window.confirm('Perubahan belum disimpan. Tutup editor?')) return;
+    $('#files-editor').close();
   }
 
   // Restore
@@ -420,8 +645,7 @@
     if (!target) return;
     if (target.dataset.manage) openDetail(target.dataset.manage, target.dataset.openTab);
     if (target.dataset.browse) {
-      state.filesSite = target.dataset.browse;
-      state.filesPath = 'public';
+      resetFileManager(target.dataset.browse);
       navigate('files');
     }
     if (target.dataset.dbCreate) {
@@ -430,18 +654,12 @@
     if (target.dataset.dbExport) {
       try { await exportDatabase(target.dataset.dbExport, target); } catch (error) { showToast(error.message); }
     }
-    if (target.dataset.openDir) {
-      state.filesPath = joinPath(state.filesPath, target.dataset.openDir);
-      loadFiles();
-    }
-    if (target.dataset.fileAction) fileAction(target.dataset.fileAction, target.dataset.name, target);
     if (target.dataset.team) teamAction(target);
   });
 
   $('#site-detail-close').addEventListener('click', closeDetail);
   $('#site-detail-files').addEventListener('click', () => {
-    state.filesSite = state.detailSite;
-    state.filesPath = 'public';
+    resetFileManager(state.detailSite);
     navigate('files');
   });
   document.querySelectorAll('#site-detail .tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
@@ -477,47 +695,86 @@
   });
 
   $('#files-site').addEventListener('change', (event) => {
-    state.filesSite = event.target.value;
-    state.filesPath = 'public';
+    resetFileManager(event.target.value);
     loadFiles();
   });
-  $('#files-up').addEventListener('click', () => {
-    const parts = state.filesPath.split('/');
-    if (parts.length > 1) {
-      parts.pop();
-      state.filesPath = parts.join('/');
+  $('#files-manager').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button?.dataset.fm) {
+      const action = button.dataset.fm;
+      if (action === 'home') openFolder('public');
+      else if (action === 'back') { if (fm.history.length) openFolder(fm.history.pop(), false); }
+      else if (action === 'refresh') { fm.tree.clear(); loadFiles(); }
+      else if (action === 'select-all') { fm.entries.forEach((entry) => fm.selected.add(entry.name)); updateSelection(); }
+      else if (action === 'select-none') { fm.selected.clear(); updateSelection(); }
+      else runFileTool(action, button);
+      return;
+    }
+    if (button?.dataset.treeToggle) return toggleTree(button.dataset.treeToggle);
+    if (button?.dataset.treeOpen) return openFolder(button.dataset.treeOpen);
+    if (button?.dataset.openDir) return openFolder(joinPath(state.filesPath, button.dataset.openDir));
+    const row = event.target.closest('#files-rows tr[data-name]');
+    if (!row) return;
+    const name = row.dataset.name;
+    if (event.target.matches('input[type="checkbox"]') || event.ctrlKey || event.metaKey) {
+      if (fm.selected.has(name)) fm.selected.delete(name); else fm.selected.add(name);
     } else {
-      state.filesPath = state.filesPath === 'public' ? 'private' : 'public';
+      const only = fm.selected.size === 1 && fm.selected.has(name);
+      fm.selected.clear();
+      if (!only) fm.selected.add(name);
     }
-    loadFiles();
+    updateSelection();
   });
-  $('#files-mkdir').addEventListener('click', async (event) => {
-    const name = window.prompt('Nama folder baru:');
-    if (!name) return;
-    try {
-      await withBusy(event.target, () => post('/api/files', { action: 'mkdir', site: state.filesSite, path: joinPath(state.filesPath, name) }));
-      await loadFiles();
-    } catch (error) {
-      showToast(error.message);
-    }
+  $('#files-rows').addEventListener('dblclick', (event) => {
+    const row = event.target.closest('tr[data-name]');
+    if (!row || event.target.closest('button, input')) return;
+    if (row.dataset.type === 'dir') openFolder(joinPath(state.filesPath, row.dataset.name));
+    else if (row.dataset.type === 'file') openEditor(joinPath(state.filesPath, row.dataset.name)).catch((error) => showToast(error.message));
+  });
+  $('#files-check-all').addEventListener('change', (event) => {
+    fm.selected = new Set(event.target.checked ? fm.entries.map((entry) => entry.name) : []);
+    updateSelection();
+  });
+  $('#files-path-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const path = normalizeFilePath($('#files-path').value.startsWith('/') ? $('#files-path').value : `/${$('#files-path').value}`);
+    openFolder(path || 'public');
   });
   $('#files-upload').addEventListener('change', async (event) => {
-    const files = [...event.target.files];
-    const progress = $('#files-progress');
-    progress.hidden = false;
-    try {
-      for (const file of files) {
-        progress.value = 0;
-        await uploadFile(file, joinPath(state.filesPath, file.name));
-      }
-      showToast(`${files.length} file diunggah.`);
-    } catch (error) {
-      showToast(error.message);
-    } finally {
-      progress.hidden = true;
-      event.target.value = '';
-      loadFiles();
+    await uploadFiles([...event.target.files]);
+    event.target.value = '';
+  });
+  const drop = $('#files-drop');
+  drop.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    drop.classList.add('dragging');
+  });
+  drop.addEventListener('dragleave', (event) => { if (!drop.contains(event.relatedTarget)) drop.classList.remove('dragging'); });
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    drop.classList.remove('dragging');
+    uploadFiles([...(event.dataTransfer?.files || [])]);
+  });
+  $('#files-editor-form').addEventListener('submit', (event) => { event.preventDefault(); saveEditor(); });
+  $('#files-editor-text').addEventListener('input', () => { fm.dirty = true; });
+  $('#files-editor-text').addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveEditor(); }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      event.target.setRangeText('\t', event.target.selectionStart, event.target.selectionEnd, 'end');
+      fm.dirty = true;
     }
+  });
+  $('#files-editor-close').addEventListener('click', closeEditor);
+  $('#files-editor-cancel').addEventListener('click', closeEditor);
+  $('#files-editor').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    closeEditor();
+  });
+  $('#files-editor').addEventListener('cancel', (event) => {
+    if (fm.dirty && !window.confirm('Perubahan belum disimpan. Tutup editor?')) event.preventDefault();
   });
 
   $('#restore-refresh').addEventListener('click', loadSnapshots);

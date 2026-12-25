@@ -264,7 +264,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		h.writeJSON(w, http.StatusOK, h.sessionInfoFor(h.principalFor(r)))
 	case "/api/sites", "/api/sites/delete", "/api/sites/status",
-		"/api/files", "/api/files/upload", "/api/files/download",
+		"/api/files", "/api/files/upload", "/api/files/download", "/api/files/read",
 		"/api/databases", "/api/ssl/issue", "/api/sftp/key", "/api/restore", "/api/restore/snapshots",
 		"/api/users", "/api/audit", "/api/admin-ips",
 		"/api/site/config", "/api/site/logs", "/api/site/backups", "/api/site/backups/download",
