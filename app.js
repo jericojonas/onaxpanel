@@ -175,9 +175,9 @@ function renderSiteRows(sites) {
 
 function serviceIcon(name) {
   if (name.includes('PHP')) return ['php-logo', 'php'];
-  if (name.includes('MariaDB')) return ['db-logo', '▦'];
-  if (name.includes('HTTPS')) return ['ssl-logo', '◇'];
-  return ['engine-logo', 'N'];
+  if (name.includes('MariaDB')) return ['db-logo', icon('database')];
+  if (name.includes('HTTPS')) return ['ssl-logo', icon('lock')];
+  return ['engine-logo', icon('server')];
 }
 
 function serviceState(state) {

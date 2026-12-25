@@ -737,3 +737,21 @@ html.dark .field-label { color: #b4bdcb; }
 .ssl-advanced-body h3 { margin: 14px 0 8px; color: var(--heading); font-size: 12px; }
 .ssl-advanced-body .table-wrap { border: 1px solid var(--line); border-radius: 8px; }
 .ssl-advanced-body .button { margin-top: 6px; }
+
+/* Phone topbar: breadcrumb + compact controls on row 1, full-width search on row 2 */
+.service-logo .icon { font-size: 15px; }
+@media (max-width: 700px) {
+  .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+  .topbar-left { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  .topbar-left .breadcrumbs { min-width: 0; overflow: hidden; }
+  .topbar-left .breadcrumbs { gap: 6px; }
+  .topbar-left .breadcrumbs > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-left .breadcrumbs > strong, .topbar-left .crumb-separator { flex-shrink: 0; }
+  .topbar-actions { display: contents; }
+  .topbar-actions > * { flex: 0 0 auto; }
+  .topbar .connected-badge { display: none; }
+  .topbar .global-search { flex: 1 1 100%; order: 10; }
+  .topbar .global-search .search-box { width: 100%; }
+  .topbar .icon-button { width: 30px; height: 30px; }
+  #logout-button { min-height: 30px; padding: 0 10px; }
+}
