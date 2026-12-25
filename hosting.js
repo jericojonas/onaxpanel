@@ -323,6 +323,7 @@
     if (page === 'restore') loadSites().then(loadSnapshots);
     if (page === 'team') loadSites().then(loadTeam);
     if (page === 'audit') loadAudit();
+    if (page === 'settings' && isOwner()) loadAdminIPs();
   }
 
   window.nusaHosting = { onSession, onNavigate, state };
@@ -523,4 +524,51 @@
   }
 
   $('#audit-refresh').addEventListener('click', loadAudit);
+
+  // Admin IP allowlist
+  async function loadAdminIPs() {
+    try {
+      const result = await api('/api/admin-ips');
+      state.adminIPs = result.entries;
+      $('#admin-ips-current').textContent = result.current_ip;
+      const base = result.base.map((cidr) => `<tr><td><code>${escapeHtml(cidr)}</code></td><td>Bawaan instalasi</td><td><span class="status-pill">Tetap</span></td></tr>`);
+      const extra = result.entries.map((entry, index) => `<tr><td><code>${escapeHtml(entry.cidr)}</code></td><td>${escapeHtml(entry.note || '—')}</td>
+        <td class="row-actions"><button class="button button-danger" type="button" data-admin-ip-remove="${index}">Hapus</button></td></tr>`);
+      $('#admin-ips-rows').innerHTML = [...base, ...extra].join('');
+    } catch (error) {
+      $('#admin-ips-rows').innerHTML = `<tr><td class="empty-row" colspan="3">${escapeHtml(error.message)}</td></tr>`;
+    }
+  }
+
+  async function saveAdminIPs(entries, button) {
+    await withBusy(button, () => api('/api/admin-ips', { method: 'PUT', body: JSON.stringify({ entries }) }));
+    await loadAdminIPs();
+  }
+
+  $('#admin-ips-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setError($('#admin-ips-error'), '');
+    const entry = { cidr: $('#admin-ip-cidr').value.trim(), note: $('#admin-ip-note').value.trim() };
+    try {
+      await saveAdminIPs([...(state.adminIPs || []), entry], event.target.querySelector('button[type="submit"]'));
+      event.target.reset();
+      showToast(`IP ${entry.cidr} diizinkan.`);
+    } catch (error) {
+      setError($('#admin-ips-error'), error.message);
+    }
+  });
+
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-admin-ip-remove]');
+    if (!button) return;
+    const index = Number(button.dataset.adminIpRemove);
+    const entry = state.adminIPs[index];
+    if (!entry || !window.confirm(`Hapus ${entry.cidr} dari daftar IP panel?`)) return;
+    try {
+      await saveAdminIPs(state.adminIPs.filter((_, i) => i !== index), button);
+      showToast(`IP ${entry.cidr} dihapus.`);
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
 })();

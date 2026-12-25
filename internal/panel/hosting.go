@@ -443,7 +443,7 @@ func isOwnerOnlyPath(p string) bool {
 		return true
 	}
 	switch p {
-	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/sites/delete":
+	case "/api/services/restart", "/api/tls", "/api/tls/renew", "/api/backup", "/api/users", "/api/audit", "/api/admin-ips", "/api/sites/delete":
 		return true
 	}
 	return false

@@ -62,6 +62,9 @@ type Config struct {
 	UsersFile           string
 	AuditFile           string
 	ReloadSites         func() error
+	AdminIPsFile        string
+	BaseAdminIPs        []string
+	ApplyAdminIPs       func([]string) error
 }
 
 type Handler struct {
@@ -73,6 +76,7 @@ type Handler struct {
 	sessions      map[[32]byte]time.Time
 	sessionUser   map[[32]byte]string
 	teamMu        sync.Mutex
+	adminIPMu     sync.Mutex
 	auditMu       sync.Mutex
 	agent         *agentapi.Client
 	loginLimits   map[string]loginLimit
@@ -177,7 +181,7 @@ func NewHandler(config Config) (*Handler, error) {
 	if config.AuditFile == "" {
 		config.AuditFile = filepath.Join(stateDir, "audit.log")
 	}
-	for _, path := range []string{config.AgentSocket, config.ManagedRegistry, config.UsersFile, config.AuditFile} {
+	for _, path := range []string{config.AgentSocket, config.ManagedRegistry, config.UsersFile, config.AuditFile, config.AdminIPsFile} {
 		if path != "" && !filepath.IsAbs(path) {
 			return nil, fmt.Errorf("panel state paths must be absolute")
 		}
@@ -260,7 +264,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/api/sites", "/api/sites/delete", "/api/sites/status",
 		"/api/files", "/api/files/upload", "/api/files/download",
 		"/api/databases", "/api/ssl/issue", "/api/sftp/key", "/api/restore", "/api/restore/snapshots",
-		"/api/users", "/api/audit":
+		"/api/users", "/api/audit", "/api/admin-ips":
 		actor, ok := h.authorize(w, r)
 		if !ok {
 			return
@@ -274,6 +278,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.handleUsers(w, r, actor)
 		case r.URL.Path == "/api/audit":
 			h.handleAudit(w, r)
+		case r.URL.Path == "/api/admin-ips":
+			h.handleAdminIPs(w, r, actor)
 		default:
 			h.handleHostingAction(w, r, actor)
 		}

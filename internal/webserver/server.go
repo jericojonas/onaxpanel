@@ -23,7 +23,34 @@ type Server struct {
 	panelHost          string
 	panelAPI           http.Handler
 	panelAdminNetworks []*net.IPNet
+	extraAdminNetworks atomic.Pointer[[]*net.IPNet]
 	managed            atomic.Pointer[map[string]Site]
+}
+
+// SetExtraAdminNetworks replaces the panel-managed admin allowlist. The
+// networks from web.json always stay allowed so the owner cannot lock out the
+// recovery path.
+func (s *Server) SetExtraAdminNetworks(cidrs []string) error {
+	networks := make([]*net.IPNet, 0, len(cidrs))
+	for _, cidr := range cidrs {
+		_, network, err := net.ParseCIDR(cidr)
+		if err != nil {
+			return fmt.Errorf("invalid admin network %q: %w", cidr, err)
+		}
+		networks = append(networks, network)
+	}
+	s.extraAdminNetworks.Store(&networks)
+	return nil
+}
+
+func (s *Server) panelAdminAllowed(address string) bool {
+	if isPanelAdminIP(s.panelAdminNetworks, address) {
+		return true
+	}
+	if extra := s.extraAdminNetworks.Load(); extra != nil {
+		return isPanelAdminIP(*extra, address)
+	}
+	return false
 }
 
 func NewHandler(config Config, logger *log.Logger) (http.Handler, error) {
@@ -83,7 +110,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.TLS != nil {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000")
 		}
-		if !isPanelAdminIP(s.panelAdminNetworks, clientIP(r.RemoteAddr)) &&
+		if !s.panelAdminAllowed(clientIP(r.RemoteAddr)) &&
 			!(isACMEChallenge && r.TLS == nil && (r.Method == http.MethodGet || r.Method == http.MethodHead)) {
 			http.Error(w, "Forbidden", http.StatusForbidden)
 			return

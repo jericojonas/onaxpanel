@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -36,6 +37,8 @@ func main() {
 	logger := log.New(os.Stdout, "nusaweb ", log.LstdFlags|log.LUTC)
 	reloader := &managedReloader{registryPath: config.Managed.Registry, certificates: &webserver.CertificateStore{}, logger: logger}
 	var panelAPI http.Handler
+	var panelHandler *panel.Handler
+	var server *webserver.Server
 	if config.Panel.Host != "" {
 		api, err := panel.NewHandler(panel.Config{
 			Host:                config.Panel.Host,
@@ -53,15 +56,30 @@ func main() {
 			AgentSocket:         config.Managed.AgentSocket,
 			ManagedRegistry:     config.Managed.Registry,
 			ReloadSites:         reloader.Reload,
+			AdminIPsFile:        filepath.Join(filepath.Dir(config.Panel.PasswordHashFile), "admin-ips.json"),
+			BaseAdminIPs:        config.Panel.AdminAllowedIPs,
+			ApplyAdminIPs: func(cidrs []string) error {
+				if server == nil {
+					return errors.New("web server is not ready")
+				}
+				return server.SetExtraAdminNetworks(cidrs)
+			},
 		})
 		if err != nil {
 			log.Fatalf("initialize panel API: %v", err)
 		}
 		panelAPI = api
+		panelHandler = api
 	}
 	handler, err := webserver.NewServer(config, logger, config.Panel.Host, panelAPI)
 	if err != nil {
 		log.Fatalf("initialize web server: %v", err)
+	}
+	server = handler
+	if panelHandler != nil {
+		if err := panelHandler.LoadAdminIPs(); err != nil {
+			logger.Printf("panel admin IPs: using web.json only: %v", err)
+		}
 	}
 	reloader.server = handler
 	_ = reloader.Reload()

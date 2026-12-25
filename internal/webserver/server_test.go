@@ -267,6 +267,27 @@ func TestPanelHostIsRestrictedToAdminIPsButAllowsACME(t *testing.T) {
 		t.Fatalf("allowed panel response = %q, want authenticated API", response.Body.String())
 	}
 
+	server := handler.(*Server)
+	if err := server.SetExtraAdminNetworks([]string{"203.0.113.8/32"}); err != nil {
+		t.Fatal(err)
+	}
+	request = httptest.NewRequest(http.MethodGet, "https://panel.example/api/dashboard", nil)
+	request.RemoteAddr = "203.0.113.8:4567"
+	request.TLS = &tls.ConnectionState{HandshakeComplete: true}
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Body.String() != "authenticated API" {
+		t.Fatalf("runtime-allowed panel response = %d %q", response.Code, response.Body.String())
+	}
+	if err := server.SetExtraAdminNetworks(nil); err != nil {
+		t.Fatal(err)
+	}
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("runtime-removed panel status = %d, want 403", response.Code)
+	}
+
 	request = httptest.NewRequest(http.MethodGet, "http://panel.example/.well-known/acme-challenge/token", nil)
 	request.RemoteAddr = "203.0.113.8:4567"
 	response = httptest.NewRecorder()

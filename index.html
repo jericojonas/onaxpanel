@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#101827">
     <title>NusaPanel — Hosting Control Panel</title>
     <link rel="stylesheet" href="styles.css?v=0.3.1">
-    <script src="app.js?v=0.3.1" defer></script>
-    <script src="hosting.js?v=0.3.1" defer></script>
+    <script src="app.js?v=0.3.2" defer></script>
+    <script src="hosting.js?v=0.3.2" defer></script>
   </head>
   <body>
     <section class="login-screen" id="login-screen" aria-labelledby="login-title">
@@ -258,6 +258,19 @@
               <button class="button button-primary" type="submit">Konfirmasi dan aktifkan</button>
             </form>
             <p class="form-error" id="mfa-error" role="alert" hidden></p>
+          </section>
+          <section class="panel full-panel" id="admin-ips-panel" data-owner-only>
+            <div class="panel-heading"><div><h2>IP yang boleh membuka panel</h2><p>Perubahan langsung berlaku tanpa restart. IP Anda saat ini: <strong id="admin-ips-current">—</strong></p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>IP / CIDR</th><th>KETERANGAN</th><th>AKSI</th></tr></thead><tbody id="admin-ips-rows"></tbody></table></div>
+            <form id="admin-ips-form" class="inline-form">
+              <label class="field-label" for="admin-ip-cidr">IP atau CIDR baru</label>
+              <input class="field-input" id="admin-ip-cidr" placeholder="139.180.217.186 atau 10.77.0.0/24" required autocomplete="off">
+              <label class="field-label" for="admin-ip-note">Keterangan</label>
+              <input class="field-input" id="admin-ip-note" maxlength="64" placeholder="mis. hub WireGuard" autocomplete="off">
+              <p class="field-hint">IP bawaan dari instalasi (web.json) tidak dapat dihapus dari sini, sebagai jalur pemulihan. Perubahan ditolak bila IP Anda sendiri akan terblokir. Wajib 2FA.</p>
+              <p class="form-error" id="admin-ips-error" role="alert" hidden></p>
+              <button class="button button-primary" type="submit">Tambah IP</button>
+            </form>
           </section>
           <footer class="page-footer"><span>NusaPanel <span class="footer-version">v0.3.0 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
