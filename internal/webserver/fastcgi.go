@@ -118,7 +118,7 @@ func makeCGIParams(r *http.Request, root, scriptPath, scriptName string) map[str
 
 	params := map[string]string{
 		"GATEWAY_INTERFACE": "CGI/1.1",
-		"SERVER_SOFTWARE":   "EZPanel-Web",
+		"SERVER_SOFTWARE":   "OnaxPanel-Web",
 		"SERVER_PROTOCOL":   r.Proto,
 		"REQUEST_METHOD":    r.Method,
 		"REQUEST_URI":       r.URL.RequestURI(),

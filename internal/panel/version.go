@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	githubRepo         = "jericojap/nusapanel"
+	githubRepo         = "jericojonas/onaxpanel"
 	githubBranch       = "main"
 	versionCacheTTL    = 10 * time.Minute
 	versionRefreshWait = 30 * time.Second
@@ -161,7 +161,7 @@ func (g *githubRelease) get(ctx context.Context, token, path string, out any) er
 	}
 	request.Header.Set("Accept", "application/vnd.github+json")
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	request.Header.Set("User-Agent", "EZPanel")
+	request.Header.Set("User-Agent", "OnaxPanel")
 	if token != "" {
 		request.Header.Set("Authorization", "Bearer "+token)
 	}

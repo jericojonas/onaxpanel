@@ -8,7 +8,7 @@
   },
   "sites": [
     {
-      "hosts": ["hosting.zona-amp.com"],
+      "hosts": ["panel.example.com"],
       "root": "/srv/nusapanel/panel/public",
       "https_redirect": true
     },
@@ -18,12 +18,12 @@
     }
   ],
   "panel": {
-    "host": "hosting.zona-amp.com",
+    "host": "panel.example.com",
     "username": "admin",
     "password_hash_file": "/var/lib/nusapanel/admin.bcrypt",
     "initial_password_file": "/var/lib/nusapanel/initial-password",
     "mfa_state_file": "/var/lib/nusapanel/mfa.json",
-    "admin_allowed_ips": ["10.77.0.2/32"],
+    "admin_allowed_ips": ["192.0.2.10/32"],
     "data_root": "/srv/nusapanel"
   },
   "managed": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EZPanel installer for a fresh Ubuntu 24.04 server.
+# OnaxPanel installer for a fresh Ubuntu 24.04 server.
 #
 #   sudo bash install.sh [install] --domain panel.example.com --email admin@example.com
 #   sudo bash install.sh update        # rebuild and redeploy code, keep data/config
@@ -13,7 +13,7 @@ umask 022
 export LC_ALL=C DEBIAN_FRONTEND=noninteractive
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-REPO_URL=${NUSA_REPO_URL:-https://github.com/jericojap/nusapanel.git}
+REPO_URL=${NUSA_REPO_URL:-https://github.com/jericojonas/onaxpanel.git}
 REPO_BRANCH=${NUSA_REPO_BRANCH:-main}
 SRC_DIR=/opt/nusapanel/src
 SUMMARY=/root/nusapanel-install.txt
@@ -44,7 +44,7 @@ trap 'die "command failed at line $LINENO: $BASH_COMMAND"' ERR
 
 usage() {
   cat <<'EOF'
-EZPanel installer (Ubuntu 24.04, run as root)
+OnaxPanel installer (Ubuntu 24.04, run as root)
 
 Commands:
   install (default)  Full installation; safe to re-run (keeps data and config)
@@ -71,7 +71,7 @@ Install options:
   -y, --yes              Do not ask questions; fail if required values are missing
 
 Environment variables:
-  GITHUB_TOKEN           Read-only token used to clone the private repository
+  GITHUB_TOKEN           Optional read-only token for private forks or mirrored repositories
   NUSA_BACKUP_REPO, NUSA_BACKUP_KEY_ID, NUSA_BACKUP_SECRET   restic S3 backup (optional)
   NUSA_TELEGRAM_TOKEN, NUSA_TELEGRAM_CHAT                    failure alerts (optional)
   NUSA_PHP_VERSIONS      Extra PHP versions for websites, e.g. "8.1 8.2 8.4" (optional;
@@ -127,7 +127,7 @@ require_platform() {
   # shellcheck disable=SC1091
   . /etc/os-release
   [ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] ||
-    die "EZPanel requires Ubuntu 24.04 LTS (found ${PRETTY_NAME:-unknown})"
+    die "OnaxPanel requires Ubuntu 24.04 LTS (found ${PRETTY_NAME:-unknown})"
   case "$(uname -m)" in x86_64|aarch64) ;; *) die "unsupported CPU architecture $(uname -m)" ;; esac
   [ -d /run/systemd/system ] || die "systemd is required"
 }
@@ -272,7 +272,7 @@ fetch_source() {
   else
     install -d -m 0755 /opt/nusapanel
     GIT_TERMINAL_PROMPT=0 git clone --quiet --branch "$REPO_BRANCH" "$REPO_URL" "$SRC" ||
-      die "cannot clone $REPO_URL (private repo: set GITHUB_TOKEN to a read-only token)"
+      die "cannot clone $REPO_URL (set GITHUB_TOKEN for private forks or mirrored repositories)"
   fi
   unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
   chmod -R go-w "$SRC"
@@ -673,7 +673,7 @@ write_summary() {
   [ "$WG_MODE" = join ] && wg_ip=${WG_ADDRESS%/*}
   umask 077
   {
-    echo "EZPanel — ringkasan instalasi ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+    echo "OnaxPanel — ringkasan instalasi ($(date -u '+%Y-%m-%d %H:%M UTC'))"
     echo
     echo "Panel           : https://$DOMAIN"
     echo "Username        : admin"
@@ -745,7 +745,7 @@ cmd_install() {
 cmd_update() {
   require_platform
   load_state
-  [ -f /etc/nusapanel/web.json ] || die "EZPanel is not installed; run install first"
+  [ -f /etc/nusapanel/web.json ] || die "OnaxPanel is not installed; run install first"
   install_extra_php
   fetch_source
   build

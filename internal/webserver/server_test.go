@@ -354,6 +354,11 @@ func TestPHPFPMBridge(t *testing.T) {
 	if err := os.WriteFile(scriptPath, []byte("<?php echo 'unused';"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	resolvedScriptPath, err := filepath.EvalSymlinks(scriptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scriptPath = resolvedScriptPath
 
 	socketPath := filepath.Join(t.TempDir(), "php-fpm.sock")
 	listener, err := net.Listen("unix", socketPath)

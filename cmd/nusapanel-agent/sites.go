@@ -258,7 +258,7 @@ func (a *agent) createSite(request agentapi.Request) (managed.Site, error) {
 		return managed.Site{}, err
 	}
 	index := filepath.Join(public, "index.html")
-	page := fmt.Sprintf("<!doctype html><html lang=\"id\"><meta charset=\"utf-8\"><title>%s</title><body><h1>%s</h1><p>Website siap. Unggah file melalui EZPanel atau SFTP.</p></body></html>\n", domain, domain)
+	page := fmt.Sprintf("<!doctype html><html lang=\"id\"><meta charset=\"utf-8\"><title>%s</title><body><h1>%s</h1><p>Website siap. Unggah file melalui OnaxPanel atau SFTP.</p></body></html>\n", domain, domain)
 	if err := os.WriteFile(index, []byte(page), 0640); err != nil {
 		return managed.Site{}, err
 	}

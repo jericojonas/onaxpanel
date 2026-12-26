@@ -114,7 +114,7 @@ function navigate(page) {
   });
   const hubView = target.dataset.hub ? document.querySelector(`#page-${target.dataset.hub}`) : null;
   const crumb = document.querySelector('#breadcrumb-group');
-  crumb.textContent = hubView?.dataset.title || 'EZPanel';
+  crumb.textContent = hubView?.dataset.title || 'OnaxPanel';
   if (target.dataset.hub) crumb.dataset.page = target.dataset.hub;
   else delete crumb.dataset.page;
   document.querySelector('#breadcrumb-current').textContent = target.dataset.title;

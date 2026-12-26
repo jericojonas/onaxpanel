@@ -150,7 +150,7 @@ func (b bodyStream) Close() error { return b.conn.Close() }
 // Stream returns the response header and its body; the caller must close the body.
 func (c *Client) Stream(ctx context.Context, request Request, body io.Reader) (Response, io.ReadCloser, error) {
 	if c == nil || c.Socket == "" {
-		return Response{}, nil, &Error{Message: "Agent EZPanel belum dikonfigurasi."}
+		return Response{}, nil, &Error{Message: "Agent OnaxPanel belum dikonfigurasi."}
 	}
 	var dialer net.Dialer
 	conn, err := dialer.DialContext(ctx, "unix", c.Socket)

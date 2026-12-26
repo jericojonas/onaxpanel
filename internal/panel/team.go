@@ -272,7 +272,7 @@ func (h *Handler) newCredentials(username string) (teamUser, credentialResponse,
 	if err != nil {
 		return teamUser{}, credentialResponse{}, err
 	}
-	key, err := totp.Generate(totp.GenerateOpts{Issuer: "EZPanel " + h.config.Host, AccountName: username})
+	key, err := totp.Generate(totp.GenerateOpts{Issuer: "OnaxPanel " + h.config.Host, AccountName: username})
 	if err != nil {
 		return teamUser{}, credentialResponse{}, err
 	}

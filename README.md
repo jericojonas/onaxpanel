@@ -1,17 +1,17 @@
-# EZPanel
+# OnaxPanel
 
-EZPanel adalah proyek panel hosting dan engine HTTP buatan sendiri untuk Ubuntu 24.04. Engine Go merutekan host virtual, menyajikan file statis, dan meneruskan file PHP ke PHP-FPM. Panel memiliki login administrator, sesi cookie aman, pembatasan percobaan login, penggantian kata sandi, dashboard live, kontrol layanan terbatas, dan integrasi DNS DigitalOcean opsional. MariaDB digunakan sebagai layanan database. OpenLiteSpeed/Nginx/Apache tidak digunakan.
+OnaxPanel adalah proyek panel hosting dan engine HTTP buatan sendiri untuk Ubuntu 24.04. Engine Go merutekan host virtual, menyajikan file statis, dan meneruskan file PHP ke PHP-FPM. Panel memiliki login administrator, sesi cookie aman, pembatasan percobaan login, penggantian kata sandi, dashboard live, kontrol layanan terbatas, dan integrasi DNS DigitalOcean opsional. MariaDB digunakan sebagai layanan database. OpenLiteSpeed/Nginx/Apache tidak digunakan.
+
+> **Status proyek: alpha open source.** Kode dapat digunakan untuk pengujian dan staging, tetapi belum dianggap siap untuk hosting pelanggan produksi. Sebelum penggunaan produksi, lakukan security review independen, uji pemulihan, hardening OS, serta pengujian end-to-end di Ubuntu 24.04.
 
 ## Instalasi otomatis di server baru
 
 Kebutuhan: VPS **Ubuntu 24.04 LTS** baru (x86_64/arm64), minimal 2 GB RAM dan 50 GB disk, akses root, dan kunci SSH sudah terpasang di `/root/.ssh/authorized_keys`.
 
-Repo ini private, jadi buat dulu *fine-grained personal access token* di GitHub (Settings → Developer settings → Fine-grained tokens) yang hanya punya izin **Contents: Read-only** untuk repo `nusapanel`. Lalu jalankan di server baru:
+Untuk instalasi rilis publik, cukup jalankan installer langsung dari repository GitHub:
 
 ```sh
-export GITHUB_TOKEN=github_pat_xxx   # token read-only
-curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
-  https://raw.githubusercontent.com/jericojap/nusapanel/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/jericojonas/onaxpanel/main/install.sh -o install.sh
 sudo -E bash install.sh --domain hosting.domainanda.com --email anda@domainanda.com
 ```
 
@@ -34,7 +34,7 @@ Perintah lanjutan (dijalankan dari `/opt/nusapanel/src`):
 | `sudo bash install.sh ssl` | Terbitkan SSL panel setelah DNS mengarah ke server |
 | `sudo NUSA_BACKUP_REPO=s3:https://sgp1.digitaloceanspaces.com/bucket/nusapanel bash install.sh backup` | Atur backup restic offsite (access key dan secret ditanyakan) |
 | `sudo bash install.sh lock-ssh` | Tutup SSH publik; jalankan dari sesi SSH lewat WireGuard |
-| `sudo GITHUB_TOKEN=... bash install.sh update` | Ambil versi terbaru, build ulang, dan pasang ulang program/UI tanpa mengubah data |
+| `sudo bash install.sh update` | Ambil versi terbaru, build ulang, dan pasang ulang program/UI tanpa mengubah data |
 
 Notifikasi Telegram opsional: set `NUSA_TELEGRAM_TOKEN` dan `NUSA_TELEGRAM_CHAT` saat instalasi. Jika memakai firewall cloud (misalnya DigitalOcean Cloud Firewall), buka 80/443 TCP, dan juga 51820 UDP pada mode WireGuard server.
 
@@ -69,7 +69,7 @@ go test ./...
 node --test app.test.js
 ```
 
-Contoh konfigurasi server ada di `deploy/web.json`. Server membaca daftar host, root website, socket PHP-FPM per website, pengaturan panel, serta konfigurasi TLS dari konfigurasi tersebut. Jika `php_fpm_socket` tidak diisi, file PHP akan ditolak dengan status 503; jangan gunakan satu pool bersama untuk beberapa website. `panel.admin_allowed_ips` wajib berisi CIDR yang dapat membuka seluruh host panel; tantangan ACME HTTP tetap dikecualikan agar pembaruan sertifikat berfungsi. Daftar ini adalah daftar dasar yang tidak dapat dihapus dari panel; IP tambahan dikelola owner di menu **Keamanan & SSL → IP akses panel** (wajib 2FA), disimpan di `/var/lib/nusapanel/admin-ips.json`, dan langsung berlaku tanpa restart. Perubahan yang akan memblokir IP owner sendiri ditolak. Rentang lebih luas dari /16 (IPv4) atau /48 (IPv6) ditolak. Unit systemd berjalan sebagai `nusaweb` tanpa keanggotaan grup `www-data`; direktori `/etc/nusapanel` dan `web.json` harus dapat diakses oleh grup `nusaweb` (mode `0750` dan `0640`). Panel admin menggunakan `https://hosting.zona-amp.com`; kredensial disimpan sebagai hash bcrypt dalam file mode `0600` yang hanya dapat dibaca akun service `nusaweb`. Hook pembaruan Certbot dapat memakai `deploy/nusapanel-cert-deploy.sh` untuk menyalin sertifikat dan kunci dengan izin terbatas, lalu memulai ulang engine.
+Contoh konfigurasi server ada di `deploy/web.json`. Server membaca daftar host, root website, socket PHP-FPM per website, pengaturan panel, serta konfigurasi TLS dari konfigurasi tersebut. Ganti semua contoh `panel.example.com` dan alamat jaringan dengan nilai milik instalasi Anda. Jika `php_fpm_socket` tidak diisi, file PHP akan ditolak dengan status 503; jangan gunakan satu pool bersama untuk beberapa website. `panel.admin_allowed_ips` wajib berisi CIDR yang dapat membuka seluruh host panel; tantangan ACME HTTP tetap dikecualikan agar pembaruan sertifikat berfungsi. Daftar ini adalah daftar dasar yang tidak dapat dihapus dari panel; IP tambahan dikelola owner di menu **Keamanan & SSL → IP akses panel** (wajib 2FA), disimpan di `/var/lib/nusapanel/admin-ips.json`, dan langsung berlaku tanpa restart. Perubahan yang akan memblokir IP owner sendiri ditolak. Rentang lebih luas dari /16 (IPv4) atau /48 (IPv6) ditolak. Unit systemd berjalan sebagai `nusaweb` tanpa keanggotaan grup `www-data`; direktori `/etc/nusapanel` dan `web.json` harus dapat diakses oleh grup `nusaweb` (mode `0750` dan `0640`). Kredensial disimpan sebagai hash bcrypt dalam file mode `0600` yang hanya dapat dibaca akun service `nusaweb`. Hook pembaruan Certbot dapat memakai `deploy/nusapanel-cert-deploy.sh` untuk menyalin sertifikat dan kunci dengan izin terbatas, lalu memulai ulang engine.
 
 Opsi `confined_files: true` pada suatu website menggunakan `openat2` dan `/proc/self/fd` di Linux untuk menolak symlink dan mount di bawah root website. File dengan ekstensi PHP alternatif, `.inc`, atau ekstensi PHP yang diikuti akhiran lain seperti `.php.bak` juga ditolak; nama lain yang berisi kode sumber tetap harus dilindungi oleh pengelola. Direktori induk root website harus dilindungi agar tidak dapat diganti oleh pemilik konten. PHP dalam mode ini memerlukan `php_fpm_peer_uid` dan `php_fpm_root`, yaitu path absolut root website yang terlihat dari PHP-FPM. Pengelola wajib memastikan PHP-FPM benar-benar berjalan dalam isolasi per website: pemeriksaan file dan UID saja bukan isolasi kontainer. Website terkelola memakai mode ini secara otomatis (lihat bagian Hosting terkelola).
 
@@ -83,7 +83,7 @@ Tes integrasi `sudo -A sh deploy/nusapanel-quota-check-test.sh` membutuhkan Linu
 
 Persiapan situs statis manual (prototipe lama; gunakan menu Website untuk situs baru): pasang `deploy/nusapanel-site-prepare-static.sh` sebagai `/usr/local/libexec/nusapanel-site-prepare-static` (root:root, `0750`), lalu jalankan `sudo -A /usr/local/libexec/nusapanel-site-prepare-static nusa-s-contoh`. Helper membuat akun sistem tanpa login, direktori `public` kosong dengan ACL baca untuk `nusaweb`, registrasi statis, dan kuota UID. Jika salah satu langkah gagal, helper membatalkan perubahan yang berhasil dibuat; jika rollback tidak tuntas atau proses terputus paksa, periksa akun, registrasi, direktori, dan kuota sebelum mencoba lagi. Helper tidak menerbitkan hostname, mengubah konfigurasi web server, atau menjalankan PHP. Publikasi manual memerlukan entri `confined_files: true` tanpa socket PHP dan file yang dimiliki UID situs serta dapat dibaca `nusaweb`. Jangan memberikan akses login atau upload umum ke akun sistem tersebut.
 
-Tes `sudo -A sh deploy/nusapanel-site-prepare-static-test.sh` dijalankan pada Linux yang sudah mempunyai struktur direktori EZPanel dan volume XFS terkelola. Tes menggunakan mount namespace privat, overlay sementara untuk akun sistem, dan filesystem XFS terpisah untuk memeriksa kuota, rollback setelah kegagalan, penolakan duplikat, serta penolakan PHP untuk registrasi statis.
+Tes `sudo -A sh deploy/nusapanel-site-prepare-static-test.sh` dijalankan pada Linux yang sudah mempunyai struktur direktori OnaxPanel dan volume XFS terkelola. Tes menggunakan mount namespace privat, overlay sementara untuk akun sistem, dan filesystem XFS terpisah untuk memeriksa kuota, rollback setelah kegagalan, penolakan duplikat, serta penolakan PHP untuk registrasi statis.
 
 Prototipe `deploy/nusapanel-database-create.sh` membuat database dan akun lokal untuk satu akun situs yang telah didaftarkan root. Akun MariaDB menggunakan plugin `unix_socket`, hanya memperoleh hak pada database tersebut, dan dibatasi delapan koneksi. Nama database dikodekan tanpa karakter wildcard SQL. Setelah berhasil, helper membuat penanda yang memungkinkan template PHP memasang socket MariaDB saja; jaringan kontainer tetap dinonaktifkan. Dua runtime PHP sementara telah diuji memakai mysqli dan PDO: akses database dan socket lintas situs ditolak. MariaDB tetap merupakan proses bersama, sehingga tes ini bukan jaminan isolasi menyeluruh atau perlindungan dari kehabisan sumber daya. Jika proses pembuatan gagal di tengah, objek MariaDB dapat tertinggal dan harus diperiksa oleh root sebelum mencoba lagi. Helper ini dipanggil oleh agent saat pemilik atau anggota tim menekan “Buat database”.
 
@@ -91,7 +91,7 @@ Fondasi penulisan file `internal/sitefiles` membatasi ukuran setiap file, menola
 
 Untuk beberapa hostname TLS, sertifikat tambahan dapat dicantumkan dalam `tls.additional_certificates` sebagai daftar objek `cert_file` dan `key_file` berisi path absolut. Engine memilih sertifikat berdasarkan SNI; sertifikat utama tetap dipakai sebagai fallback. Hook deploy sertifikat harus diperbarui setiap kali menambah hostname dan engine perlu dimulai ulang setelah pembaruan sertifikat.
 
-Website uji `uji-hosting.tambang888.games` menggunakan pool PHP-FPM `deploy/uji-hosting-pool.conf`, akun OS `nusa-uji`, dan database `nusa_uji_test` dengan autentikasi socket dan izin SELECT. File website dimiliki root dan tidak dapat diubah oleh akun PHP. Pool terpisah dan `open_basedir` bukan batas isolasi yang cukup untuk menjalankan kode pelanggan yang tidak dipercaya.
+Website uji `panel.example.test` menggunakan pool PHP-FPM `deploy/uji-hosting-pool.conf`, akun OS `nusa-uji`, dan database `nusa_uji_test` dengan autentikasi socket dan izin SELECT. File website dimiliki root dan tidak dapat diubah oleh akun PHP. Pool terpisah dan `open_basedir` bukan batas isolasi yang cukup untuk menjalankan kode pelanggan yang tidak dipercaya.
 
 Perintah `nusaweb hash-password` membaca kata sandi dari stdin dan mencetak hash bcrypt. Jangan kirim kata sandi sebagai argumen command-line. Kata sandi awal yang dibuat saat provisioning tersedia hanya pada file private `/var/lib/nusapanel/initial-password`; panel menghapusnya otomatis setelah kata sandi administrator diganti.
 
@@ -187,3 +187,9 @@ Tes integrasi helper tersebut dapat dijalankan pada VPS Linux dengan `sudo -A sh
 - Restart `nusaweb` mengeluarkan semua sesi panel (reload untuk website/sertifikat tidak).
 - MariaDB adalah proses bersama tanpa kuota disk per website.
 - Isolasi memakai akun Linux + sandbox systemd, bukan VM/kontainer penuh. Tetap perbarui WordPress/plugin dan paket OS secara rutin.
+
+## Lisensi
+
+OnaxPanel dilisensikan dengan lisensi MIT. Lihat [LICENSE](LICENSE).
+
+Untuk berkontribusi, ikuti [CONTRIBUTING.md](CONTRIBUTING.md). Untuk melaporkan kerentanan, ikuti [SECURITY.md](SECURITY.md).

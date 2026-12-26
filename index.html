@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#5856d6">
-    <title>EZPanel — Hosting Control Panel</title>
+    <title>OnaxPanel — Hosting Control Panel</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='nusa-logo-bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23454b58'/%3E%3Cstop offset='1' stop-color='%23171b23'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url%28%23nusa-logo-bg%29'/%3E%3Crect x='.5' y='.5' width='39' height='39' rx='10.5' fill='none' stroke='%23ffffff' stroke-opacity='.14'/%3E%3Cpath d='M20 8.5 29.5 12v7.4c0 6.1-4 10.6-9.5 12.6-5.5-2-9.5-6.5-9.5-12.6V12Z' fill='%23ffffff'/%3E%3Cpath d='m15.6 20.1 3.1 3.1 5.8-6.2' fill='none' stroke='%231d2129' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css?v=0.9.4">
     <script src="boot.js?v=0.9.4"></script>
@@ -19,9 +19,9 @@
     <section class="login-screen" id="login-screen" aria-labelledby="login-title">
       <form class="login-card" id="login-form">
         <div class="lang-switch login-lang" role="group" aria-label="Language"><button type="button" data-lang-set="en">EN</button><button type="button" data-lang-set="id">ID</button></div>
-        <div class="login-brand"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#nusa-logo"/></svg></span><strong>EZ<span>Panel</span></strong></div>
+        <div class="login-brand"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#nusa-logo"/></svg></span><strong>Onax<em>Panel</em></strong></div>
         <p class="eyebrow">AKSES ADMINISTRATOR</p>
-        <h1 id="login-title">Masuk ke EZPanel</h1>
+        <h1 id="login-title">Masuk ke OnaxPanel</h1>
         <p class="subtitle">Gunakan akun administrator VPS Anda.</p>
         <label class="field-label" for="login-username">Nama pengguna</label>
         <input class="field-input" id="login-username" name="username" autocomplete="username" required>
@@ -38,9 +38,9 @@
 
     <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar" id="app-sidebar" aria-label="Navigasi utama">
-        <a class="brand" href="#" aria-label="EZPanel beranda">
+        <a class="brand" href="#" aria-label="OnaxPanel beranda">
           <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#nusa-logo"/></svg></span>
-          <span><strong>EZ<em>Panel</em></strong><small>EASY &amp; SECURE HOSTING</small></span>
+          <span><strong>Onax<em>Panel</em></strong><small>EASY &amp; SECURE HOSTING</small></span>
         </a>
 
         <div class="server-picker server-card">
@@ -75,7 +75,7 @@
 
       <main class="main-content">
         <header class="topbar">
-          <div class="topbar-left"><button class="icon-button sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan / tampilkan sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel-left"/></svg></button><div class="breadcrumbs"><span id="breadcrumb-group">EZPanel</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Dashboard</strong></div></div>
+          <div class="topbar-left"><button class="icon-button sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan / tampilkan sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel-left"/></svg></button><div class="breadcrumbs"><span id="breadcrumb-group">OnaxPanel</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Dashboard</strong></div></div>
           <div class="topbar-actions">
             <div class="global-search">
               <label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="Cari menu atau website…  Ctrl K" aria-label="Cari menu atau website" autocomplete="off"></label>
@@ -142,7 +142,7 @@
           </div>
 
           <a class="panel activity-link" href="#audit" data-page="audit" data-owner-only><span class="activity-mark"><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg></span><span><strong>Riwayat tindakan</strong><small>Setiap perubahan di panel tercatat di log audit.</small></span><span class="activity-go">Buka log audit →</span></a>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong id="hostname-value">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-websites" data-title="Websites">
@@ -165,7 +165,7 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-databases" data-title="Database &amp; SFTP">
@@ -185,7 +185,7 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-backups" data-title="Backup" data-owner-only>
@@ -207,7 +207,7 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-users" data-title="Pengguna &amp; Paket">
@@ -234,7 +234,7 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-server" data-title="Server" data-owner-only>
@@ -263,7 +263,7 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-hub-security" data-title="Keamanan &amp; SSL">
@@ -284,13 +284,13 @@
               </div>
             </section>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-sftp-accounts" data-hub="hub-databases" data-title="Akun SFTP">
           <div class="page-heading"><div><p class="eyebrow">DATABASE &amp; SFTP</p><h1>Akun SFTP</h1><p class="subtitle">Setiap website punya satu akun SFTP. Masuk lewat IP WireGuard VPS, port 22, hanya dengan kunci SSH.</p></div></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>PENGGUNA SFTP</th><th>KUNCI SSH</th><th>AKSI</th></tr></thead><tbody id="sftp-account-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-backups" data-hub="hub-backups" data-title="Backup website" data-owner-only>
@@ -302,7 +302,7 @@
             <div class="button-row"><button class="button button-secondary" type="button" data-offsite-run>Kirim sekarang</button><a class="button button-secondary" href="#restore" data-page="restore">Snapshot &amp; pemulihan</a></div>
           </section>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>JADWAL</th><th>DISIMPAN</th><th>AKSI</th></tr></thead><tbody id="site-backup-overview"></tbody></table></div></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-websites" data-hub="hub-websites" data-title="Daftar website">
@@ -493,7 +493,7 @@
             </section>
             <p class="form-error" id="site-detail-error" role="alert" hidden></p>
           </div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-create" data-hub="hub-websites" data-title="Buat website" data-owner-only>
@@ -516,7 +516,7 @@
             <div class="button-row"><button class="button button-primary" type="submit">Buat website</button><button class="button button-secondary" type="button" data-page="websites">Batal</button></div>
           </form>
         </section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-site-state" data-hub="hub-websites" data-title="Tangguhkan / aktifkan" data-owner-only>
@@ -532,7 +532,7 @@
             </div>
           </section>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Apa yang terjadi saat ditangguhkan?</strong><p>Pengunjung melihat halaman “Website sedang ditangguhkan”, PHP dan cron website itu dihentikan. File, database, SSL, dan pengaturan tetap tersimpan. Aktifkan kembali kapan saja.</p></div></div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-domains" data-hub="hub-websites" data-title="Zona &amp; record DNS">
@@ -579,13 +579,13 @@
               <button class="button button-primary" type="submit">Simpan token DNS</button>
             </form>
           </details>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-databases" data-hub="hub-databases" data-title="Database MariaDB">
           <div class="page-heading"><div><p class="eyebrow">HOSTING</p><h1>Database</h1><p class="subtitle">Satu database per website. Aplikasi terhubung lewat socket lokal tanpa kata sandi (autentikasi unix_socket).</p></div></div>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Database per website</h2><p>Host: <code>localhost</code> · Socket: <code>/run/mysqld/mysqld.sock</code> · Pengguna = akun website</p></div></div><div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>DATABASE</th><th>PENGGUNA</th><th>AKSI</th></tr></thead><tbody id="database-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-ssl" data-hub="hub-security" data-title="SSL">
@@ -605,19 +605,19 @@
               <button class="button button-secondary" id="tls-renew" type="button">Periksa dan perpanjang jika perlu</button>
             </div>
           </details>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-services" data-hub="hub-server" data-title="Status layanan">
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Layanan server</h1><p class="subtitle">Status komponen diperiksa langsung dari VPS.</p></div><button class="button button-secondary" id="refresh-button" type="button"><span>↻</span> Perbarui status</button></div>
-          <section class="panel full-panel"><div class="panel-heading"><div><h2>Komponen</h2><p>EZPanel Engine dan layanan pendukung</p></div><span class="live-label"><span></span>LIVE</span></div><div class="service-list service-list-large" id="service-list-large"></div></section>
+          <section class="panel full-panel"><div class="panel-heading"><div><h2>Komponen</h2><p>OnaxPanel Engine dan layanan pendukung</p></div><span class="live-label"><span></span>LIVE</span></div><div class="service-list service-list-large" id="service-list-large"></div></section>
           <section class="panel full-panel"><div class="panel-heading"><div><h2>Kontrol layanan</h2><p>Hanya layanan dalam daftar aman yang dapat dijalankan, dihentikan, atau dimulai ulang. Wajib 2FA.</p></div></div><div class="table-wrap"><table><thead><tr><th>LAYANAN</th><th>STATUS</th><th>OTOMATIS</th><th>AKSI</th></tr></thead><tbody id="service-control-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-settings" data-hub="hub-users" data-title="Profil &amp; 2FA">
           <div class="page-heading"><div><p class="eyebrow">AKUN</p><h1>Profil &amp; 2FA</h1><p class="subtitle">Akun Anda, kata sandi, autentikasi dua faktor, dan informasi server.</p></div></div>
-          <section class="panel settings-panel"><div class="settings-section"><div><h2>Informasi server</h2><p>Detail mesin yang dilayani oleh panel.</p></div><div class="settings-values"><div><span>Hostname</span><strong id="settings-hostname">—</strong></div><div><span>Sistem operasi</span><strong id="settings-os">—</strong></div><div><span>Region</span><strong>Singapore (SGP)</strong></div><div><span>Web server</span><strong>EZPanel Engine (Go)</strong></div></div></div><div class="settings-section"><div><h2>Akun Anda</h2><p>Akun tim dikelola oleh owner di Pengguna &amp; Paket → Daftar pengguna.</p></div><div class="settings-values"><div><span>Nama akun</span><strong id="settings-username">admin</strong></div><div><span>Peran</span><strong id="settings-role">Owner</strong></div><div><span>Autentikasi dua faktor</span><strong id="mfa-status">Memuat…</strong></div></div></div></section>
+          <section class="panel settings-panel"><div class="settings-section"><div><h2>Informasi server</h2><p>Detail mesin yang dilayani oleh panel.</p></div><div class="settings-values"><div><span>Hostname</span><strong id="settings-hostname">—</strong></div><div><span>Sistem operasi</span><strong id="settings-os">—</strong></div><div><span>Region</span><strong>Singapore (SGP)</strong></div><div><span>Web server</span><strong>OnaxPanel Engine (Go)</strong></div></div></div><div class="settings-section"><div><h2>Akun Anda</h2><p>Akun tim dikelola oleh owner di Pengguna &amp; Paket → Daftar pengguna.</p></div><div class="settings-values"><div><span>Nama akun</span><strong id="settings-username">admin</strong></div><div><span>Peran</span><strong id="settings-role">Owner</strong></div><div><span>Autentikasi dua faktor</span><strong id="mfa-status">Memuat…</strong></div></div></div></section>
           <section class="panel password-panel"><form id="password-form"><h2>Ganti kata sandi</h2><label class="field-label" for="current-password">Kata sandi saat ini</label><input class="field-input" id="current-password" type="password" autocomplete="current-password" required><label class="field-label" for="new-password">Kata sandi baru</label><input class="field-input" id="new-password" type="password" minlength="14" maxlength="72" autocomplete="new-password" required><p class="field-hint">Minimal 14 karakter. Semua sesi akan keluar setelah kata sandi diganti.</p><p class="form-error" id="password-error" role="alert" hidden></p><button class="button button-primary" type="submit">Simpan kata sandi</button></form></section>
           <section class="panel password-panel" id="mfa-setup-panel" hidden>
             <form id="mfa-setup-form">
@@ -629,7 +629,7 @@
             </form>
             <form id="mfa-confirm-form" hidden>
               <p class="field-hint">Pindai kode QR dengan aplikasi autentikator atau masukkan kunci secara manual. Jangan bagikan kode QR atau kunci ini.</p>
-              <img id="mfa-qr" class="mfa-qr" width="256" height="256" alt="Kode QR autentikator EZPanel">
+              <img id="mfa-qr" class="mfa-qr" width="256" height="256" alt="Kode QR autentikator OnaxPanel">
               <p><strong id="mfa-secret"></strong></p>
               <label class="field-label" for="mfa-confirm-code">Kode enam digit</label>
               <input class="field-input" id="mfa-confirm-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
@@ -638,7 +638,7 @@
             </form>
             <p class="form-error" id="mfa-error" role="alert" hidden></p>
           </section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-files" data-hub="hub-websites" data-title="Manajer file">
@@ -692,7 +692,7 @@
               <div class="modal-actions"><span class="fm-editor-status" id="files-editor-status"></span><button class="button button-secondary" type="button" id="files-editor-cancel">Batal</button><button class="button button-primary" type="submit" id="files-editor-save">Simpan (Ctrl+S)</button></div>
             </form>
           </dialog>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-restore" data-hub="hub-backups" data-title="Backup &amp; pemulihan">
@@ -708,7 +708,7 @@
             <button class="button button-primary" id="backup-start" type="button" disabled>Jalankan backup</button>
           </section>
           <section class="panel password-panel"><form id="restore-form"><h2>Pulihkan website</h2><label class="field-label" for="restore-site">Website</label><select class="field-input" id="restore-site" name="site" required></select><label class="field-label" for="restore-snapshot">Snapshot</label><select class="field-input" id="restore-snapshot" name="snapshot" required></select><label class="check-label"><input type="checkbox" name="files" checked> File (public dan private)</label><label class="check-label"><input type="checkbox" name="database" checked> Database</label><p class="field-hint">Kondisi saat ini diarsipkan dulu ke /var/backups/nusapanel/pre-restore sebelum ditimpa.</p><p class="form-error" id="restore-error" role="alert" hidden></p><button class="button button-danger" type="submit">Pulihkan</button></form></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-team" data-hub="hub-users" data-title="Akun tim">
@@ -727,7 +727,7 @@
             </form>
           </dialog>
           <div class="info-card"><span class="info-card-icon">i</span><div><strong>Akses jaringan anggota</strong><p>Panel dan SFTP hanya dapat dijangkau melalui WireGuard. Setiap anggota memerlukan peer WireGuard yang ditambahkan oleh owner.</p></div></div>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-admin-ips" data-hub="hub-security" data-title="IP akses panel">
@@ -745,13 +745,13 @@
               <button class="button button-primary" type="submit">Tambah IP</button>
             </form>
           </section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-audit" data-hub="hub-security" data-title="Log audit">
           <div class="page-heading"><div><p class="eyebrow">KEAMANAN</p><h1>Log audit</h1><p class="subtitle">200 tindakan terakhir: login, perubahan website, file, database, SSL, SFTP, pemulihan, dan akun tim.</p></div><button class="button button-secondary" id="audit-refresh" type="button">Perbarui</button></div>
           <section class="panel full-panel"><div class="table-wrap"><table><thead><tr><th>WAKTU</th><th>PENGGUNA</th><th>IP</th><th>AKSI</th><th>TARGET</th><th>HASIL</th></tr></thead><tbody id="audit-rows"></tbody></table></div></section>
-          <footer class="page-footer"><span>EZPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
+          <footer class="page-footer"><span>OnaxPanel <span class="footer-version">v0.9.4 · terhubung</span></span><span>VPS: <strong class="footer-hostname">—</strong></span></footer>
         </section>
 
         <section class="page-view" id="page-packages" data-hub="hub-users" data-title="Daftar paket">
@@ -789,7 +789,7 @@
         <section class="page-view" id="page-server-logs" data-hub="hub-server" data-title="Log server" data-owner-only>
           <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Log server</h1><p class="subtitle">300 baris terakhir dari journal systemd. Hanya baca.</p></div></div>
           <section class="panel full-panel">
-            <div class="panel-heading"><div><h2>Pilih layanan</h2><p>Gunakan untuk mencari penyebab error atau login yang gagal.</p></div><div class="button-row"><select class="field-input" id="server-log-kind" aria-label="Jenis log"><option value="web">Web server (EZPanel Engine)</option><option value="agent">Agent panel</option><option value="mariadb">MariaDB</option><option value="backup">Backup luar VPS</option><option value="ssh">SSH</option><option value="fail2ban">Fail2ban</option><option value="health">Pemeriksaan kesehatan</option></select><button class="button button-secondary" type="button" id="server-log-refresh">Muat</button></div></div>
+            <div class="panel-heading"><div><h2>Pilih layanan</h2><p>Gunakan untuk mencari penyebab error atau login yang gagal.</p></div><div class="button-row"><select class="field-input" id="server-log-kind" aria-label="Jenis log"><option value="web">Web server (OnaxPanel Engine)</option><option value="agent">Agent panel</option><option value="mariadb">MariaDB</option><option value="backup">Backup luar VPS</option><option value="ssh">SSH</option><option value="fail2ban">Fail2ban</option><option value="health">Pemeriksaan kesehatan</option></select><button class="button button-secondary" type="button" id="server-log-refresh">Muat</button></div></div>
             <pre class="log-view log-view-tall" id="server-log-output">Pilih layanan lalu klik Muat.</pre>
           </section>
         </section>
@@ -807,7 +807,7 @@
         </section>
 
         <section class="page-view" id="page-version" data-hub="hub-server" data-title="Versi panel" data-owner-only>
-          <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Versi panel</h1><p class="subtitle">Informasi build EZPanel yang sedang berjalan.</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">SERVER</p><h1>Versi panel</h1><p class="subtitle">Informasi build OnaxPanel yang sedang berjalan.</p></div></div>
           <section class="panel settings-panel"><div class="settings-section"><div><h2>Build saat ini</h2><p>Dibaca dari biner nusaweb di VPS.</p></div><div class="settings-values" id="version-values"><div><span>Versi tampilan</span><strong>v0.9.4</strong></div></div></div></section>
           <section class="panel full-panel">
             <div class="panel-heading"><div><h2>Versi terbaru di GitHub</h2><p>Diperiksa otomatis saat halaman ini dibuka (disimpan 10 menit).</p></div><button class="button button-secondary" type="button" id="version-check">Cek sekarang</button></div>
@@ -819,7 +819,7 @@
               <p class="field-hint">Cara membuat token di GitHub:</p>
               <ol class="steps-list">
                 <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Settings → Developer settings → Fine-grained tokens</a>, lalu klik <strong>Generate new token</strong>.</li>
-                <li>Pada <strong>Repository access</strong>, pilih <strong>Only select repositories</strong> lalu pilih <code>jericojap/nusapanel</code>.</li>
+                <li>Pada <strong>Repository access</strong>, pilih <strong>Only select repositories</strong> lalu pilih <code>jericojonas/onaxpanel</code>.</li>
                 <li>Pada <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> ke <strong>Read-only</strong>. Izin lain biarkan tanpa akses.</li>
                 <li>Salin token (diawali <code>github_pat_</code>) dan tempel di bawah.</li>
               </ol>
