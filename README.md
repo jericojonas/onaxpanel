@@ -1,8 +1,38 @@
 # OnaxPanel
 
+Bahasa: **Indonesia** | [English](README.en.md)
+
 OnaxPanel adalah proyek panel hosting dan engine HTTP buatan sendiri untuk Ubuntu 24.04. Engine Go merutekan host virtual, menyajikan file statis, dan meneruskan file PHP ke PHP-FPM. Panel memiliki login administrator, sesi cookie aman, pembatasan percobaan login, penggantian kata sandi, dashboard live, kontrol layanan terbatas, dan integrasi DNS DigitalOcean opsional. MariaDB digunakan sebagai layanan database. OpenLiteSpeed/Nginx/Apache tidak digunakan.
 
 > **Status proyek: alpha open source.** Kode dapat digunakan untuk pengujian dan staging, tetapi belum dianggap siap untuk hosting pelanggan produksi. Sebelum penggunaan produksi, lakukan security review independen, uji pemulihan, hardening OS, serta pengujian end-to-end di Ubuntu 24.04.
+
+## Latar belakang
+
+OnaxPanel berawal dari pengalaman saya mencoba berbagai panel hosting dan web server. Biaya lisensi atau langganan, batasan paket, dan pengaturan keamanan yang rumit atau terbatas membuat pengelolaan server terasa mahal dan tidak selalu mudah dikendalikan. Di beberapa solusi yang pernah saya gunakan, autentikasi dua faktor (2FA) untuk login panel juga tidak tersedia atau sulit diaktifkan.
+
+Saya juga pernah mengalami situs atau server dikompromikan pada lingkungan yang menjalankan PHP, MySQL, dan WordPress. Pengalaman tersebut mendorong saya lebih memperhatikan risiko dari aplikasi dan plug-in yang rentan, konfigurasi yang lemah, serta isolasi antarsitus yang tidak memadai. Ini bukan berarti teknologi tersebut selalu tidak aman; keamanan bergantung pada pemeliharaan, konfigurasi, dan cara tiap komponen dijalankan.
+
+## Masalah yang ingin diatasi
+
+- Biaya lisensi panel dapat menjadi hambatan, sementara fitur dan kapasitas kadang bergantung pada tingkatan paket vendor.
+- Kontrol keamanan penting bisa sulit ditemukan, diaktifkan, atau dipahami, termasuk 2FA untuk login panel.
+- Fitur yang berlebihan dan isolasi yang lemah dapat memperbesar permukaan serangan atau dampak ketika sebuah situs dikompromikan.
+- Antarmuka yang padat atau rumit dapat menyulitkan pengguna yang baru belajar mengelola hosting.
+
+## Tujuan dan solusi yang diharapkan
+
+OnaxPanel dikembangkan sebagai panel hosting open source yang dapat dipasang dan dikelola sendiri. Tujuannya adalah mengurangi biaya lisensi panel dan ketergantungan pada batas paket vendor, menyediakan kontrol keamanan yang lebih jelas, membatasi fitur yang tidak diperlukan, serta menghadirkan antarmuka yang bersih dan ramah bagi pemula.
+
+Tujuan ini menjadi poros pengembangan: setiap fitur baru perlu dinilai dari manfaatnya bagi pengguna, kompleksitas dan permukaan serangan yang ditambahkan, serta beban operasional dan sumber daya. Fitur yang tidak mendukung tujuan tersebut dengan manfaat yang jelas sebaiknya tidak ditambahkan.
+
+Beberapa prinsip desainnya:
+
+- **Self-hosted dan open source:** kode panel menggunakan lisensi MIT, sehingga tidak memerlukan langganan lisensi panel. Infrastruktur tetap memiliki biaya: VPS, domain, penyimpanan backup, dan layanan pihak ketiga mungkin berbayar.
+- **Batas yang lebih transparan:** OnaxPanel berupaya mengurangi batasan berbasis lisensi vendor, bukan menghapus semua batas. Kapasitas tetap bergantung pada sumber daya server; kuota per situs sengaja diterapkan sebagai batas keamanan dan kestabilan.
+- **Mengurangi risiko, bukan menjanjikan keamanan mutlak:** panel menyediakan 2FA TOTP yang dapat diaktifkan dan menerapkan pembatasan akses serta isolasi per situs. Langkah-langkah ini dirancang untuk memperkecil permukaan serangan dan dampak kompromi, tetapi tidak menghilangkan risiko.
+- **Fokus dan mudah digunakan:** fitur diupayakan tetap relevan untuk pengelolaan hosting, dengan tampilan yang ringkas agar alur utama mudah dipahami.
+
+OnaxPanel masih berstatus **alpha**. Keamanan operasional tetap memerlukan pembaruan rutin, konfigurasi server yang benar, backup yang sudah diuji pemulihannya, dan validasi di lingkungan Linux yang sesuai. Lihat [Batasan saat ini](#batasan-saat-ini) sebelum menggunakannya.
 
 ## Instalasi otomatis di server baru
 

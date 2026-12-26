@@ -29,8 +29,8 @@ button { cursor: pointer; }
 .form-error { margin: 10px 0 0; color: #b83838; font-size: 11px; line-height: 1.5; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; width: 252px; flex-direction: column; padding: 25px 16px 15px; color: #c4ccda; background: #191a20; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; color: #f7f9fc; }
-.brand-mark { display: block; width: 36px; height: 36px; flex: 0 0 auto; border-radius: 11px; box-shadow: 0 4px 12px rgba(17,21,28,.22); }
-.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand-mark { display: block; width: 36px; height: 36px; flex: 0 0 auto; }
+.brand-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .brand strong { display: block; font: 800 16px Manrope, sans-serif; letter-spacing: -.45px; }
 .brand small { display: block; margin-top: 2px; color: #76849a; font-size: 9px; font-weight: 700; letter-spacing: 1.25px; }
 .server-picker { display: flex; align-items: center; gap: 9px; margin: 30px 0 27px; padding: 11px 10px; border: 1px solid #2c2f39; border-radius: 9px; background: #1d1f26; }
@@ -593,7 +593,7 @@ html.dark .site-card-actions { background: #0e1626; }
 .icon { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.14em; }
 .brand strong em { color: var(--accent-light); font-style: normal; font-weight: 600; }
 .login-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 25px; }
-.login-brand .brand-mark { width: 42px; height: 42px; border-radius: 12px; }
+.login-brand .brand-mark { width: 42px; height: 42px; }
 .login-brand strong { color: var(--ink); font: 800 21px Manrope, sans-serif; letter-spacing: -.5px; }
 .login-brand strong span { color: var(--accent); font-weight: 600; }
 html.dark .login-brand strong span { color: var(--accent-light); }
