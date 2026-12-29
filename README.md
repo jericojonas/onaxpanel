@@ -27,7 +27,7 @@ Tujuan ini menjadi poros pengembangan: setiap fitur baru perlu dinilai dari manf
 
 Beberapa prinsip desainnya:
 
-- **Self-hosted dan open source:** kode panel menggunakan lisensi GPL-3.0-only, sehingga tidak memerlukan langganan lisensi panel. Infrastruktur tetap memiliki biaya: VPS, domain, penyimpanan backup, dan layanan pihak ketiga mungkin berbayar.
+- **Self-hosted dan open source:** kode panel menggunakan lisensi AGPL-3.0-only, sehingga tidak memerlukan langganan lisensi panel. Infrastruktur tetap memiliki biaya: VPS, domain, penyimpanan backup, dan layanan pihak ketiga mungkin berbayar.
 - **Batas yang lebih transparan:** OnaxPanel berupaya mengurangi batasan berbasis lisensi vendor, bukan menghapus semua batas. Kapasitas tetap bergantung pada sumber daya server; kuota per situs sengaja diterapkan sebagai batas keamanan dan kestabilan.
 - **Mengurangi risiko, bukan menjanjikan keamanan mutlak:** panel menyediakan 2FA TOTP yang dapat diaktifkan dan menerapkan pembatasan akses serta isolasi per situs. Langkah-langkah ini dirancang untuk memperkecil permukaan serangan dan dampak kompromi, tetapi tidak menghilangkan risiko.
 - **Fokus dan mudah digunakan:** fitur diupayakan tetap relevan untuk pengelolaan hosting, dengan tampilan yang ringkas agar alur utama mudah dipahami.
@@ -222,6 +222,6 @@ Tes integrasi helper tersebut dapat dijalankan pada VPS Linux dengan `sudo -A sh
 
 Copyright (c) 2026 OnaxPanel contributors.
 
-OnaxPanel dilisensikan di bawah GNU General Public License versi 3 saja (GPL-3.0-only). Lihat [LICENSE](LICENSE). Versi sebelumnya yang diterbitkan di bawah lisensi MIT tetap tersedia berdasarkan ketentuan MIT.
+OnaxPanel dilisensikan di bawah GNU Affero General Public License versi 3 saja (AGPL-3.0-only). Lihat [LICENSE](LICENSE). Versi sebelumnya yang diterbitkan di bawah lisensi MIT atau GPL-3.0-only tetap tersedia berdasarkan ketentuan lisensi masing-masing.
 
 Untuk berkontribusi, ikuti [CONTRIBUTING.md](CONTRIBUTING.md). Untuk melaporkan kerentanan, ikuti [SECURITY.md](SECURITY.md).
