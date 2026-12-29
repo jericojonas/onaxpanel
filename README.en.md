@@ -27,7 +27,7 @@ These goals are the project's development compass: each new feature should be ev
 
 Design principles:
 
-- **Self-hosted and open source:** the panel code is licensed under MIT and does not require a panel-license subscription. Infrastructure still costs money: VPS hosting, domains, backup storage, and third-party services may be paid.
+- **Self-hosted and open source:** the panel code is licensed under GPL-3.0-only and does not require a panel-license subscription. Infrastructure still costs money: VPS hosting, domains, backup storage, and third-party services may be paid.
 - **More transparent limits:** OnaxPanel aims to reduce vendor license-based restrictions, not remove every limit. Capacity still depends on server resources; per-site quotas are deliberately used for security and stability.
 - **Risk reduction, not a guarantee of security:** the panel offers configurable TOTP 2FA and applies access restrictions and per-site isolation. These measures are intended to reduce the attack surface and the impact of compromise, but they do not eliminate risk.
 - **Focused and approachable:** features should remain relevant to hosting management, with a concise interface that makes the main workflows easier to understand.
@@ -220,6 +220,8 @@ Run the helper integration test on a Linux VPS with `sudo -A sh deploy/nusapanel
 
 ## License
 
-OnaxPanel is licensed under the MIT License. See [LICENSE](LICENSE).
+Copyright (c) 2026 OnaxPanel contributors.
+
+OnaxPanel is licensed under the GNU General Public License version 3 only (GPL-3.0-only). See [LICENSE](LICENSE). Earlier versions published under the MIT License remain available under its terms.
 
 To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md).
