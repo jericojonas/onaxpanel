@@ -167,7 +167,7 @@ func TestLoginIsRateLimited(t *testing.T) {
 }
 
 func TestPHPServiceStatusDistinguishesUnconfiguredPool(t *testing.T) {
-	state, detail := phpServiceStatus("")
+	state, detail, _ := phpPoolStatus("", nil, func(string) bool { return false })
 	if state != "not_configured" {
 		t.Fatalf("state = %q, want not_configured", state)
 	}

@@ -145,9 +145,10 @@ type siteStatus struct {
 }
 
 type serviceStatus struct {
-	Name   string `json:"name"`
-	State  string `json:"state"`
-	Detail string `json:"detail"`
+	Name    string `json:"name"`
+	State   string `json:"state"`
+	Detail  string `json:"detail"`
+	Restart string `json:"restart,omitempty"`
 }
 
 func NewHandler(config Config) (*Handler, error) {
@@ -804,7 +805,7 @@ func (h *Handler) dashboard(r *http.Request) (dashboardResponse, error) {
 		}
 	}
 
-	phpState, phpDetail := phpServiceStatus(h.config.PHPFpmSocket)
+	phpStatus := h.phpDashboardStatus()
 	dbState := "offline"
 	if serviceReachable("tcp", "127.0.0.1:3306") {
 		dbState = "online"
@@ -826,8 +827,8 @@ func (h *Handler) dashboard(r *http.Request) (dashboardResponse, error) {
 		Sites:      sites,
 		Services: []serviceStatus{
 			{Name: "OnaxPanel Engine", State: "online", Detail: "HTTP server Go"},
-			{Name: "PHP-FPM", State: phpState, Detail: phpDetail},
-			{Name: "MariaDB", State: dbState, Detail: "Database lokal"},
+			phpStatus,
+			{Name: "MariaDB", State: dbState, Detail: "Database lokal", Restart: "mariadb"},
 			{Name: "HTTPS", State: tlsState, Detail: "TLS"},
 		},
 		UpdatedAt: time.Now().UTC(),
@@ -1020,16 +1021,6 @@ func phpVersion(socket string) string {
 		return "PHP"
 	}
 	return "PHP " + version
-}
-
-func phpServiceStatus(socket string) (string, string) {
-	if socket == "" {
-		return "not_configured", "Pool PHP-FPM per website belum dikonfigurasi"
-	}
-	if serviceReachable("unix", socket) {
-		return "online", phpVersion(socket)
-	}
-	return "offline", phpVersion(socket)
 }
 
 func normalizeHost(host string) string {

@@ -3,6 +3,29 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+test('service status distinguishes partial or unknown pools and only offers valid restarts', () => {
+  const nodes = new Map();
+  const document = {querySelector: (selector) => {
+    if (!nodes.has(selector)) nodes.set(selector, {innerHTML: ''});
+    return nodes.get(selector);
+  }};
+  const app = fs.readFileSync(`${__dirname}/app.js`, 'utf8');
+  const code = app.slice(app.indexOf('function serviceState('), app.indexOf('function renderDashboard('));
+  const context = vm.createContext({document, serviceManagement: true,
+    serviceIcon: () => ['', ''], escapeHtml: String});
+  vm.runInContext(code, context);
+  context.renderServices([
+    {name: 'PHP-FPM', state: 'degraded', detail: '1 dari 2 pool PHP-FPM aktif'},
+    {name: 'MariaDB', state: 'online', detail: 'Database lokal', restart: 'mariadb'},
+    {name: 'Other', state: 'unknown', detail: 'Unknown'}
+  ]);
+  const html = nodes.get('#service-list-large').innerHTML;
+  assert.match(html, /Sebagian aktif/);
+  assert.match(html, /Tidak diketahui/);
+  assert.doesNotMatch(html, /data-restart-service="php"/);
+  assert.match(html, /data-restart-service="mariadb"/);
+});
+
 test('DNS form is initialized without restarting a service and saves credentials', async () => {
   const elements = new Map();
   const requests = [];

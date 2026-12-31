@@ -92,6 +92,8 @@ Panel menu structure (a flat menu with sub-menu tile pages, similar to CyberPane
 | Server (owner) | Service status, Processes (`top`), PHP versions |
 | Security & SSL | Manage SSL, Panel hostname SSL, Panel access IPs, Audit log |
 
+The dashboard's PHP-FPM status checks socket connectivity for non-suspended managed website pools and the legacy socket when configured. It does not test PHP execution; if some pools are unreachable, the dashboard shows the number reachable. The generic PHP-FPM restart button is hidden when managed website pools are used because it does not restart them.
+
 ## Go web engine
 
 Run tests:

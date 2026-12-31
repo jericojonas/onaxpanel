@@ -183,6 +183,8 @@ function serviceIcon(name) {
 function serviceState(state) {
   if (state === 'online') return ['Aktif', ''];
   if (state === 'configured') return ['Dikonfigurasi', 'state-configured'];
+  if (state === 'degraded') return ['Sebagian aktif', 'state-configured'];
+  if (state === 'unknown') return ['Tidak diketahui', 'state-configured'];
   if (state === 'not_configured') return ['Belum dikonfigurasi', 'state-offline'];
   return ['Tidak aktif', 'state-offline'];
 }
@@ -195,8 +197,8 @@ function renderServices(services) {
       <span class="service-logo ${iconClass}">${icon}</span>
       <span class="service-name"><strong>${escapeHtml(service.name)}</strong><small>${escapeHtml(service.detail)}</small></span>
       <span class="service-state ${stateClass}"><i></i>${label}</span>
-      ${withActions && serviceManagement && ['PHP-FPM', 'MariaDB'].includes(service.name)
-    ? `<button class="button button-secondary" type="button" data-restart-service="${service.name === 'PHP-FPM' ? 'php' : 'mariadb'}">Mulai ulang</button>` : ''}
+      ${withActions && serviceManagement && ['php', 'mariadb'].includes(service.restart)
+    ? `<button class="button button-secondary" type="button" data-restart-service="${service.restart}">Mulai ulang</button>` : ''}
     </div>`;
   }).join('');
   document.querySelector('#dashboard-services').innerHTML = rows(false);

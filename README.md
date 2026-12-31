@@ -92,6 +92,8 @@ Struktur menu panel (menu datar dengan halaman ubin sub-menu, mirip CyberPanel):
 | Server (pemilik) | Status layanan, Proses (top), Versi PHP |
 | Keamanan & SSL | Kelola SSL, SSL hostname panel, IP akses panel, Log audit |
 
+Status PHP-FPM di dashboard memeriksa koneksi socket pool website terkelola yang tidak ditangguhkan dan socket lama jika dikonfigurasi. Status ini bukan pengujian eksekusi PHP; jika sebagian pool tidak terjangkau, dashboard menampilkan jumlah pool yang aktif. Tombol mulai ulang PHP-FPM umum tidak ditampilkan saat pool website terkelola digunakan karena tidak memulai ulang pool tersebut.
+
 ## Engine web Go
 
 Jalankan tes:
