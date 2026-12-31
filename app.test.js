@@ -3,6 +3,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+test('English PHP pool status uses the specific count translation', () => {
+  const window = {confirm() {}, prompt() {}, alert() {}};
+  const document = {documentElement: {classList: {remove() {}}}, body: {nodeType: 0},
+    querySelectorAll: () => [], title: ''};
+  const context = vm.createContext({window, document, localStorage: {getItem: () => null},
+    Node: {TEXT_NODE: 3, ELEMENT_NODE: 1}, MutationObserver: class {observe() {}}});
+  vm.runInContext(fs.readFileSync(`${__dirname}/i18n.js`, 'utf8'), context);
+  assert.equal(window.t('1 dari 2 pool PHP-FPM aktif'), '1 of 2 PHP-FPM pools active');
+});
+
 test('service status distinguishes partial or unknown pools and only offers valid restarts', () => {
   const nodes = new Map();
   const document = {querySelector: (selector) => {
