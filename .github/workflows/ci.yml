@@ -21,3 +21,5 @@ jobs:
         run: node --test app.test.js
       - name: Installer syntax
         run: bash -n install.sh
+      - name: Installer tests
+        run: bash deploy/install-test.sh

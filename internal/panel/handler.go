@@ -716,10 +716,22 @@ func (h *Handler) validateOrigin(r *http.Request) bool {
 	}
 	origin, err := url.Parse(r.Header.Get("Origin"))
 	if err != nil || origin.Scheme != "https" || normalizeHost(origin.Hostname()) != h.config.Host ||
-		(origin.Port() != "" && origin.Port() != "443") {
+		origin.User != nil || origin.Path != "" || origin.RawQuery != "" || origin.Fragment != "" {
 		return false
 	}
-	return origin.User == nil && origin.Path == "" && origin.RawQuery == "" && origin.Fragment == ""
+	requestURL, err := url.Parse("https://" + r.Host)
+	if err != nil || requestURL.User != nil || requestURL.Path != "" || requestURL.RawQuery != "" ||
+		requestURL.Fragment != "" || normalizeHost(requestURL.Hostname()) != h.config.Host {
+		return false
+	}
+	originPort, requestPort := origin.Port(), requestURL.Port()
+	if originPort == "" {
+		originPort = "443"
+	}
+	if requestPort == "" {
+		requestPort = "443"
+	}
+	return originPort == requestPort
 }
 
 func (h *Handler) tooManyLoginAttempts(ip string, now time.Time) bool {

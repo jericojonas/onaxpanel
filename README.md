@@ -40,6 +40,8 @@ OnaxPanel masih berstatus **alpha**. Keamanan operasional tetap memerlukan pemba
 
 Kebutuhan: VPS **Ubuntu 24.04 LTS** baru (x86_64/arm64), minimal 2 GB RAM dan 50 GB disk, akses root, dan kunci SSH sudah terpasang di `/root/.ssh/authorized_keys`.
 
+Installer ini mengubah firewall, SSH, layanan sistem, dan penyimpanan host. Jangan jalankan pada server bersama atau container Docker biasa; gunakan VM atau server Ubuntu baru yang terisolasi. Cloudflare Tunnel tidak otomatis menggantikan kebutuhan akses admin, DNS, dan SSL pada konfigurasi bawaan.
+
 Untuk instalasi rilis publik, cukup jalankan installer langsung dari repository GitHub:
 
 ```sh
@@ -72,7 +74,7 @@ Notifikasi Telegram opsional: set `NUSA_TELEGRAM_TOKEN` dan `NUSA_TELEGRAM_CHAT`
 
 ## Pratinjau panel
 
-Antarmuka meminta backend HTTPS; buka `index.html` hanya untuk memeriksa layout, bukan untuk login:
+Antarmuka meminta backend HTTPS; origin harus cocok dengan host dan port permintaan, termasuk saat memakai tunnel SSH pada port nonstandar. Buka `index.html` hanya untuk memeriksa layout, bukan untuk login:
 
 ```sh
 python3 -m http.server 8000

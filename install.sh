@@ -102,6 +102,10 @@ parse_args() {
   fi
   while [ $# -gt 0 ]; do
     case "$1" in
+      --domain|--email|--wg-mode|--wg-subnet|--wg-port|--wg-address|--wg-peer-pubkey|--wg-endpoint|--wg-allowed-ips|--admin-ip|--public-ip|--sites-gb)
+        [ $# -ge 2 ] && [[ $2 != --* ]] || die "missing value for $1" ;;
+    esac
+    case "$1" in
       --domain) DOMAIN=${2:-}; shift 2 ;;
       --email) EMAIL=${2:-}; shift 2 ;;
       --wg-mode) WG_MODE=${2:-}; shift 2 ;;
@@ -337,6 +341,13 @@ setup_site_storage() {
   ok "${SITES_GB} GiB XFS dengan kuota per website"
 }
 
+install_panel_assets() {
+  local f
+  for f in index.html logo.svg logo.png favicon.png apple-touch-icon.png boot.js i18n.js app.js hosting.js features.js extras.js styles.css; do
+    install -m 0644 "$SRC/$f" "$1/$f"
+  done
+}
+
 install_files() {
   step "Memasang program, skrip, dan layanan"
   local d=$SRC/deploy
@@ -364,10 +375,7 @@ install_files() {
   install -m 0644 "$d/php-nusapanel.ini" /etc/php/8.3/fpm/conf.d/99-nusapanel.ini
   install -m 0644 "$d/fail2ban-sshd.local" /etc/fail2ban/jail.d/sshd.local
 
-  local f
-  for f in index.html logo.svg logo.png favicon.png apple-touch-icon.png boot.js i18n.js app.js hosting.js features.js extras.js styles.css; do
-    install -m 0644 "$SRC/$f" "/srv/nusapanel/panel/public/$f"
-  done
+  install_panel_assets /srv/nusapanel/panel/public
   [ -f /srv/nusapanel/sites/default/public/index.html ] ||
     install -m 0644 "$d/default-site/index.html" /srv/nusapanel/sites/default/public/index.html
 
@@ -544,6 +552,7 @@ setup_firewall_and_ssh() {
   else
     warn "/root/.ssh/authorized_keys kosong; login password SSH TIDAK dimatikan agar Anda tidak terkunci"
   fi
+  install -d -o root -g root -m 0755 /run/sshd
   sshd -t || die "sshd configuration test failed"
   systemctl reload ssh 2>/dev/null || systemctl restart ssh
   systemctl enable --now fail2ban >/dev/null 2>&1
@@ -576,8 +585,14 @@ start_services() {
 issue_panel_ssl() {
   step "Menerbitkan sertifikat SSL panel ($DOMAIN)"
   detect_public_ip
-  local resolved
-  resolved=$(getent ahostsv4 "$DOMAIN" | awk '{print $1}' | sort -u | tr '\n' ' ')
+  local resolved status
+  if resolved=$(if getent ahostsv4 "$DOMAIN"; then :; else exit "$?"; fi); then
+    resolved=$(printf '%s\n' "$resolved" | awk '{print $1}' | sort -u | tr '\n' ' ')
+  else
+    status=$?
+    [ "$status" -eq 2 ] || die "DNS lookup failed for $DOMAIN (getent exit $status)"
+    resolved=""
+  fi
   if [[ " $resolved " != *" $PUBLIC_IP "* ]]; then
     warn "DNS $DOMAIN belum mengarah ke $PUBLIC_IP (sekarang: ${resolved:-tidak ada})."
     warn "Buat record A $DOMAIN -> $PUBLIC_IP, lalu jalankan: sudo bash $SRC/install.sh ssl"
@@ -651,7 +666,7 @@ verify() {
   step "Verifikasi"
   local code i
   for i in $(seq 1 20); do
-    ss -ltn 'sport = :443' | grep -q LISTEN && break
+    ss -ltn 'sport = :443' | grep LISTEN >/dev/null && break
     sleep 1
   done
   code=$(curl -sk -o /dev/null -w '%{http_code}' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" || true)
@@ -788,4 +803,6 @@ main() {
   esac
 }
 
-main "$@"
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  main "$@"
+fi

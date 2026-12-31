@@ -37,6 +37,33 @@ func TestLoginRequiresHTTPSAndSameOrigin(t *testing.T) {
 	}
 }
 
+func TestValidateOriginMatchesRequestPort(t *testing.T) {
+	handler := newTestHandler(t)
+	tests := []struct {
+		host, origin string
+		allowed      bool
+	}{
+		{"panel.example", "https://panel.example", true},
+		{"panel.example:443", "https://panel.example", true},
+		{"panel.example", "https://panel.example:443", true},
+		{"panel.example:18443", "https://panel.example:18443", true},
+		{"panel.example:18443", "https://panel.example", false},
+		{"panel.example:18443", "https://panel.example:18444", false},
+		{"other.example:18443", "https://panel.example:18443", false},
+		{"panel.example:18443", "https://other.example:18443", false},
+		{"panel.example:18443", "https://user@panel.example:18443", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.host+"_"+tt.origin, func(t *testing.T) {
+			request := newTLSRequest(http.MethodPost, tt.host, "/api/login", "")
+			request.Header.Set("Origin", tt.origin)
+			if got := handler.validateOrigin(request); got != tt.allowed {
+				t.Fatalf("validateOrigin() = %v, want %v", got, tt.allowed)
+			}
+		})
+	}
+}
+
 func TestLoginSetsSecureSessionAndAuthenticatesRequests(t *testing.T) {
 	handler := newTestHandler(t)
 	request := newTLSRequest(http.MethodPost, "panel.example", "/api/login", `{"username":"admin","password":"correct horse battery staple"}`)

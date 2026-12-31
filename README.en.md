@@ -40,6 +40,8 @@ OnaxPanel is still in **alpha**. Secure operation requires regular updates, corr
 
 Requirements: a fresh **Ubuntu 24.04 LTS** VPS (x86_64/arm64), at least 2 GB RAM and 50 GB disk, root access, and an SSH key already installed in `/root/.ssh/authorized_keys`.
 
+The installer modifies the host firewall, SSH, system services, and storage. Do not run it on a shared server or in an ordinary Docker container; use an isolated, fresh Ubuntu VM or server. Cloudflare Tunnel does not automatically replace the default configuration's admin access, DNS, and TLS requirements.
+
 For a public release installation, download the installer directly from the GitHub repository:
 
 ```sh
@@ -72,7 +74,7 @@ Optional Telegram notifications: set `NUSA_TELEGRAM_TOKEN` and `NUSA_TELEGRAM_CH
 
 ## Panel preview
 
-The interface requires an HTTPS backend; open `index.html` only to inspect the layout, not to log in:
+The interface requires an HTTPS backend; the origin must match the request host and port, including when using an SSH tunnel on a nonstandard port. Open `index.html` only to inspect the layout, not to log in:
 
 ```sh
 python3 -m http.server 8000
