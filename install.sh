@@ -365,7 +365,7 @@ install_files() {
   install -m 0644 "$d/fail2ban-sshd.local" /etc/fail2ban/jail.d/sshd.local
 
   local f
-  for f in index.html boot.js i18n.js app.js hosting.js features.js extras.js styles.css; do
+  for f in index.html logo.svg logo.png favicon.png apple-touch-icon.png boot.js i18n.js app.js hosting.js features.js extras.js styles.css; do
     install -m 0644 "$SRC/$f" "/srv/nusapanel/panel/public/$f"
   done
   [ -f /srv/nusapanel/sites/default/public/index.html ] ||

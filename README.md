@@ -1,3 +1,5 @@
+<img src="logo.png" alt="Logo OnaxPanel" width="96">
+
 # OnaxPanel
 
 Bahasa: **Indonesia** | [English](README.en.md)
